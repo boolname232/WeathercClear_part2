@@ -63,7 +63,7 @@
     if (post.image) {
       var imgUrl = post.image;
       if (imgUrl.indexOf('http') !== 0) {
-        imgUrl = 'http://localhost:5000' + imgUrl;
+        imgUrl = 'http://localhost:10000' + imgUrl;
       }
       imageHtml = '<div class="article-image-wrapper">' +
         '<img src="' + esc(imgUrl) + '" alt="Article image" class="article-image">' +

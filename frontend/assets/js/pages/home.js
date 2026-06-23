@@ -175,7 +175,7 @@
         loadWeather();
       } else {
         setText('heroCity', '❌ ' + (err.message || 'Lỗi kết nối backend'));
-        setText('heroDesc', 'Đảm bảo backend đang chạy tại localhost:5000');
+        setText('heroDesc', 'Đảm bảo backend đang chạy tại localhost:10000');
         WS.toast('Lỗi tải thời tiết: ' + (err.message || ''), 'error');
       }
     });
@@ -699,7 +699,7 @@
             if (post.image) {
               var imgUrl = post.image;
               if (imgUrl.indexOf('http') !== 0) {
-                imgUrl = 'http://localhost:5000' + imgUrl;
+                imgUrl = 'http://localhost:10000' + imgUrl;
               }
               imageHtml = '<div class="news-card-thumb"><img src="' + esc(imgUrl) + '" alt="' + esc(post.title) + '" loading="lazy"></div>';
             }

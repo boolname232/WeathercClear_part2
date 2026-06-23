@@ -6,7 +6,7 @@
 (function (global) {
   'use strict';
 
-  var API_BASE = 'http://localhost:5000/api';
+  var API_BASE = 'http://localhost:10000/api';
 
   // ── Subdirectory base path helper ────────────────────────────
   function getBasePath() {

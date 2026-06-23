@@ -368,7 +368,7 @@
       if (post.image) {
         var imgUrl = post.image;
         if (imgUrl.indexOf('http') !== 0) {
-          imgUrl = 'http://localhost:10000' + imgUrl;
+          imgUrl = 'https://weather-clear-backend.onrender.com' + imgUrl;
         }
         imageHtml = '<div class="post-image-wrapper">' +
           '<img src="' + esc(imgUrl) + '" alt="Post image" class="post-card-image" onclick="window.open(\'' + esc(imgUrl) + '\', \'_blank\')">' +

@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Giỏ hàng — WeatherClear</title>
+  <link rel="stylesheet" href="../assets/css/main.css">
+  <link rel="stylesheet" href="../assets/css/navbar.css">
+  <link rel="stylesheet" href="../assets/css/shop-obsidian.css">
+  <link rel="stylesheet" href="../assets/css/shop-theme.css">
+  <style>
+    /* ── Page Layout ────────────────────────────────── */
+    .cart-page { position:relative; z-index:1; padding-bottom:60px; min-height:calc(100vh - 60px); }
+
+    .cart-hero {
+      background: linear-gradient(135deg, #eff6ff 0%, #e0f2fe 100%);
+      border-bottom: 1px solid var(--glass-border);
+      padding: 40px 0 36px;
+    }
+    .cart-hero h1 { font-size:28px; font-weight:800; color:var(--text); margin-bottom:6px; }
+    .cart-hero p   { font-size:14px; color:var(--text-2); }
+
+    /* ── Cart Layout ───────────────────────────────── */
+    .cart-wrap { padding:32px 0; }
+    .cart-layout {
+      display:grid;
+      grid-template-columns:1fr 340px;
+      gap:24px;
+      align-items:start;
+    }
+
+    /* ── Cart Items ────────────────────────────────── */
+    .cart-items { display:flex; flex-direction:column; gap:14px; }
+
+    .cart-item {
+      background: var(--bg-2);
+      border: 1px solid var(--glass-border);
+      border-radius: 16px;
+      padding: 18px;
+      display: flex; gap: 16px; align-items: center;
+      transition: all 0.25s ease;
+      box-shadow: 0 4px 12px rgba(15,23,42,0.02);
+      position: relative;
+    }
+    .cart-item:hover {
+      border-color: var(--primary);
+      box-shadow: 0 8px 24px rgba(14,165,233,0.08);
+    }
+
+    .cart-item-img {
+      width:80px; height:80px; border-radius:12px;
+      background:var(--bg-3);
+      border:1px solid var(--glass-border);
+      overflow:hidden; flex-shrink:0;
+      display:flex; align-items:center; justify-content:center;
+      font-size:32px;
+    }
+    .cart-item-img img {
+      width:100%; height:100%; object-fit:cover;
+    }
+
+    .cart-item-info { flex:1; min-width:0; }
+    .cart-item-name {
+      font-size:14px; font-weight:600; color:var(--text);
+      margin-bottom:4px; line-height:1.4;
+      white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+    }
+    .cart-item-price {
+      font-size:13px; color:var(--text-2); margin-bottom:8px;
+    }
+    .cart-item-price .sale-price {
+      color: var(--primary); font-weight:700;
+    }
+    .cart-item-price .orig-price {
+      text-decoration:line-through; color:var(--text-3); margin-left:6px; font-size:12px;
+    }
+
+    /* Quantity controls */
+    .qty-controls {
+      display:flex; align-items:center; gap:0;
+      border:1px solid var(--glass-border);
+      border-radius:8px; overflow:hidden;
+      background: var(--bg-3);
+      width: fit-content;
+    }
+    .qty-btn {
+      width:32px; height:32px; border:none;
+      background:transparent; color:var(--text-2);
+      font-size:16px; font-weight:700; cursor:pointer;
+      display:flex; align-items:center; justify-content:center;
+      transition:all .2s; font-family:'Be Vietnam Pro',sans-serif;
+    }
+    .qty-btn:hover { background: var(--bg-4); color:var(--text); }
+    .qty-btn:disabled { opacity:.3; cursor:not-allowed; }
+    .qty-value {
+      width:36px; text-align:center;
+      font-size:13px; font-weight:600; color:var(--text);
+      border-left:1px solid var(--glass-border);
+      border-right:1px solid var(--glass-border);
+      padding:6px 0; background:transparent;
+    }
+
+    .cart-item-subtotal {
+      font-size:15px; font-weight:800; color: var(--primary);
+      min-width:100px; text-align:right;
+    }
+    .cart-item-remove {
+      background:none; border:none; cursor:pointer;
+      color:var(--text-4); font-size:18px;
+      transition:color .2s; padding:4px; margin-left:8px;
+    }
+    .cart-item-remove:hover { color:var(--danger); }
+
+    /* ── Cart Summary ──────────────────────────────── */
+    .cart-summary {
+      background: var(--bg-2);
+      border: 1px solid var(--glass-border);
+      border-radius: 16px;
+      padding: 28px 24px;
+      position: sticky; top: 100px;
+      transition: all 0.25s ease;
+      box-shadow: 0 4px 16px rgba(15,23,42,0.04);
+    }
+    .cart-summary:hover {
+      border-color: var(--primary);
+      box-shadow: 0 8px 30px rgba(14,165,233,0.08);
+    }
+    .cart-summary h3 {
+      font-size:16px; font-weight:700; color:var(--text);
+      margin-bottom:20px; padding-bottom:14px;
+      border-bottom:1px solid var(--glass-border);
+    }
+    .summary-row {
+      display:flex; justify-content:space-between; align-items:center;
+      margin-bottom:12px; font-size:13px;
+    }
+    .summary-row .label { color:var(--text-2); }
+    .summary-row .value { color:var(--text); font-weight:500; }
+    .summary-row.shipping .value { color:var(--success); font-weight:600; }
+    .summary-divider {
+      height:1px; background: var(--glass-border); margin:16px 0;
+    }
+    .summary-total {
+      display:flex; justify-content:space-between; align-items:center;
+      margin-bottom:20px;
+    }
+    .summary-total .label { font-size:15px; font-weight:700; color:var(--text); }
+    .summary-total .value {
+      font-size:20px; font-weight:800;
+      color: var(--primary);
+    }
+    .btn-checkout {
+      display:block; width:100%; padding:14px; border-radius:12px; border:none;
+      background: var(--primary);
+      font-size:14px; font-weight:600; color: #fff; cursor:pointer;
+      font-family:'Be Vietnam Pro',sans-serif;
+      transition: all 0.2s ease;
+      text-align:center; text-decoration:none;
+    }
+    .btn-checkout:hover {
+      background: var(--primary-dark);
+      box-shadow: 0 4px 14px rgba(14,165,233,0.3);
+    }
+    .btn-continue {
+      display:block; width:100%; padding:11px; border-radius:10px;
+      border:1px solid var(--glass-border);
+      background: transparent; color: var(--text-2);
+      font-size:13px; font-weight:600; cursor:pointer;
+      font-family:'Be Vietnam Pro',sans-serif;
+      transition:all .2s; text-align:center; text-decoration:none;
+      margin-top:10px;
+    }
+    .btn-continue:hover { background: var(--bg-3); border-color: var(--text-3); }
+
+    /* ── Empty State ───────────────────────────────── */
+    .cart-empty {
+      text-align:center; padding:60px 20px;
+      background: var(--bg-2);
+      border: 1px solid var(--glass-border);
+      border-radius: 16px;
+      transition: all 0.25s ease;
+      box-shadow: 0 4px 16px rgba(15,23,42,0.03);
+    }
+    .cart-empty:hover {
+      border-color: var(--primary);
+      box-shadow: 0 8px 24px rgba(14,165,233,0.08);
+    }
+    .cart-empty-icon { font-size:64px; margin-bottom:16px; }
+    .cart-empty-title { font-size:18px; font-weight:700; color:var(--text); margin-bottom:8px; }
+    .cart-empty-sub { font-size:13px; color:var(--text-3); margin-bottom:24px; }
+    .cart-empty a {
+      display:inline-flex; align-items:center; gap:6px;
+      padding:10px 24px; border-radius:10px;
+      background: var(--primary);
+      color: #fff; font-weight:600; font-size:13px;
+      text-decoration:none; transition: all 0.2s ease;
+    }
+    .cart-empty a:hover {
+      background: var(--primary-dark);
+      box-shadow: 0 4px 14px rgba(14,165,233,0.3);
+    }
+
+    /* ── Cart Reservation Countdown ────────────────── */
+    .cart-countdown-banner {
+      background: linear-gradient(90deg, #fef3c7, #fde68a);
+      border: 1px solid rgba(245, 158, 11, 0.25);
+      border-radius: 12px;
+      padding: 12px 18px;
+      margin-bottom: 20px;
+      display: none;
+      align-items: center;
+      gap: 10px;
+      font-size: 13.5px;
+      color: #78350f;
+      animation: pulse-border 2s infinite ease-in-out;
+    }
+    @keyframes pulse-border {
+      0%, 100% { border-color: rgba(245, 158, 11, 0.25); box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.05); }
+      50% { border-color: rgba(245, 158, 11, 0.6); box-shadow: 0 0 12px 2px rgba(245, 158, 11, 0.12); }
+    }
+    .ccb-icon {
+      font-size: 16px;
+      animation: flash 1.5s infinite alternate;
+    }
+    @keyframes flash {
+      0% { opacity: 0.5; transform: scale(0.95); }
+      100% { opacity: 1; transform: scale(1.08); }
+    }
+    .ccb-text strong {
+      color: #b45309;
+      font-weight: 700;
+    }
+
+    /* ── Free Shipping Progress Card ────────────────── */
+    .shipping-progress-card {
+      background: var(--bg-2);
+      border: 1px solid var(--glass-border);
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 12px rgba(15,23,42,0.02);
+      display: none;
+    }
+    .spc-text {
+      font-size: 13px;
+      color: var(--text-2);
+      margin-bottom: 10px;
+    }
+    .spc-text strong {
+      color: var(--primary);
+    }
+    .spc-bar-container {
+      height: 8px;
+      background: var(--bg-3);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .spc-bar {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--primary));
+      border-radius: 999px;
+      width: 0%;
+      transition: width 0.5s ease-out;
+    }
+
+    /* ── Trust Assurances & FOMO ─────────────────────── */
+    .summary-assurances {
+      margin-top: 20px;
+      border-top: 1px solid var(--glass-border);
+      padding-top: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .assurance-item {
+      font-size: 11.5px;
+      color: var(--text-2);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .summary-fomo-activity {
+      margin-top: 16px;
+      background: rgba(249, 115, 22, 0.05);
+      border: 1px dashed rgba(249, 115, 22, 0.2);
+      border-radius: 8px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .fomo-viewers, .fomo-views {
+      font-size: 11.5px;
+      color: #c2410c;
+      font-weight: 500;
+    }
+
+    /* ── Live Activity Toast ─────────────────────────── */
+    .live-activity-toast {
+      position: fixed;
+      bottom: 24px;
+      left: 24px;
+      z-index: 100;
+      background: var(--bg-2);
+      border: 1px solid var(--glass-border);
+      border-radius: 12px;
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: var(--shadow-lg);
+      transform: translateY(150%);
+      transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+      max-width: 320px;
+      pointer-events: none;
+    }
+    .live-activity-toast.show {
+      transform: translateY(0);
+    }
+    .lat-icon {
+      font-size: 20px;
+      background: rgba(249, 115, 22, 0.1);
+      padding: 6px;
+      border-radius: 50%;
+    }
+    .lat-body {
+      font-size: 12px;
+      line-height: 1.4;
+    }
+    .lat-title {
+      color: var(--text);
+      font-weight: 600;
+    }
+    .lat-text {
+      color: var(--text-2);
+    }
+
+    /* ── Weather Alert Bar ──────────────────────────── */
+    .weather-alert-bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 20px;
+      background: rgba(14, 165, 233, 0.06) !important;
+      border: 1px solid var(--glass-border) !important;
+      border-radius: 14px;
+      margin-bottom: 20px;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    .wab-icon {
+      font-size: 20px;
+      flex-shrink: 0;
+      line-height: 1;
+    }
+    .wab-text {
+      font-size: 13.5px;
+      color: var(--text-2);
+      line-height: 1.5;
+    }
+
+    /* ── Responsive ─────────────────────────────────── */
+    @media (max-width:860px) {
+      .cart-layout { grid-template-columns:1fr; }
+      .cart-summary { position:static; }
+      .cart-item-subtotal { min-width:70px; font-size:13px; }
+    }
+    @media (max-width:600px) {
+      .cart-item { flex-wrap:wrap; gap:12px; padding:14px; }
+      .cart-item-img { width:60px; height:60px; }
+      .cart-item-subtotal { min-width:auto; }
+      .live-activity-toast { left: 16px; bottom: 16px; max-width: calc(100% - 32px); }
+    }
+  </style>
+  <script src="../assets/js/utils/storage.js"></script>
+  <script src="../assets/js/utils/helpers.js"></script>
+  <script src="../assets/js/components/navbar.js"></script>
+</head>
+<body class="obsidian-shop accent-default">
+<div class="sky-bg"><div class="cloud-layer"></div></div>
+
+<!-- NAVBAR -->
+<nav class="navbar" id="navbar">
+  <a href="/index.html" class="nav-logo"><span class="logo-icon">🌤️</span> WeatherClear</a>
+  <div class="nav-links">
+    <a href="/index.html"          class="nav-link" data-page="home">Trang chủ</a>
+    <a href="/pages/forecast.html" class="nav-link" data-page="forecast">Thời tiết</a>
+    <a href="/pages/shop.html"     class="nav-link" data-page="shop">Cửa hàng</a>
+  </div>
+  <div class="nav-actions">
+    <div class="nav-search" id="navSearchWrapper">
+      <input type="text" id="navSearchInput" class="nav-search-input" placeholder="Tìm thành phố..." autocomplete="off">
+      <span class="nav-search-icon" id="navSearchIcon">🔍</span>
+      <div class="autocomplete" id="navAutocomplete"></div>
+    </div>
+    <a href="/pages/cart.html" class="nav-cart">🛒<span class="nav-cart-badge" id="cartBadge" style="display:none">0</span></a>
+    <div id="navAuthSection" class="flex gap-2">
+      <a href="/pages/login.html"    class="nav-login">Đăng nhập</a>
+      <a href="/pages/register.html" class="nav-register">Đăng ký</a>
+    </div>
+    <button class="nav-mobile-toggle" id="mobileToggle" aria-expanded="false">☰</button>
+  </div>
+</nav>
+<div class="nav-mobile-menu" id="mobileMenu">
+  <a href="/index.html"          class="mobile-link">🏠 Trang chủ</a>
+  <a href="/pages/forecast.html" class="mobile-link">🌤️ Dự báo</a>
+  <a href="/pages/shop.html"     class="mobile-link">🛍️ Cửa hàng</a>
+  <div class="mobile-divider"></div>
+  <a href="/pages/cart.html"     class="mobile-link">🛒 Giỏ hàng</a>
+  <a href="/pages/login.html"    class="mobile-link" id="mobileAuthLink">👤 Đăng nhập</a>
+</div>
+
+<!-- PAGE -->
+<div class="cart-page">
+  <div class="cart-hero">
+    <div class="container">
+      <h1>🛒 Giỏ hàng của bạn</h1>
+      <p id="cartSubtitle">Đang tải...</p>
+    </div>
+  </div>
+
+  <div class="cart-wrap">
+    <div class="container">
+      <!-- Cart Reservation Countdown -->
+      <div class="cart-countdown-banner" id="cartCountdownBanner">
+        <span class="ccb-icon">⏰</span>
+        <span class="ccb-text">Sản phẩm trong giỏ hàng đã được đặt giữ! Hãy hoàn thành thanh toán trong <strong id="cartTimer">10:00</strong> để không bỏ lỡ ưu đãi.</span>
+      </div>
+
+      <!-- Free Shipping Progress -->
+      <div class="shipping-progress-card" id="shippingProgressCard">
+        <div class="spc-text" id="shippingProgressText">🚚 Mua thêm... để nhận <strong>FREESHIP</strong> toàn quốc!</div>
+        <div class="spc-bar-container">
+          <div class="spc-bar" id="shippingProgressBar" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <div id="cartWeatherBanner" style="display: none; margin-bottom: 20px;"></div>
+      <div id="cartContent"></div>
+      
+      <div id="cartSuggestionsSection" style="display: none; margin-top: 40px; border-top: 1px solid var(--glass-border); padding-top: 30px;">
+        <h2 style="font-size: 20px; font-weight: 700; color: var(--text); margin-bottom: 20px;">✨ Bạn có thể cần thêm (Đề xuất theo thời tiết)</h2>
+        <div id="cartSuggestionsGrid" class="shop-product-grid grid-3"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Live Activity Toast Container -->
+<div id="liveActivityToast" class="live-activity-toast">
+  <span class="lat-icon">🔥</span>
+  <div class="lat-body">
+    <div class="lat-title">Nguyễn Văn Nam (Hà Nội)</div>
+    <div class="lat-text">vừa đặt mua Áo khoác gió mỏng nhẹ 2 phút trước</div>
+  </div>
+</div>
+
+<script src="../assets/js/pages/cart.js"></script>
+</body>
+</html>

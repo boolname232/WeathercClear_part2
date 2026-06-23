@@ -1,0 +1,1201 @@
+/* ══════════════════════════════════════════════════════════════
+   shop-theme.css — Minimalist Shop & Product Page Style
+   WeatherClear — Apple Store & Muji Light off-white aesthetics
+   ══════════════════════════════════════════════════════════════ */
+
+/* ── 1. GLOBAL LIGHT-THEME VARIABLES FOR SHOP ───────────────── */
+body.obsidian-shop {
+  background:       #f7f9fc !important; /* Phase 5 */
+  color:            #1E293B !important;
+  --obsidian:       #f7f9fc !important; /* Phase 5 */
+  --obsidian-card:  #FFFFFF !important;
+  --obsidian-card-hover: #FFFFFF !important;
+  --obsidian-text:  #1E293B !important;
+  --obsidian-text-2: #4B5563 !important;
+  --obsidian-text-3: #6B7280 !important;
+  --obsidian-divider: #E5E7EB !important;
+
+  --bg:             #f7f9fc; /* Phase 5 */
+  --bg-2:           #FFFFFF;
+  --bg-3:           #F3F4F6;
+  --bg-4:           #E5E7EB;
+  --text:           #1E293B;
+  --text-2:         #4B5563;
+  --text-3:         #6B7280;
+  --text-4:         #9CA3AF;
+  --glass:          #FFFFFF;
+  --glass-2:        #F9FAFB;
+  --glass-3:        #F3F4F6;
+  --glass-border:   #E5E7EB;
+  --glass-border-2: #D1D5DB;
+  
+  --shadow-sm:      0 1px 3px rgba(0, 0, 0, 0.05);
+  --shadow-md:      0 4px 12px rgba(0, 0, 0, 0.05);
+  --shadow-lg:      0 12px 32px rgba(0, 0, 0, 0.08);
+  --shadow-glow:    0 4px 14px rgba(14, 165, 233, 0.3); /* Phase 5 */
+}
+
+/* Accent Mapping for Shop Filter tags */
+body.accent-sunny {
+  --accent:             #F59E0B !important;
+  --accent-glow:        rgba(245, 158, 11, 0.08) !important;
+  --accent-glow-strong: rgba(245, 158, 11, 0.2) !important;
+  --accent-border:      rgba(245, 158, 11, 0.2) !important;
+  --primary:            #F59E0B !important;
+  --primary-dark:       #D97706 !important;
+  --shadow-glow:        0 4px 14px rgba(245, 158, 11, 0.3) !important; /* Phase 5 */
+}
+body.accent-rain {
+  --accent:             #0EA5E9 !important;
+  --accent-glow:        rgba(14, 165, 233, 0.08) !important;
+  --accent-glow-strong: rgba(14, 165, 233, 0.2) !important;
+  --accent-border:      rgba(14, 165, 233, 0.2) !important;
+  --primary:            #0EA5E9 !important;
+  --primary-dark:       #0284C7 !important;
+  --shadow-glow:        0 4px 14px rgba(14, 165, 233, 0.3) !important; /* Phase 5 */
+}
+body.accent-cold {
+  --accent:             #8B5CF6 !important;
+  --accent-glow:        rgba(139, 92, 246, 0.08) !important;
+  --accent-glow-strong: rgba(139, 92, 246, 0.2) !important;
+  --accent-border:      rgba(139, 92, 246, 0.2) !important;
+  --primary:            #8B5CF6 !important;
+  --primary-dark:       #7C3AED !important;
+  --shadow-glow:        0 4px 14px rgba(139, 92, 246, 0.3) !important; /* Phase 5 */
+}
+body.accent-default {
+  --accent:             #0EA5E9 !important;
+  --accent-glow:        rgba(14, 165, 233, 0.08) !important;
+  --accent-glow-strong: rgba(14, 165, 233, 0.2) !important;
+  --accent-border:      rgba(14, 165, 233, 0.2) !important;
+  --primary:            #0EA5E9 !important;
+  --primary-dark:       #0284C7 !important;
+  --shadow-glow:        0 4px 14px rgba(14, 165, 233, 0.3) !important; /* Phase 5 */
+}
+
+/* ── 2. CARD OVERRIDES (Boutique Shop Cards) ────────────────── */
+body.obsidian-shop .ob-card {
+  background: var(--bg-2) !important; /* Phase 5 */
+  border: 1px solid var(--glass-border) !important; /* Phase 5 */
+  border-radius: 12px !important; /* Phase 5 */
+  box-shadow: 0 4px 16px rgba(15,23,42,0.10), 0 1px 4px rgba(15,23,42,0.06) !important; /* Phase 5 - Depth Tang 3 */
+  transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s !important; /* Phase 5 */
+  font-size: 12px !important; /* Phase 5 - giam 1px toan bo */
+}
+body.obsidian-shop .ob-card:hover {
+  border-color: var(--primary) !important; /* Phase 5 */
+  box-shadow: 0 4px 16px rgba(14,165,233,0.12) !important; /* Phase 5 */
+  transform: translateY(-2px) !important; /* Phase 5 */
+}
+body.obsidian-shop .ob-card-body {
+  padding: 10px 12px 12px !important; /* Phase 5 - giam nhe padding */
+}
+body.obsidian-shop .ob-card-img {
+  background: #F9FAFB !important;
+  height: 120px !important; /* Phase 5 - giam chieu cao anh tu 180px -> 120px */
+}
+@media (max-width: 900px) {
+  body.obsidian-shop .ob-card-img {
+    height: 100px !important; /* Phase 5 */
+  }
+}
+
+body.obsidian-shop .ob-card-cat {
+  font-size: 9px !important; /* Phase 5 - giam 1px */
+  color: var(--text-3) !important;
+}
+body.obsidian-shop .ob-card-name {
+  font-size: 13px !important; /* Phase 5 - giam 1px */
+  margin-bottom: 8px !important;
+  color: var(--text) !important;
+}
+
+/* Price block text settings */
+body.obsidian-shop .ob-price {
+  color: var(--primary) !important; /* Phase 5 - dynamic colors */
+  font-size: 14px !important; /* Phase 5 - giam 1px */
+}
+body.obsidian-shop .ob-price-orig {
+  color: #9CA3AF !important;
+  font-size: 10px !important; /* Phase 5 - giam 1px */
+}
+
+/* Badges settings */
+body.obsidian-shop .ob-badge-discount {
+  background: linear-gradient(135deg, #f43f5e, #fb923c) !important; /* Phase 5 - gradient tuoi */
+  color: #ffffff !important;
+  font-size: 11px !important;
+  padding: 2px 8px !important;
+  border-radius: 6px !important;
+  font-weight: 600 !important;
+}
+body.obsidian-shop .ob-badge-flash {
+  background: linear-gradient(135deg, #f97316, #ef4444) !important; /* Phase 5 - gradient tuoi */
+  color: #ffffff !important;
+  font-size: 11px !important;
+  padding: 2px 8px !important;
+  border-radius: 6px !important;
+  font-weight: 600 !important;
+}
+
+/* Card buttons settings */
+body.obsidian-shop .ob-buy-now {
+  background: var(--accent) !important;
+  color: #FFFFFF !important;
+}
+body.obsidian-shop .ob-buy-now:hover {
+  background: var(--primary-dark) !important;
+}
+body.obsidian-shop .ob-quick-add {
+  background: #FFFFFF !important;
+  border-color: #E5E7EB !important;
+  color: #4B5563 !important;
+}
+body.obsidian-shop .ob-quick-add:hover {
+  background: #F9FAFB !important;
+  border-color: #D1D5DB !important;
+  color: #1E293B !important;
+}
+
+/* ── 3. SIDEBAR FILTER OVERRIDES ────────────────────────────── */
+body.obsidian-shop .shop-layout {
+  gap: 24px !important; /* Phase 5 */
+  padding: 24px !important; /* Phase 5 */
+  max-width: var(--container) !important; /* Phase 5 */
+  margin: 0 auto !important; /* Phase 5 */
+}
+body.obsidian-shop .shop-main {
+  padding: 0 0 60px 0 !important; /* Phase 5 */
+}
+body.obsidian-shop .shop-sidebar {
+  background: var(--bg-2) !important; /* Phase 5 */
+  border: 1px solid var(--glass-border) !important; /* Phase 5 */
+  border-radius: 16px !important; /* Phase 5 */
+  box-shadow: 0 2px 8px rgba(15,23,42,0.06) !important; /* Phase 5 - Depth Tang 2 */
+  position: sticky !important;
+  top: 100px !important; /* Phase 5 - float below navbar */
+  height: fit-content !important; /* Phase 5 */
+  max-height: calc(100vh - 120px) !important; /* Phase 5 */
+  padding: 20px !important; /* Phase 5 */
+}
+@media (max-width: 900px) {
+  body.obsidian-shop .shop-layout {
+    padding: 16px !important; /* Phase 5 */
+    gap: 16px !important;
+  }
+  body.obsidian-shop .shop-main {
+    padding: 0 0 80px 0 !important; /* Phase 5 */
+  }
+}
+body.obsidian-shop .sidebar-search,
+body.obsidian-shop .sidebar-select {
+  background: #F9FAFB !important;
+  border: 1px solid #E5E7EB !important;
+  color: #1E293B !important;
+  border-radius: 10px !important;
+}
+body.obsidian-shop .sidebar-search:focus,
+body.obsidian-shop .sidebar-select:focus {
+  border-color: var(--primary) !important; /* Phase 5 */
+}
+body.obsidian-shop .weather-filter-item {
+  background: #F9FAFB !important;
+  color: #4B5563 !important;
+  border-radius: 10px !important;
+}
+body.obsidian-shop .weather-filter-item:hover {
+  background: #F3F4F6 !important;
+  color: #1E293B !important;
+}
+body.obsidian-shop .weather-filter-item.active {
+  background: var(--accent-glow) !important; /* Phase 5 */
+  border-left: 2px solid var(--primary) !important; /* Phase 5 */
+  color: var(--primary) !important; /* Phase 5 */
+  border-top-color: transparent !important;
+  border-right-color: transparent !important;
+  border-bottom-color: transparent !important;
+  border-radius: 0 10px 10px 0 !important;
+}
+
+/* Price Range wrap */
+body.obsidian-shop #priceRangeSlider,
+body.obsidian-shop #mobilePriceSlider {
+  accent-color: var(--primary) !important; /* Phase 5 */
+}
+body.obsidian-shop .price-range-slider::-webkit-slider-thumb {
+  background: var(--primary) !important; /* Phase 5 */
+  border-color: #FFFFFF !important;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1) !important;
+}
+body.obsidian-shop .price-range-value {
+  color: var(--primary) !important; /* Phase 5 */
+}
+
+body.obsidian-shop .grid-toggle-btn {
+  border-color: #E5E7EB !important;
+  background: #F9FAFB !important;
+  color: #6B7280 !important;
+}
+body.obsidian-shop .grid-toggle-btn.active {
+  border-color: var(--primary) !important; /* Phase 5 */
+  color: var(--primary) !important; /* Phase 5 */
+  background: var(--accent-glow) !important; /* Phase 5 */
+}
+
+/* ── 3.1 MOBILE FILTER & BOTTOM SHEET OVERRIDES ──────────────── */
+body.obsidian-shop #bottomsheet {
+  background: var(--bg-2) !important; /* Phase 5 */
+  border-top: 1px solid var(--glass-border) !important; /* Phase 5 */
+  box-shadow: 0 -8px 40px rgba(15,23,42,0.08) !important; /* Phase 5 - Depth Tang 2 */
+}
+body.obsidian-shop .bottomsheet-title {
+  color: var(--text) !important; /* Phase 5 */
+}
+body.obsidian-shop #mobileFilterFab {
+  background: var(--primary) !important; /* Phase 5 */
+  color: #ffffff !important; /* Phase 5 */
+  border: 1px solid var(--accent-border) !important; /* Phase 5 */
+  box-shadow: 0 6px 24px rgba(14,165,233,0.3), 0 0 16px var(--accent-glow-strong) !important; /* Phase 5 - shadow glow */
+}
+body.obsidian-shop #mobileFilterFab:hover {
+  box-shadow: 0 8px 32px rgba(14,165,233,0.4), 0 0 24px var(--accent-glow-strong) !important; /* Phase 5 */
+}
+
+/* ── 4. STICKY HEADER & NAVBAR OVERRIDES ────────────────────── */
+body.obsidian-shop .navbar {
+  background: rgba(255, 255, 255, 0.75) !important;
+  border-bottom: 1px solid #E5E7EB !important;
+  backdrop-filter: blur(16px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(180%) !important;
+}
+body.obsidian-shop .nav-logo {
+  color: #1E293B !important;
+}
+body.obsidian-shop .nav-link {
+  color: #4B5563 !important;
+}
+body.obsidian-shop .nav-link:hover {
+  color: #1E293B !important;
+  background: rgba(0, 0, 0, 0.03) !important;
+}
+body.obsidian-shop .nav-link.active {
+  color: var(--accent) !important;
+  background: var(--accent-glow) !important;
+}
+body.obsidian-shop .nav-cart {
+  background: rgba(255, 255, 255, 0.6) !important;
+  border-color: #E5E7EB !important;
+}
+body.obsidian-shop .nav-login {
+  background: rgba(255, 255, 255, 0.6) !important;
+  border-color: #E5E7EB !important;
+  color: #4B5563 !important;
+}
+body.obsidian-shop .nav-login:hover {
+  background: rgba(255, 255, 255, 0.8) !important;
+  color: #1E293B !important;
+}
+body.obsidian-shop .nav-register {
+  background: var(--accent) !important;
+  color: #FFFFFF !important;
+}
+body.obsidian-shop .nav-register:hover {
+  background: var(--primary-dark) !important;
+}
+body.obsidian-shop .nav-mobile-menu {
+  background: rgba(255, 255, 255, 0.95) !important;
+  border-bottom: 1px solid #E5E7EB !important;
+}
+
+/* ── 5. MINI-CART DRAWER OVERRIDES ──────────────────────────── */
+body.obsidian-shop .minicart-overlay {
+  background: rgba(15, 23, 42, 0.15) !important;
+}
+body.obsidian-shop .minicart-drawer {
+  background: #FFFFFF !important;
+  border-left: 1px solid #E5E7EB !important;
+}
+body.obsidian-shop .minicart-close {
+  border-color: #E5E7EB !important;
+  color: #4B5563 !important;
+}
+body.obsidian-shop .minicart-close:hover {
+  background: #F3F4F6 !important;
+  color: #1E293B !important;
+}
+body.obsidian-shop .minicart-item {
+  border-bottom-color: #E5E7EB !important;
+}
+body.obsidian-shop .minicart-item-name {
+  color: #1E293B !important;
+}
+body.obsidian-shop .minicart-qty {
+  border: 1px solid #E5E7EB !important;
+  background: #F9FAFB !important;
+}
+body.obsidian-shop .minicart-qty-btn {
+  color: #4B5563 !important;
+}
+body.obsidian-shop .minicart-qty-btn:hover {
+  background: #E5E7EB !important;
+}
+body.obsidian-shop .minicart-qty-val {
+  color: #1E293B !important;
+  border-left-color: #E5E7EB !important;
+  border-right-color: #E5E7EB !important;
+}
+body.obsidian-shop .minicart-item-remove {
+  color: #9CA3AF !important;
+}
+body.obsidian-shop .minicart-item-remove:hover {
+  color: #EF4444 !important;
+}
+body.obsidian-shop .minicart-footer {
+  border-top-color: #E5E7EB !important;
+  background: #F9FAFB !important;
+}
+body.obsidian-shop .minicart-footer-row {
+  color: #4B5563 !important;
+}
+body.obsidian-shop .minicart-footer-row.total {
+  color: #1E293B !important;
+}
+body.obsidian-shop #minicartCheckoutBtn {
+  background: var(--accent) !important;
+  color: #FFFFFF !important;
+}
+body.obsidian-shop #minicartCheckoutBtn:hover {
+  background: var(--primary-dark) !important;
+}
+
+/* ── 6. CART / CHECKOUT / PAYMENT DETAIL PAGES OVERRIDES ────── */
+.cart-page, .payment-page, .checkout-page {
+  background: #F9FAFB !important;
+}
+.cart-hero, .payment-hero {
+  background: #FFFFFF !important;
+  border-bottom: 1px solid #E5E7EB !important;
+}
+.cart-hero h1, .payment-hero h1, .status-title, .detail-value, .instructions-title {
+  color: #1E293B !important;
+}
+.cart-hero p, .payment-hero p, .status-desc, .detail-label, .form-label {
+  color: #6B7280 !important;
+}
+.cart-item, .payment-card, .checkout-card, .checkout-form-card {
+  background: #FFFFFF !important;
+  border: 1px solid #E5E7EB !important;
+  color: #1E293B !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04) !important;
+}
+.cart-item:hover, .payment-card:hover {
+  border-color: #D1D5DB !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.05) !important;
+}
+.cart-item-name {
+  color: #1E293B !important;
+}
+.cart-item-img {
+  background: #F9FAFB !important;
+  border-color: #E5E7EB !important;
+}
+.qty-controls {
+  border-color: #E5E7EB !important;
+  background: #F9FAFB !important;
+}
+.qty-btn {
+  color: #4B5563 !important;
+}
+.qty-btn:hover {
+  background: #E5E7EB !important;
+}
+.qty-value {
+  color: #1E293B !important;
+  border-left-color: #E5E7EB !important;
+  border-right-color: #E5E7EB !important;
+}
+.cart-item-subtotal, .cart-item-price .sale-price {
+  color: var(--accent) !important;
+}
+.cart-item-price .orig-price {
+  color: #9CA3AF !important;
+}
+
+/* Form controls and inputs */
+.input, .form-input, .form-select, .form-textarea {
+  background: #FFFFFF !important;
+  border: 1px solid #E5E7EB !important;
+  color: #1E293B !important;
+}
+.input:focus, .form-input:focus, .form-select:focus, .form-textarea:focus {
+  border-color: var(--accent) !important;
+  background: #FFFFFF !important;
+  box-shadow: 0 0 0 3px var(--accent-glow) !important;
+}
+
+/* ── 7. PRODUCT DETAIL OVERRIDES ────────────────────────────── */
+.product-page {
+  background: #F9FAFB !important;
+}
+.product-title {
+  color: #1E293B !important;
+}
+.product-category {
+  color: var(--accent) !important;
+}
+.product-price {
+  color: var(--accent) !important;
+}
+.product-price-orig {
+  color: #9CA3AF !important;
+}
+.hero-image-wrapper {
+  background: #FFFFFF !important;
+  border-color: #E5E7EB !important;
+}
+.thumb-item {
+  background: #FFFFFF !important;
+  border-color: transparent !important;
+}
+.thumb-item.active {
+  border-color: var(--accent) !important;
+}
+.nav-arrow, .zoom-btn {
+  background: rgba(255, 255, 255, 0.8) !important;
+  border-color: #E5E7EB !important;
+  color: #4B5563 !important;
+}
+.nav-arrow:hover, .zoom-btn:hover {
+  background: #FFFFFF !important;
+  color: #1E293B !important;
+  border-color: #D1D5DB !important;
+}
+body.obsidian-shop #btnAddCart {
+  background: #FFFFFF !important;
+  border: 1px solid #E5E7EB !important;
+  color: #4B5563 !important;
+}
+body.obsidian-shop #btnAddCart:hover {
+  background: #F9FAFB !important;
+  border-color: #D1D5DB !important;
+  color: #1E293B !important;
+}
+body.obsidian-shop #btnBuyNow {
+  background: var(--accent) !important;
+  color: #FFFFFF !important;
+}
+body.obsidian-shop #btnBuyNow:hover {
+  background: var(--primary-dark) !important;
+}
+
+/* ── 8. SCROLLBARS FOR SHOP LIGHT MODE ──────────────────────── */
+body.obsidian-shop ::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.1) !important;
+}
+body.obsidian-shop ::-webkit-scrollbar-thumb:hover {
+  background: var(--accent) !important;
+}
+
+/* ── 9. SYSTEM-WIDE CONSISTENCY COMPATIBILITY MAPPINGS ────────── */
+
+/* A. Card Component Consistency (Profile, Cart, Orders, Payment, Product details, Auth) */
+body.obsidian-shop .auth-card,
+body.obsidian-shop .cart-item,
+body.obsidian-shop .cart-summary,
+body.obsidian-shop .cart-empty,
+body.obsidian-shop .checkout-card,
+body.obsidian-shop .payment-card,
+body.obsidian-shop .order-card,
+body.obsidian-shop .stat-card,
+body.obsidian-shop .sidebar,
+body.obsidian-shop .profile-content,
+body.obsidian-shop .desc-card,
+body.obsidian-shop .compatibility-card,
+body.obsidian-shop .advice-card {
+  background: #FFFFFF !important;
+  border: 1px solid #E5E7EB !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05) !important;
+  color: #1E293B !important;
+  border-radius: var(--radius-md) !important; /* Standardize card border radius */
+}
+
+/* Card hover rhythms consistency */
+body.obsidian-shop .auth-card:hover,
+body.obsidian-shop .cart-item:hover,
+body.obsidian-shop .cart-summary:hover,
+body.obsidian-shop .cart-empty:hover,
+body.obsidian-shop .checkout-card:hover,
+body.obsidian-shop .payment-card:hover,
+body.obsidian-shop .order-card:hover,
+body.obsidian-shop .stat-card:hover,
+body.obsidian-shop .sidebar:hover,
+body.obsidian-shop .profile-content:hover,
+body.obsidian-shop .desc-card:hover,
+body.obsidian-shop .compatibility-card:hover,
+body.obsidian-shop .advice-card:hover {
+  border-color: #D1D5DB !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06) !important;
+  transform: translateY(-2px) !important; /* Unified hover rhythm */
+}
+
+/* B. Forms & Inputs Compatibility (Auth inputs, Form controls) */
+body.obsidian-shop .auth-input,
+body.obsidian-shop .form-control,
+body.obsidian-shop .search-input {
+  background: #FFFFFF !important;
+  border: 1px solid #E5E7EB !important;
+  color: #1E293B !important;
+  border-radius: var(--radius-sm) !important; /* Standardize input border radius */
+  padding: 10px 14px !important;
+}
+body.obsidian-shop .auth-input::placeholder,
+body.obsidian-shop .form-control::placeholder,
+body.obsidian-shop .search-input::placeholder {
+  color: #9CA3AF !important;
+}
+body.obsidian-shop .auth-input:focus,
+body.obsidian-shop .form-control:focus,
+body.obsidian-shop .search-input:focus {
+  border-color: var(--accent) !important;
+  background: #FFFFFF !important;
+  box-shadow: 0 0 0 3px var(--accent-glow) !important;
+}
+body.obsidian-shop .auth-input[readonly],
+body.obsidian-shop .form-control[readonly],
+body.obsidian-shop .search-input[readonly] {
+  background: #F3F4F6 !important;
+  color: #6B7280 !important;
+}
+body.obsidian-shop .auth-label {
+  color: #6B7280 !important;
+}
+
+/* C. Buttons Standardization */
+body.obsidian-shop .auth-btn,
+body.obsidian-shop .btn-checkout,
+body.obsidian-shop .btn-save,
+body.obsidian-shop .btn-submit-order,
+body.obsidian-shop .btn-update {
+  background: var(--accent) !important;
+  color: #FFFFFF !important;
+  border-radius: var(--radius-sm) !important; /* Standardize button border radius */
+  font-weight: 600 !important;
+  border: none !important;
+  box-shadow: none !important;
+  cursor: pointer !important;
+  transition: all 0.2s ease !important;
+}
+body.obsidian-shop .auth-btn:hover:not(:disabled),
+body.obsidian-shop .btn-checkout:hover:not(:disabled),
+body.obsidian-shop .btn-save:hover:not(:disabled),
+body.obsidian-shop .btn-submit-order:hover:not(:disabled),
+body.obsidian-shop .btn-update:hover:not(:disabled) {
+  background: var(--primary-dark) !important;
+  box-shadow: 0 0 20px rgba(56, 189, 248, 0.2) !important;
+}
+body.obsidian-shop .auth-btn:disabled,
+body.obsidian-shop .btn-checkout:disabled,
+body.obsidian-shop .btn-save:disabled,
+body.obsidian-shop .btn-submit-order:disabled,
+body.obsidian-shop .btn-update:disabled {
+  opacity: 0.55 !important;
+  cursor: not-allowed !important;
+}
+
+/* Secondary outline button mapping */
+body.obsidian-shop .btn-continue,
+body.obsidian-shop .btn-back-cart,
+body.obsidian-shop .btn-secondary {
+  background: #FFFFFF !important;
+  border: 1px solid #E5E7EB !important;
+  color: #4B5563 !important;
+  border-radius: var(--radius-sm) !important;
+  font-weight: 600 !important;
+  transition: all 0.2s ease !important;
+  cursor: pointer !important;
+}
+body.obsidian-shop .btn-continue:hover,
+body.obsidian-shop .btn-back-cart:hover,
+body.obsidian-shop .btn-secondary:hover {
+  background: #F9FAFB !important;
+  border-color: #D1D5DB !important;
+  color: #1E293B !important;
+}
+
+/* D. Badges & Tags Unification */
+body.obsidian-shop .status-badge,
+body.obsidian-shop .tag,
+body.obsidian-shop .weather-tag-badge,
+body.obsidian-shop .promo-hero-badge {
+  border-radius: 999px !important; /* Standardize badge shape */
+  font-weight: 500 !important;
+  font-size: 11px !important;
+}
+body.obsidian-shop .status-pending,
+body.obsidian-shop .badge-pending,
+body.obsidian-shop .tag-sunny {
+  background: rgba(251, 146, 60, 0.1) !important;
+  border: 1px solid rgba(251, 146, 60, 0.2) !important;
+  color: #FB923C !important;
+}
+body.obsidian-shop .status-shipped,
+body.obsidian-shop .status-shipping,
+body.obsidian-shop .badge-processing,
+body.obsidian-shop .badge-shipped,
+body.obsidian-shop .tag-rain {
+  background: rgba(14, 165, 233, 0.1) !important;
+  border: 1px solid rgba(14, 165, 233, 0.2) !important;
+  color: #0EA5E9 !important;
+}
+body.obsidian-shop .status-delivered,
+body.obsidian-shop .badge-delivered,
+body.obsidian-shop .badge-active {
+  background: rgba(74, 222, 128, 0.1) !important;
+  border: 1px solid rgba(74, 222, 128, 0.2) !important;
+  color: #4ADE80 !important;
+}
+body.obsidian-shop .status-cancelled,
+body.obsidian-shop .badge-cancelled,
+body.obsidian-shop .badge-blocked,
+body.obsidian-shop .promo-hero-badge {
+  background: rgba(248, 113, 113, 0.1) !important;
+  border: 1px solid rgba(248, 113, 113, 0.2) !important;
+  color: #F87171 !important;
+}
+
+/* E. Typography Subscale fixes */
+body.obsidian-shop .cart-hero h1,
+body.obsidian-shop .payment-hero h1,
+body.obsidian-shop .checkout-hero h1,
+body.obsidian-shop .orders-hero h1,
+body.obsidian-shop .profile-hero h1,
+body.obsidian-shop .promo-hero h1 {
+  font-size: var(--text-2xl) !important;
+  font-weight: 800 !important;
+  color: #1E293B !important;
+}
+
+/* F. payment.html Instructions layout polish */
+body.obsidian-shop .payment-instructions {
+  display: flex !important;
+  flex-direction: row !important;
+  gap: 20px !important;
+  background: #FFFFFF !important;
+  border: 1px dashed #E5E7EB !important;
+  padding: 24px !important;
+  align-items: center !important;
+}
+@media (max-width: 768px) {
+  body.obsidian-shop .payment-instructions {
+    flex-direction: column !important;
+    align-items: center !important;
+    text-align: center !important;
+  }
+}
+body.obsidian-shop .instructions-title {
+  color: var(--accent) !important;
+  font-size: 14px !important;
+  font-weight: 700 !important;
+}
+body.obsidian-shop .qr-image-display {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05) !important;
+  border: 1px solid #E5E7EB !important;
+}
+
+/* G. Highlight Box / Copy actions improvements */
+body.obsidian-shop .highlight-box {
+  background: rgba(14, 165, 233, 0.05) !important;
+  border: 1px solid rgba(14, 165, 233, 0.15) !important;
+  color: #0EA5E9 !important;
+  padding: 6px 12px !important;
+  border-radius: 6px !important;
+  cursor: pointer !important;
+  transition: all 0.2s ease !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+}
+body.obsidian-shop .highlight-box:hover {
+  background: rgba(14, 165, 233, 0.1) !important;
+  border-color: rgba(14, 165, 233, 0.25) !important;
+}
+
+/* H. profile.html Sidebar tweaks */
+body.obsidian-shop .sidebar-avatar {
+  background: var(--accent-glow) !important;
+  border-color: var(--accent-border) !important;
+  color: var(--accent) !important;
+}
+body.obsidian-shop .sidebar-link:hover {
+  background: #F3F4F6 !important;
+  color: #1E293B !important;
+}
+body.obsidian-shop .sidebar-link.active {
+  background: var(--accent-glow) !important;
+  color: var(--accent) !important;
+  border-left-color: var(--accent) !important;
+}
+body.obsidian-shop .sidebar-link.logout {
+  color: #EF4444 !important;
+}
+body.obsidian-shop .sidebar-link.logout:hover {
+  background: rgba(239, 68, 68, 0.05) !important;
+}
+body.obsidian-shop .sidebar-divider {
+  border-top-color: #E5E7EB !important;
+}
+body.obsidian-shop .save-status {
+  color: #10B981 !important;
+}
+
+/* I. promotions.html Compatibility Overrides */
+body.obsidian-shop .promo-page {
+  background: #F9FAFB !important;
+}
+body.obsidian-shop .promo-hero {
+  background: #FFFFFF !important;
+  border-bottom: 1px solid #E5E7EB !important;
+}
+body.obsidian-shop .promo-card {
+  background: #FFFFFF !important;
+  border: 1px solid #E5E7EB !important;
+  color: #1E293B !important;
+}
+body.obsidian-shop .promo-card:hover {
+  border-color: #D1D5DB !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06) !important;
+}
+body.obsidian-shop .promo-card-title {
+  color: #1E293B !important;
+}
+body.obsidian-shop .promo-card-desc {
+  color: #4B5563 !important;
+}
+body.obsidian-shop .pcb-code-text {
+  color: #1E293B !important;
+}
+body.obsidian-shop .pcb-copy-btn {
+  background: var(--accent-glow) !important;
+  color: var(--accent) !important;
+}
+body.obsidian-shop .pcb-copy-btn:hover {
+  background: var(--accent-glow-strong) !important;
+}
+body.obsidian-shop .countdown-wrap {
+  background: #F3F4F6 !important;
+  border: 1px solid #E5E7EB !important;
+  color: #1E293B !important;
+}
+body.obsidian-shop .cd-label {
+  color: #4B5563 !important;
+}
+body.obsidian-shop .cd-num {
+  color: var(--accent) !important;
+}
+body.obsidian-shop .promo-empty {
+  background: #FFFFFF !important;
+  border: 1px solid #E5E7EB !important;
+  color: #4B5563 !important;
+}
+
+/* ── Phase 5 - Bug Fixes ────────────────────────────────────── */
+
+/* BUG 1: Sửa màu chữ tiêu đề sang tối */
+body.obsidian-shop .marketing-section-title,
+body.obsidian-shop .featured-cat-name,
+body.obsidian-shop .comp-card-title,
+body.obsidian-shop .advice-card h3,
+body.obsidian-shop .aci-city,
+body.obsidian-shop .sidebar-label {
+  color: var(--text) !important;
+}
+body.obsidian-shop .marketing-section-title::after,
+body.obsidian-shop .sidebar-label::after {
+  background: var(--glass-border) !important;
+}
+
+/* BUG 2: Căn chỉnh khối pagination hiển thị bên dưới */
+body.obsidian-shop .shop-main {
+  display: flex !important;
+  flex-direction: column !important;
+}
+
+body.obsidian-shop .pagination {
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  gap: 8px !important;
+  margin-top: auto !important; /* Đẩy thanh phân trang xuống cuối trang */
+  padding-top: 48px !important; /* Khoảng cách với lưới sản phẩm */
+  padding-bottom: 24px !important;
+  width: 100% !important;
+  clear: both !important;
+}
+
+/* Giao diện nút phân trang Light Theme */
+body.obsidian-shop .ob-page-btn {
+  background: var(--bg-2) !important;
+  border: 1px solid var(--glass-border) !important;
+  color: var(--text-2) !important;
+  box-shadow: var(--shadow-sm) !important;
+  transition: all 0.2s ease !important;
+}
+
+body.obsidian-shop .ob-page-btn:hover {
+  background: var(--bg-3) !important;
+  color: var(--text) !important;
+  border-color: var(--primary) !important;
+}
+
+body.obsidian-shop .ob-page-btn.active {
+  background: var(--primary) !important;
+  border-color: var(--primary) !important;
+  color: #ffffff !important;
+  font-weight: 700 !important;
+  box-shadow: 0 4px 12px rgba(14, 165, 233, 0.25) !important;
+}
+
+
+/* BUG 5: Toast thông báo thêm vào giỏ hàng im lặng */
+.shop-toast {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 9999;
+  min-width: 280px;
+  max-width: 360px;
+  background: var(--bg-2);
+  border: 1px solid var(--glass-border);
+  border-left: 3px solid var(--primary);
+  border-radius: 12px;
+  box-shadow: var(--shadow-lg);
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  animation: slideInRight 0.3s ease forwards;
+  font-size: 0.9rem;
+  color: var(--text);
+  transition: all 0.3s ease;
+}
+.shop-toast .toast-icon {
+  color: var(--primary);
+  font-size: 1.1rem;
+  flex-shrink: 0;
+  font-weight: bold;
+}
+@keyframes slideInRight {
+  from { transform: translateX(110%); opacity: 0; }
+  to   { transform: translateX(0);   opacity: 1; }
+}
+
+
+/* BUG 6: Đổi màu nền của 3 thẻ danh mục nổi bật sang pastel */
+body.obsidian-shop .featured-cat-card.cat-rain {
+  background: linear-gradient(135deg, #dbeafe, #bfdbfe) !important;
+  border-color: rgba(14, 165, 233, 0.15) !important;
+}
+body.obsidian-shop .featured-cat-card.cat-sunny {
+  background: linear-gradient(135deg, #fef3c7, #fde68a) !important;
+  border-color: rgba(245, 158, 11, 0.15) !important;
+}
+body.obsidian-shop .featured-cat-card.cat-cold {
+  background: linear-gradient(135deg, #e0f2fe, #bae6fd) !important;
+  border-color: rgba(139, 92, 246, 0.15) !important;
+}
+body.obsidian-shop .featured-cat-card .featured-cat-name {
+  color: var(--text) !important;
+}
+body.obsidian-shop .featured-cat-card .featured-cat-desc {
+  color: var(--text-2) !important;
+}
+body.obsidian-shop .featured-cat-card:hover {
+  transform: translateY(-4px) !important;
+  box-shadow: var(--shadow-md) !important;
+}
+
+
+/* ── 6. PREMIUM GLASSMORPHIC & DECORATIVE ADDITIONS ─────────── */
+
+/* Nút chuyển đổi số cột */
+body.obsidian-shop .grid-toggle-btn {
+  width: auto !important;
+  padding: 0 12px !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  white-space: nowrap !important;
+  border-radius: 8px !important;
+  transition: all 0.25s ease !important;
+}
+
+/* Bento Weather Context Recommendation Card */
+.weather-context-banner {
+  border-radius: 16px !important;
+  padding: 16px 20px !important;
+  margin-bottom: 28px !important;
+  border: 1px solid var(--glass-border) !important;
+  box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04) !important;
+  transition: all 0.3s ease !important;
+  backdrop-filter: blur(16px) saturate(120%) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(120%) !important;
+}
+
+body.accent-sunny .weather-context-banner {
+  background: linear-gradient(135deg, rgba(254, 243, 199, 0.6), rgba(253, 230, 138, 0.4)) !important;
+  border-color: rgba(245, 158, 11, 0.2) !important;
+}
+
+body.accent-rain .weather-context-banner {
+  background: linear-gradient(135deg, rgba(219, 234, 254, 0.6), rgba(191, 219, 252, 0.4)) !important;
+  border-color: rgba(14, 165, 233, 0.2) !important;
+}
+
+body.accent-cold .weather-context-banner {
+  background: linear-gradient(135deg, rgba(224, 242, 254, 0.6), rgba(186, 230, 253, 0.4)) !important;
+  border-color: rgba(139, 92, 246, 0.2) !important;
+}
+
+body.accent-default .weather-context-banner {
+  background: linear-gradient(135deg, rgba(241, 245, 249, 0.6), rgba(226, 232, 240, 0.4)) !important;
+  border-color: rgba(148, 163, 184, 0.2) !important;
+}
+
+.weather-banner-content {
+  display: flex !important;
+  align-items: center !important;
+  gap: 14px !important;
+}
+
+.wbc-icon {
+  font-size: 24px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 44px !important;
+  height: 44px !important;
+  border-radius: 50% !important;
+  background: rgba(255, 255, 255, 0.75) !important;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05) !important;
+  border: 1px solid rgba(255, 255, 255, 0.8) !important;
+}
+
+.wbc-text {
+  font-size: 14px !important;
+  font-weight: 500 !important;
+  color: var(--text) !important;
+  line-height: 1.5 !important;
+}
+
+/* Premium Product Cards Decoration */
+body.obsidian-shop .ob-card {
+  background: rgba(255, 255, 255, 0.75) !important;
+  backdrop-filter: blur(20px) saturate(140%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(140%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.5) !important;
+  box-shadow: 0 8px 32px 0 rgba(15, 23, 42, 0.04) !important;
+  border-radius: 16px !important;
+  overflow: hidden !important;
+  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+body.obsidian-shop .ob-card:hover {
+  transform: translateY(-6px) !important;
+  border-color: var(--primary) !important;
+  box-shadow: 0 12px 40px rgba(14, 165, 233, 0.12), 0 2px 8px rgba(14, 165, 233, 0.06) !important;
+}
+
+body.obsidian-shop .ob-card-img {
+  overflow: hidden !important;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.04) !important;
+  background: #f8fafc !important;
+  position: relative !important;
+}
+
+body.obsidian-shop .ob-card-img img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+body.obsidian-shop .ob-card:hover .ob-card-img img {
+  transform: scale(1.08) !important;
+}
+
+body.obsidian-shop .ob-card-body {
+  padding: 16px !important;
+}
+
+body.obsidian-shop .ob-card-cat {
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  color: var(--primary) !important;
+  text-transform: uppercase !important;
+  letter-spacing: 1px !important;
+  margin-bottom: 6px !important;
+}
+
+body.obsidian-shop .ob-card-name {
+  font-size: 15px !important;
+  font-weight: 600 !important;
+  color: var(--text) !important;
+  line-height: 1.4 !important;
+  margin-bottom: 12px !important;
+  height: 42px !important;
+  display: -webkit-box !important;
+  -webkit-line-clamp: 2 !important;
+  -webkit-box-orient: vertical !important;
+  overflow: hidden !important;
+}
+
+body.obsidian-shop .ob-price {
+  font-size: 16px !important;
+  font-weight: 700 !important;
+  color: var(--accent) !important;
+}
+
+body.obsidian-shop .ob-price-orig {
+  font-size: 12px !important;
+  color: var(--text-3) !important;
+  text-decoration: line-through !important;
+  margin-left: 6px !important;
+}
+
+body.obsidian-shop .ob-card-actions {
+  display: flex !important;
+  gap: 8px !important;
+  margin-top: 14px !important;
+}
+
+body.obsidian-shop .ob-quick-add {
+  flex: 1 !important;
+  background: var(--bg-2) !important;
+  border: 1px solid var(--glass-border) !important;
+  color: var(--text-2) !important;
+  border-radius: 10px !important;
+  padding: 8px 12px !important;
+  font-weight: 600 !important;
+  font-size: 13px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  transition: all 0.25s ease !important;
+  cursor: pointer !important;
+}
+
+body.obsidian-shop .ob-quick-add:hover {
+  background: var(--bg-3) !important;
+  color: var(--text) !important;
+  border-color: var(--primary) !important;
+}
+
+body.obsidian-shop .ob-buy-now {
+  flex: 1.2 !important;
+  background: linear-gradient(135deg, var(--primary), var(--accent)) !important;
+  border: none !important;
+  color: #ffffff !important;
+  border-radius: 10px !important;
+  padding: 8px 12px !important;
+  font-weight: 600 !important;
+  font-size: 13px !important;
+  transition: all 0.25s ease !important;
+  cursor: pointer !important;
+  box-shadow: 0 4px 12px rgba(14, 165, 233, 0.2) !important;
+}
+
+body.obsidian-shop .ob-buy-now:hover {
+  transform: translateY(-1px) !important;
+  box-shadow: 0 6px 16px rgba(14, 165, 233, 0.3) !important;
+  filter: brightness(1.05) !important;
+}
+
+/* Badges styling */
+body.obsidian-shop .ob-badge-weather {
+  background: rgba(255, 255, 255, 0.8) !important;
+  backdrop-filter: blur(8px) !important;
+  -webkit-backdrop-filter: blur(8px) !important;
+  border: 1px solid var(--glass-border) !important;
+  color: var(--text) !important;
+  font-weight: 600 !important;
+  padding: 4px 10px !important;
+  border-radius: 99px !important;
+  font-size: 11px !important;
+  box-shadow: var(--shadow-sm) !important;
+  top: 12px !important;
+  left: 12px !important;
+}
+
+body.obsidian-shop .ob-badge-recommend {
+  background: linear-gradient(135deg, #fbbf24, #f59e0b) !important;
+  color: #ffffff !important;
+  font-weight: 700 !important;
+  padding: 4px 10px !important;
+  border-radius: 99px !important;
+  font-size: 10px !important;
+  box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3) !important;
+  top: 12px !important;
+  right: 12px !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.5px !important;
+}
+
+body.obsidian-shop .ob-badge-discount,
+body.obsidian-shop .ob-badge-flash {
+  top: auto !important;
+  bottom: 12px !important;
+  left: 12px !important;
+  border-radius: 6px !important;
+  padding: 4px 8px !important;
+  font-weight: 700 !important;
+  font-size: 11px !important;
+  box-shadow: var(--shadow-sm) !important;
+}
+
+/* Sidebar Beautification */
+body.obsidian-shop .shop-sidebar {
+  border-radius: 20px !important;
+  background: rgba(255, 255, 255, 0.8) !important;
+  backdrop-filter: blur(20px) saturate(140%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(140%) !important;
+  border: 1px solid var(--glass-border) !important;
+  box-shadow: var(--shadow-md) !important;
+}
+
+body.obsidian-shop .sidebar-section {
+  background: rgba(255, 255, 255, 0.4) !important;
+  border: 1px solid rgba(15, 23, 42, 0.03) !important;
+  border-radius: 14px !important;
+  padding: 16px !important;
+  margin-bottom: 20px !important;
+}
+
+body.obsidian-shop .sidebar-label {
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  color: var(--text) !important;
+  letter-spacing: 1px !important;
+  margin-bottom: 12px !important;
+}
+
+body.obsidian-shop .weather-filter-item {
+  border: 1px solid rgba(15, 23, 42, 0.05) !important;
+  background: rgba(255, 255, 255, 0.6) !important;
+  border-radius: 10px !important;
+  transition: all 0.25s ease !important;
+}
+
+body.obsidian-shop .weather-filter-item:hover {
+  background: var(--bg-3) !important;
+  transform: translateX(4px) !important;
+}
+
+body.obsidian-shop .weather-filter-item.active {
+  background: var(--accent-glow) !important;
+  border-color: var(--accent-border) !important;
+  color: var(--primary) !important;
+  border-left-width: 3px !important;
+  padding-left: 13px !important;
+}
+
+

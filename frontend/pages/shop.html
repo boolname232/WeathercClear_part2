@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cửa hàng — WeatherClear</title>
+  <link rel="stylesheet" href="../assets/css/main.css">
+  <link rel="stylesheet" href="../assets/css/navbar.css">
+  <link rel="stylesheet" href="../assets/css/shop-obsidian.css">
+  <link rel="stylesheet" href="../assets/css/shop-theme.css">
+  <script src="../assets/js/utils/storage.js"></script>
+  <script src="../assets/js/utils/helpers.js"></script>
+  <script src="../assets/js/utils/weatherScore.js"></script>
+  <script src="../assets/js/api/weather.js"></script>
+  <script src="../assets/js/api/product.js"></script>
+  <script src="../assets/js/api/flashSale.js"></script>
+  <script src="../assets/js/components/navbar.js"></script>
+</head>
+<body class="obsidian-shop accent-default">
+<div class="sky-bg"><div class="cloud-layer"></div></div>
+
+<!-- NAVBAR -->
+<nav class="navbar" id="navbar">
+  <a href="/index.html" class="nav-logo"><span class="logo-icon">🌤️</span> WeatherClear</a>
+  <div class="nav-links">
+    <a href="/index.html"          class="nav-link" data-page="home">Trang chủ</a>
+    <div class="nav-dropdown">
+      <span class="nav-link" data-page="forecast">Thời tiết <span class="caret">▾</span></span>
+      <div class="dropdown-menu">
+        <a href="/pages/forecast.html" class="dropdown-item"><span class="d-icon">🌡️</span><span class="d-label">Dự báo hôm nay</span></a>
+        <a href="/pages/forecast.html#weekly" class="dropdown-item"><span class="d-icon">📅</span><span class="d-label">7 ngày</span></a>
+      </div>
+    </div>
+    <div class="nav-dropdown">
+      <span class="nav-link active" data-page="shop">Cửa hàng <span class="caret">▾</span></span>
+      <div class="dropdown-menu">
+        <a href="/pages/shop.html"          class="dropdown-item"><span class="d-icon">🛍️</span><span class="d-label">Tất cả sản phẩm</span></a>
+        <div class="dropdown-divider"></div>
+        <a href="/pages/shop.html?tag=rain"  class="dropdown-item"><span class="d-icon">☂️</span><span class="d-label">Đồ mưa</span></a>
+        <a href="/pages/shop.html?tag=sunny" class="dropdown-item"><span class="d-icon">☀️</span><span class="d-label">Nắng nóng</span></a>
+        <a href="/pages/shop.html?tag=cold"  class="dropdown-item"><span class="d-icon">🧊</span><span class="d-label">Mùa lạnh</span></a>
+        <a href="/pages/shop.html?tag=all"   class="dropdown-item"><span class="d-icon">🌀</span><span class="d-label">Thường ngày</span></a>
+      </div>
+    </div>
+    <a href="/pages/promotions.html" class="nav-link" data-page="deals">🔥 Khuyến mãi</a>
+    <a href="/pages/community.html" class="nav-link" data-page="community">💬 Cộng đồng</a>
+  </div>
+  <div class="nav-actions">
+    <div class="nav-search" id="navSearchWrapper">
+      <input type="text" id="navSearchInput" class="nav-search-input" placeholder="Tìm thành phố..." autocomplete="off">
+      <span class="nav-search-icon" id="navSearchIcon">🔍</span>
+      <div class="autocomplete" id="navAutocomplete"></div>
+    </div>
+    <a href="/pages/cart.html" class="nav-cart">🛒<span class="nav-cart-badge" id="cartBadge" style="display:none">0</span></a>
+    <div id="navAuthSection" class="flex gap-2">
+      <a href="/pages/login.html" class="nav-login">Đăng nhập</a>
+      <a href="/pages/register.html" class="nav-register">Đăng ký</a>
+    </div>
+    <button class="nav-mobile-toggle" id="mobileToggle" aria-expanded="false">☰</button>
+  </div>
+</nav>
+<div class="nav-mobile-menu" id="mobileMenu">
+  <a href="/index.html"           class="mobile-link">🏠 Trang chủ</a>
+  <a href="/pages/forecast.html"  class="mobile-link">🌤️ Dự báo</a>
+  <a href="/pages/shop.html"      class="mobile-link active">🛍️ Cửa hàng</a>
+  <a href="/pages/promotions.html"class="mobile-link">🔥 Khuyến mãi</a>
+  <a href="/pages/community.html"class="mobile-link">💬 Diễn đàn cộng đồng</a>
+  <div class="mobile-divider"></div>
+  <a href="/pages/cart.html"      class="mobile-link">🛒 Giỏ hàng</a>
+  <a href="/pages/login.html"     class="mobile-link" id="mobileAuthLink">👤 Đăng nhập</a>
+</div>
+
+<!-- PAGE LAYOUT -->
+<div class="shop-layout">
+  <!-- Sidebar (Desktop) -->
+  <aside class="shop-sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-label">Tìm kiếm</div>
+      <input type="text" id="sidebarSearch" class="sidebar-search" placeholder="Tìm sản phẩm...">
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-label">Gợi ý thời tiết</div>
+      <div class="weather-filter-list" id="weatherFilterList">
+        <button class="weather-filter-item active" data-tag="">
+          <span class="weather-filter-icon">🛍️</span>
+          <span>Tất cả</span>
+        </button>
+        <button class="weather-filter-item" data-tag="rain">
+          <span class="weather-filter-icon">☔</span>
+          <span>Đồ mưa</span>
+        </button>
+        <button class="weather-filter-item" data-tag="sunny">
+          <span class="weather-filter-icon">☀️</span>
+          <span>Nắng nóng</span>
+        </button>
+        <button class="weather-filter-item" data-tag="cold">
+          <span class="weather-filter-icon">❄️</span>
+          <span>Mùa lạnh</span>
+        </button>
+        <button class="weather-filter-item" data-tag="windy">
+          <span class="weather-filter-icon">💨</span>
+          <span>Gió</span>
+        </button>
+        <button class="weather-filter-item" data-tag="all">
+          <span class="weather-filter-icon">🌀</span>
+          <span>Thường ngày</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-label">Nhãn hiệu</div>
+      <div class="brand-filter-list" id="brandFilterList">
+        <button class="brand-filter-item active" data-brand="">
+          <span>Tất cả</span>
+        </button>
+        <button class="brand-filter-item" data-brand="Xiaomi">Xiaomi</button>
+        <button class="brand-filter-item" data-brand="Uniqlo">Uniqlo</button>
+        <button class="brand-filter-item" data-brand="Decathlon">Decathlon</button>
+        <button class="brand-filter-item" data-brand="Lock&Lock">Lock&Lock</button>
+        <button class="brand-filter-item" data-brand="Anessa">Anessa</button>
+        <button class="brand-filter-item" data-brand="Biti's">Biti's</button>
+        <button class="brand-filter-item" data-brand="Canifa">Canifa</button>
+        <button class="brand-filter-item" data-brand="Rando">Rando</button>
+        <button class="brand-filter-item" data-brand="The North Face">The North Face</button>
+        <button class="brand-filter-item" data-brand="3M">3M</button>
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-label">Khoảng giá</div>
+      <div class="price-range-wrap">
+        <input type="range" id="priceRangeSlider" class="price-range-slider" min="0" max="2000000" step="50000" value="2000000">
+        <div class="price-range-labels">
+          <span>0₫</span>
+          <span id="priceRangeValue" class="price-range-value">Tất cả</span>
+          <span>2M₫</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-label">Sắp xếp</div>
+      <select id="sidebarSort" class="sidebar-select">
+        <option value="-createdAt">Mới nhất</option>
+        <option value="-sold">Bán chạy</option>
+        <option value="price">Giá tăng dần</option>
+        <option value="-price">Giá giảm dần</option>
+      </select>
+    </div>
+  </aside>
+
+  <!-- Main Content Area -->
+  <main class="shop-main">
+    <!-- Weather Context Banner (PHASE 3A) -->
+    <div id="weatherContextBanner" class="weather-context-banner" style="display: none; margin-bottom: 20px;"></div>
+
+    <!-- Filter Status Bar -->
+    <div class="filter-status-bar">
+      <div class="filter-status-text">
+        Đang xem: <span id="filterStatusMode" class="filter-status-mode">🛍️ Tất cả sản phẩm</span>
+      </div>
+      <span id="filterStatusCount" class="filter-status-count">0 sản phẩm</span>
+      <div class="grid-toggle" id="gridToggle">
+        <button class="grid-toggle-btn" data-cols="2" title="Chia 2 cột">2 Cột</button>
+        <button class="grid-toggle-btn active" data-cols="3" title="Chia 3 cột">3 Cột</button>
+        <button class="grid-toggle-btn" data-cols="4" title="Chia 4 cột">4 Cột</button>
+      </div>
+    </div>
+
+    <!-- Marketing/Promo Section -->
+    <div id="marketingSectionsContainer"></div>
+
+    <!-- Product Grid -->
+    <div class="shop-product-grid grid-3" id="shopGrid">
+      <!-- Filled by JS -->
+    </div>
+
+    <!-- Pagination -->
+    <div class="pagination" id="pagination"></div>
+  </main>
+</div>
+
+<!-- Mobile FAB -->
+<button id="mobileFilterFab" class="mobile-filter-fab" title="Bộ lọc">🔍</button>
+
+<!-- Mobile Bottom Sheet Filters -->
+<div id="bottomsheetOverlay" class="bottomsheet-overlay"></div>
+<div id="bottomsheet" class="bottomsheet">
+  <div class="bottomsheet-header">
+    <h3>Bộ lọc</h3>
+  </div>
+  <div class="bottomsheet-body">
+    <div class="sidebar-section">
+      <div class="sidebar-label">Tìm kiếm</div>
+      <input type="text" id="mobileSearch" class="sidebar-search" placeholder="Tìm sản phẩm...">
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-label">Gợi ý thời tiết</div>
+      <div class="weather-filter-list" id="mobileWeatherList">
+        <button class="weather-filter-item active" data-tag="">
+          <span class="weather-filter-icon">🛍️</span>
+          <span>Tất cả</span>
+        </button>
+        <button class="weather-filter-item" data-tag="rain">
+          <span class="weather-filter-icon">☔</span>
+          <span>Đồ mưa</span>
+        </button>
+        <button class="weather-filter-item" data-tag="sunny">
+          <span class="weather-filter-icon">☀️</span>
+          <span>Nắng nóng</span>
+        </button>
+        <button class="weather-filter-item" data-tag="cold">
+          <span class="weather-filter-icon">❄️</span>
+          <span>Mùa lạnh</span>
+        </button>
+        <button class="weather-filter-item" data-tag="windy">
+          <span class="weather-filter-icon">💨</span>
+          <span>Gió</span>
+        </button>
+        <button class="weather-filter-item" data-tag="all">
+          <span class="weather-filter-icon">🌀</span>
+          <span>Thường ngày</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-label">Nhãn hiệu</div>
+      <div class="brand-filter-list" id="mobileBrandList">
+        <button class="brand-filter-item active" data-brand="">
+          <span>Tất cả</span>
+        </button>
+        <button class="brand-filter-item" data-brand="Xiaomi">Xiaomi</button>
+        <button class="brand-filter-item" data-brand="Uniqlo">Uniqlo</button>
+        <button class="brand-filter-item" data-brand="Decathlon">Decathlon</button>
+        <button class="brand-filter-item" data-brand="Lock&Lock">Lock&Lock</button>
+        <button class="brand-filter-item" data-brand="Anessa">Anessa</button>
+        <button class="brand-filter-item" data-brand="Biti's">Biti's</button>
+        <button class="brand-filter-item" data-brand="Canifa">Canifa</button>
+        <button class="brand-filter-item" data-brand="Rando">Rando</button>
+        <button class="brand-filter-item" data-brand="The North Face">The North Face</button>
+        <button class="brand-filter-item" data-brand="3M">3M</button>
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-label">Khoảng giá</div>
+      <div class="price-range-wrap">
+        <input type="range" id="mobilePriceSlider" class="price-range-slider" min="0" max="2000000" step="50000" value="2000000">
+        <div class="price-range-labels">
+          <span>0₫</span>
+          <span id="mobilePriceValue" class="price-range-value">Tất cả</span>
+          <span>2M₫</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-label">Sắp xếp</div>
+      <select id="mobileSort" class="sidebar-select">
+        <option value="-createdAt">Mới nhất</option>
+        <option value="-sold">Bán chạy</option>
+        <option value="price">Giá tăng dần</option>
+        <option value="-price">Giá giảm dần</option>
+      </select>
+    </div>
+  </div>
+</div>
+
+<!-- Mini Cart Drawer -->
+<div id="minicartOverlay" class="minicart-overlay"></div>
+<div id="minicart" class="minicart-drawer">
+  <div class="minicart-header">
+    <span class="minicart-title">Giỏ hàng (<span id="minicartBadge">0</span>)</span>
+    <span class="minicart-close" id="minicartClose">✕</span>
+  </div>
+  <div class="minicart-items" id="minicartItems"></div>
+  <div class="minicart-footer">
+    <div class="minicart-coupon">
+      <input type="text" id="minicartCoupon" placeholder="Mã giảm giá">
+      <button id="minicartCouponBtn">Áp dụng</button>
+    </div>
+    <div class="minicart-totals">
+      <div class="minicart-row"><span>Tạm tính</span><span id="minicartSubtotal">0₫</span></div>
+      <div class="minicart-row"><span>Giao hàng</span><span id="minicartShipping">Miễn phí</span></div>
+      <div class="minicart-row total"><span>Tổng cộng</span><span id="minicartTotal">0₫</span></div>
+    </div>
+    <button id="minicartCheckoutBtn" class="minicart-checkout-btn">Thanh toán</button>
+  </div>
+</div>
+
+<script src="../assets/js/pages/shop.js"></script>
+</body>
+</html>

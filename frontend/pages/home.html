@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WeatherClear — Trang chủ</title>
+  <link rel="stylesheet" href="../assets/css/main.css">
+  <style>
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      background: #09090b;
+    }
+    .redirect-card {
+      text-align: center;
+      padding: 40px;
+    }
+    .redirect-icon { font-size: 48px; margin-bottom: 16px; }
+    .redirect-text { font-size: 15px; color: #a1a1aa; margin-bottom: 20px; }
+    .redirect-link {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 12px 24px; border-radius: 10px;
+      background: #38bdf8;
+      color: #09090b; font-weight: 600; font-size: 14px;
+      text-decoration: none; transition: all 0.2s ease;
+    }
+    .redirect-link:hover { background: #7dd3fc; box-shadow: 0 0 20px rgba(56, 189, 248, 0.25); }
+  </style>
+  <script>
+    // Auto-redirect to main homepage
+    window.location.href = '../index.html';
+  </script>
+</head>
+<body>
+  <div class="redirect-card">
+    <div class="redirect-icon">🌤️</div>
+    <div class="redirect-text">Đang chuyển hướng đến trang chủ...</div>
+    <a href="../index.html" class="redirect-link">← Về trang chủ</a>
+  </div>
+</body>
+</html>

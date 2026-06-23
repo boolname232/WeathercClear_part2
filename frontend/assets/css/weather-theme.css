@@ -1,0 +1,547 @@
+/* ══════════════════════════════════════════════════════════════
+   weather-theme.css — Weather-First Dynamic Themes
+   WeatherClear — Apple Weather & Tomorrow.io Light/Dark Aesthetics
+   ══════════════════════════════════════════════════════════════ */
+
+/* ── 1. WEATHER LAYER SCALED VARIABLE SCOPES ────────────────── */
+
+/* A. SUNNY / DEFAULT THEME */
+body:has(#weatherBg.theme-sunny),
+body:has(#weatherBg.theme-default) {
+  --bg:             #FFFDF5;
+  --bg-2:           #FFFFFF;
+  --bg-3:           #FFFDF9;
+  --bg-4:           #E2E8F0;
+  --text:           #1E293B;
+  --text-2:         #4B5563;
+  --text-3:         #6B7280;
+  --text-4:         #9CA3AF;
+  --glass:          rgba(255, 255, 255, 0.7);
+  --glass-2:        rgba(255, 255, 255, 0.85);
+  --glass-3:        rgba(255, 255, 255, 0.95);
+  --glass-border:   rgba(0, 0, 0, 0.06);
+  --glass-border-2: rgba(0, 0, 0, 0.12);
+  --accent:         #F59E0B;
+  --primary:        #F59E0B;
+  --primary-dark:   #D97706;
+  --shadow-sm:      0 2px 8px rgba(0, 0, 0, 0.04);
+  --shadow-md:      0 8px 24px rgba(0, 0, 0, 0.06);
+  --shadow-lg:      0 16px 48px rgba(0, 0, 0, 0.08);
+  --shadow-glow:    0 0 20px rgba(245, 158, 11, 0.15);
+}
+
+/* B. RAINY THEME */
+body:has(#weatherBg.theme-rain),
+body:has(#weatherBg.theme-thunderstorm) {
+  --bg:             #F1F5F9;
+  --bg-2:           #FFFFFF;
+  --bg-3:           #F8FAFC;
+  --bg-4:           #E2E8F0;
+  --text:           #1E293B;
+  --text-2:         #4B5563;
+  --text-3:         #6B7280;
+  --text-4:         #9CA3AF;
+  --glass:          rgba(255, 255, 255, 0.7);
+  --glass-2:        rgba(255, 255, 255, 0.85);
+  --glass-3:        rgba(255, 255, 255, 0.95);
+  --glass-border:   rgba(0, 0, 0, 0.06);
+  --glass-border-2: rgba(0, 0, 0, 0.12);
+  --accent:         #0EA5E9;
+  --primary:        #0EA5E9;
+  --primary-dark:   #0284C7;
+  --shadow-sm:      0 2px 8px rgba(0, 0, 0, 0.04);
+  --shadow-md:      0 8px 24px rgba(0, 0, 0, 0.06);
+  --shadow-lg:      0 16px 48px rgba(0, 0, 0, 0.08);
+  --shadow-glow:    0 0 20px rgba(14, 165, 233, 0.15);
+}
+
+/* C. CLOUDY THEME */
+body:has(#weatherBg.theme-cloudy) {
+  --bg:             #FAFBFB;
+  --bg-2:           #FFFFFF;
+  --bg-3:           #F8FAFC;
+  --bg-4:           #E2E8F0;
+  --text:           #1E293B;
+  --text-2:         #4B5563;
+  --text-3:         #6B7280;
+  --text-4:         #9CA3AF;
+  --glass:          rgba(255, 255, 255, 0.7);
+  --glass-2:        rgba(255, 255, 255, 0.85);
+  --glass-3:        rgba(255, 255, 255, 0.95);
+  --glass-border:   rgba(0, 0, 0, 0.06);
+  --glass-border-2: rgba(0, 0, 0, 0.12);
+  --accent:         #64748B;
+  --primary:        #64748B;
+  --primary-dark:   #475569;
+  --shadow-sm:      0 2px 8px rgba(0, 0, 0, 0.04);
+  --shadow-md:      0 8px 24px rgba(0, 0, 0, 0.06);
+  --shadow-lg:      0 16px 48px rgba(0, 0, 0, 0.08);
+  --shadow-glow:    0 0 20px rgba(100, 116, 139, 0.15);
+}
+
+/* D. COLD THEME */
+body:has(#weatherBg.theme-cold) {
+  --bg:             #EFF6FF;
+  --bg-2:           #FFFFFF;
+  --bg-3:           #F8FAFC;
+  --bg-4:           #E2E8F0;
+  --text:           #1E293B;
+  --text-2:         #4B5563;
+  --text-3:         #6B7280;
+  --text-4:         #9CA3AF;
+  --glass:          rgba(255, 255, 255, 0.7);
+  --glass-2:        rgba(255, 255, 255, 0.85);
+  --glass-3:        rgba(255, 255, 255, 0.95);
+  --glass-border:   rgba(0, 0, 0, 0.06);
+  --glass-border-2: rgba(0, 0, 0, 0.12);
+  --accent:         #8B5CF6;
+  --primary:        #8B5CF6;
+  --primary-dark:   #7C3AED;
+  --shadow-sm:      0 2px 8px rgba(0, 0, 0, 0.04);
+  --shadow-md:      0 8px 24px rgba(0, 0, 0, 0.06);
+  --shadow-lg:      0 16px 48px rgba(0, 0, 0, 0.08);
+  --shadow-glow:    0 0 20px rgba(139, 92, 246, 0.15);
+}
+
+/* E. NIGHT THEME */
+body:has(#weatherBg.theme-night) {
+  --bg:             #0F172A;
+  --bg-2:           #1E293B;
+  --bg-3:           #0F172A;
+  --bg-4:           #334155;
+  --text:           #F8FAFC;
+  --text-2:         #94A3B8;
+  --text-3:         #64748B;
+  --text-4:         #475569;
+  --glass:          rgba(30, 41, 59, 0.6);
+  --glass-2:        rgba(30, 41, 59, 0.75);
+  --glass-3:        rgba(30, 41, 59, 0.9);
+  --glass-border:   rgba(255, 255, 255, 0.08);
+  --glass-border-2: rgba(255, 255, 255, 0.15);
+  --accent:         #38BDF8;
+  --primary:        #38BDF8;
+  --primary-dark:   #7DD3FC;
+  --shadow-sm:      0 2px 8px rgba(0, 0, 0, 0.2);
+  --shadow-md:      0 8px 24px rgba(0, 0, 0, 0.3);
+  --shadow-lg:      0 16px 48px rgba(0, 0, 0, 0.4);
+  --shadow-glow:    0 0 20px rgba(56, 189, 248, 0.15);
+}
+
+/* ── 2. DYNAMIC GRADIENTS ON BACKGROUNDS ────────────────────── */
+@keyframes weatherGradient {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+.weather-bg {
+  background-size: 400% 400% !important;
+  transition: all 1.5s ease-in-out;
+}
+
+.weather-bg.theme-sunny {
+  background: linear-gradient(-45deg, #FFFBEB, #FDE68A, #F59E0B, #FEF3C7) !important;
+  animation: weatherGradient 20s ease infinite !important;
+}
+.weather-bg.theme-default {
+  background: linear-gradient(-45deg, #FFFDF5, #FEF3C7, #FDE68A, #FFFBEB) !important;
+  animation: weatherGradient 25s ease infinite !important;
+}
+.weather-bg.theme-rain {
+  background: linear-gradient(-45deg, #cbd5e1, #e2e8f0, #94a3b8, #cbd5e1) !important;
+  animation: weatherGradient 30s ease infinite !important;
+}
+.weather-bg.theme-cloudy {
+  background: linear-gradient(-45deg, #f8fafc, #f1f5f9, #fef3c7, #cbd5e1) !important;
+  animation: weatherGradient 25s ease infinite !important;
+}
+.weather-bg.theme-cold {
+  background: linear-gradient(-45deg, #eff6ff, #dbeafe, #fef3c7, #ccfbf1) !important;
+  animation: weatherGradient 22s ease infinite !important;
+}
+.weather-bg.theme-night {
+  background-image: url('../images/night_sky_bg.png') !important;
+  background-size: cover !important;
+  background-position: center !important;
+  background-repeat: no-repeat !important;
+  animation: none !important;
+}
+.weather-bg.theme-thunderstorm {
+  background: linear-gradient(-45deg, #94a3b8, #475569, #cbd5e1, #334155) !important;
+  animation: weatherGradient 20s ease infinite !important;
+}
+
+/* Sibling fallbacks when :has() is not fully utilized */
+.theme-sunny ~ .home-page, .theme-default ~ .home-page { background: transparent !important; }
+.theme-rain ~ .home-page { background: transparent !important; }
+.theme-cloudy ~ .home-page { background: transparent !important; }
+.theme-cold ~ .home-page { background: transparent !important; }
+.theme-night ~ .home-page { background: transparent !important; }
+
+/* ── 3. OVERLAYS & STRUCTURAL COMPONENTS ────────────────────── */
+body:not(:has(#weatherBg.theme-night)) .weather-bg-overlay {
+  background: rgba(255, 255, 255, 0.05) !important;
+}
+body:has(#weatherBg.theme-night) .weather-bg-overlay {
+  background: rgba(15, 23, 42, 0.35) !important;
+}
+
+/* Card components styling */
+body:not(:has(#weatherBg.theme-night)) .card,
+body:not(:has(#weatherBg.theme-night)) .ws-prod-card,
+body:not(:has(#weatherBg.theme-night)) .hhc,
+body:not(:has(#weatherBg.theme-night)) .home-weekly-card,
+body:not(:has(#weatherBg.theme-night)) .hi-card,
+body:not(:has(#weatherBg.theme-night)) .suggest-context-bar,
+body:not(:has(#weatherBg.theme-night)) .home-prod-card,
+body:not(:has(#weatherBg.theme-night)) .grid-prod-card,
+body:not(:has(#weatherBg.theme-night)) .cat-card,
+body:not(:has(#weatherBg.theme-night)) .fc-hero-card,
+body:not(:has(#weatherBg.theme-night)) .fc-map-card,
+body:not(:has(#weatherBg.theme-night)) .fc-recommend-section,
+body:not(:has(#weatherBg.theme-night)) .fc-section,
+body:not(:has(#weatherBg.theme-night)) .hour-card,
+body:not(:has(#weatherBg.theme-night)) .cond-card,
+body:not(:has(#weatherBg.theme-night)) .dropdown-menu {
+  background: rgba(255, 255, 255, 0.65) !important;
+  border: 1px solid rgba(0, 0, 0, 0.05) !important;
+  backdrop-filter: blur(12px) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.02) !important;
+}
+
+body:not(:has(#weatherBg.theme-night)) .card-hover:hover,
+body:not(:has(#weatherBg.theme-night)) .ws-prod-card:hover,
+body:not(:has(#weatherBg.theme-night)) .hhc:hover,
+body:not(:has(#weatherBg.theme-night)) .hi-card:hover,
+body:not(:has(#weatherBg.theme-night)) .home-prod-card:hover,
+body:not(:has(#weatherBg.theme-night)) .grid-prod-card:hover,
+body:not(:has(#weatherBg.theme-night)) .cat-card:hover,
+body:not(:has(#weatherBg.theme-night)) .hour-card:hover,
+body:not(:has(#weatherBg.theme-night)) .cond-card:hover {
+  background: rgba(255, 255, 255, 0.8) !important;
+  border-color: rgba(0, 0, 0, 0.1) !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.05) !important;
+  transform: translateY(-2px) !important;
+}
+
+/* ── 4. NAVIGATION BAR OVERRIDES ────────────────────────────── */
+body:not(:has(#weatherBg.theme-night)) .navbar {
+  background: rgba(255, 255, 255, 0.7) !important;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.06) !important;
+  backdrop-filter: blur(16px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(180%) !important;
+}
+body:not(:has(#weatherBg.theme-night)) .nav-logo {
+  color: #1E293B !important;
+}
+body:not(:has(#weatherBg.theme-night)) .nav-link {
+  color: #4B5563 !important;
+}
+body:not(:has(#weatherBg.theme-night)) .nav-link:hover {
+  color: #1E293B !important;
+  background: rgba(0, 0, 0, 0.03) !important;
+}
+body:not(:has(#weatherBg.theme-night)) .nav-link.active {
+  color: var(--accent) !important;
+  background: rgba(0, 0, 0, 0.02) !important;
+}
+body:not(:has(#weatherBg.theme-night)) .nav-mobile-menu {
+  background: rgba(255, 255, 255, 0.95) !important;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08) !important;
+}
+body:not(:has(#weatherBg.theme-night)) .nav-cart {
+  background: rgba(255, 255, 255, 0.6) !important;
+  border-color: rgba(0, 0, 0, 0.08) !important;
+}
+body:not(:has(#weatherBg.theme-night)) .nav-cart:hover {
+  background: rgba(255, 255, 255, 0.8) !important;
+}
+body:not(:has(#weatherBg.theme-night)) .nav-login {
+  background: rgba(255, 255, 255, 0.6) !important;
+  border-color: rgba(0, 0, 0, 0.08) !important;
+  color: #4B5563 !important;
+}
+body:not(:has(#weatherBg.theme-night)) .nav-login:hover {
+  background: rgba(255, 255, 255, 0.8) !important;
+  color: #1E293B !important;
+}
+
+/* ── 5. HEADING & BRANDING TEXT OVERRIDES ───────────────────── */
+body:not(:has(#weatherBg.theme-night)) h1,
+body:not(:has(#weatherBg.theme-night)) h2,
+body:not(:has(#weatherBg.theme-night)) h3,
+body:not(:has(#weatherBg.theme-night)) h4,
+body:not(:has(#weatherBg.theme-night)) .fhc-city,
+body:not(:has(#weatherBg.theme-night)) .hwc-temp,
+body:not(:has(#weatherBg.theme-night)) .fhc-temp,
+body:not(:has(#weatherBg.theme-night)) .hc-temp,
+body:not(:has(#weatherBg.theme-night)) .fr-day,
+body:not(:has(#weatherBg.theme-night)) .cc-val,
+body:not(:has(#weatherBg.theme-night)) .footer-logo,
+body:not(:has(#weatherBg.theme-night)) .footer-col-title {
+  color: #1E293B !important;
+}
+
+body:not(:has(#weatherBg.theme-night)) .hwc-unit,
+body:not(:has(#weatherBg.theme-night)) .fhc-temp-unit {
+  color: #64748B !important;
+}
+
+/* ── 6. BUTTON OVERRIDES FOR DYNAMIC ACCENTS ────────────────── */
+body:not(:has(#weatherBg.theme-night)) .btn-primary {
+  background: var(--accent) !important;
+  color: #FFFFFF !important;
+}
+body:not(:has(#weatherBg.theme-night)) .btn-primary:hover {
+  background: var(--primary-dark) !important;
+  opacity: 0.95;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08) !important;
+}
+body:not(:has(#weatherBg.theme-night)) .hwc-detail-btn {
+  background: var(--accent) !important;
+  color: #FFFFFF !important;
+}
+body:not(:has(#weatherBg.theme-night)) .hwc-detail-btn:hover {
+  background: var(--primary-dark) !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08) !important;
+}
+body:not(:has(#weatherBg.theme-night)) .ws-prod-add {
+  background: var(--accent) !important;
+  color: #FFFFFF !important;
+}
+body:not(:has(#weatherBg.theme-night)) .ws-prod-add:hover {
+  background: var(--primary-dark) !important;
+}
+
+/* ── 7. FOOTER OVERRIDES ────────────────────────────────────── */
+body:not(:has(#weatherBg.theme-night)) .home-footer {
+  background: #FFFFFF !important;
+  border-top: 1px solid rgba(0, 0, 0, 0.06) !important;
+}
+body:not(:has(#weatherBg.theme-night)) .footer-link {
+  color: #64748B !important;
+}
+body:not(:has(#weatherBg.theme-night)) .footer-link:hover {
+  color: var(--accent) !important;
+}
+body:not(:has(#weatherBg.theme-night)) .footer-bottom {
+  border-top: 1px solid rgba(0, 0, 0, 0.05) !important;
+  color: #94A3B8 !important;
+}
+
+/* ── 8. SCROLLBARS FOR LIGHT MODE ───────────────────────────── */
+body:not(:has(#weatherBg.theme-night)) ::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.1) !important;
+}
+body:not(:has(#weatherBg.theme-night)) ::-webkit-scrollbar-thumb:hover {
+  background: var(--accent) !important;
+  opacity: 0.8 !important;
+}
+
+/* ── 9. WEATHER ALERT BAR ────────────────────────────────────── */
+.weather-alert-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 20px;
+  background: rgba(239, 68, 68, 0.08) !important;
+  border: 1px solid rgba(239, 68, 68, 0.15) !important;
+  border-radius: 14px;
+  margin-bottom: 20px;
+  box-shadow: var(--shadow-sm);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+body:has(#weatherBg.theme-sunny) .weather-alert-bar,
+body:has(#weatherBg.theme-default) .weather-alert-bar {
+  background: rgba(245, 158, 11, 0.08) !important;
+  border-color: rgba(245, 158, 11, 0.15) !important;
+}
+body:has(#weatherBg.theme-rain) .weather-alert-bar {
+  background: rgba(14, 165, 233, 0.08) !important;
+  border-color: rgba(14, 165, 233, 0.15) !important;
+}
+body:has(#weatherBg.theme-night) .weather-alert-bar {
+  background: rgba(56, 189, 248, 0.1) !important;
+  border-color: rgba(56, 189, 248, 0.2) !important;
+}
+.wab-icon {
+  font-size: 20px;
+  flex-shrink: 0;
+  line-height: 1;
+}
+.wab-text {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text) !important;
+}
+
+/* ── 10. HOMEPAGE INTELLIGENCE BENTO GRID ────────────────────── */
+.intelligence-grid {
+  display: grid;
+  grid-template-columns: 350px 1fr;
+  gap: 20px;
+  margin-bottom: 28px;
+  align-items: stretch;
+}
+@media (max-width: 900px) {
+  .intelligence-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ── 11. CHECKLIST CARD ───────────────────────────────────────── */
+.checklist-card {
+  padding: 24px;
+  background: var(--glass-2) !important;
+  border: 1px solid var(--glass-border) !important;
+  border-radius: 24px;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  height: 100%;
+  box-sizing: border-box;
+}
+.checklist-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.checklist-title-icon {
+  font-size: 24px;
+}
+.checklist-title-text {
+  display: flex;
+  flex-direction: column;
+}
+.checklist-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text) !important;
+  margin: 0;
+}
+.checklist-subtitle {
+  font-size: 11px;
+  color: var(--text-3) !important;
+}
+.checklist-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+}
+.checklist-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  border-radius: 12px;
+  background: var(--bg-3) !important;
+  border: 1px solid var(--glass-border) !important;
+  transition: all 0.2s ease;
+}
+.checklist-item.active {
+  background: rgba(74, 222, 128, 0.08) !important;
+  border-color: rgba(74, 222, 128, 0.2) !important;
+}
+body:has(#weatherBg.theme-night) .checklist-item.active {
+  background: rgba(74, 222, 128, 0.12) !important;
+  border-color: rgba(74, 222, 128, 0.25) !important;
+}
+.checklist-item.inactive {
+  opacity: 0.45;
+}
+.checklist-status {
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 1;
+}
+.checklist-item.active .checklist-status {
+  color: #22c55e !important;
+}
+.checklist-item.inactive .checklist-status {
+  color: var(--text-3) !important;
+}
+.checklist-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text) !important;
+}
+
+/* ── 12. WEATHER ASSISTANT WIDGET ────────────────────────────── */
+.assistant-widget {
+  padding: 24px;
+  background: var(--glass-2) !important;
+  border: 1px solid var(--glass-border) !important;
+  border-radius: 24px;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  gap: 20px;
+  box-sizing: border-box;
+  align-items: flex-start;
+  height: 100%;
+}
+.assistant-avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--bg-3) !important;
+  border: 1px solid var(--glass-border) !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  box-shadow: var(--shadow-sm);
+  flex-shrink: 0;
+  line-height: 1;
+}
+.assistant-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.assistant-text {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--text-2) !important;
+  font-style: italic;
+  margin: 0;
+}
+.assistant-chips-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-3) !important;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-top: 4px;
+}
+.assistant-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.assistant-chip {
+  padding: 6px 14px;
+  border-radius: 20px;
+  background: var(--bg-3) !important;
+  border: 1px solid var(--glass-border) !important;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-2) !important;
+  transition: all 0.2s ease;
+  cursor: pointer;
+  line-height: 1.2;
+}
+.assistant-chip:hover {
+  background: var(--accent) !important;
+  color: #FFFFFF !important;
+  border-color: var(--accent) !important;
+  box-shadow: var(--shadow-glow);
+}

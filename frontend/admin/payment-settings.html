@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cấu hình thanh toán — WeatherClear Admin</title>
+  <link rel="stylesheet" href="../assets/css/main.css">
+  <link rel="stylesheet" href="../assets/css/admin-theme.css">
+  <style>
+    /* ── Layout ────────────────────────────────────────── */
+    body { font-family: 'Be Vietnam Pro', sans-serif; margin: 0; }
+    .admin-layout { display: flex; min-height: 100vh; position: relative; z-index: 1; }
+
+    /* ── Sidebar ────────────────────────────────────────── */
+    .admin-sidebar {
+      width: 260px;
+      padding: 30px 20px;
+      display: flex; flex-direction: column; gap: 24px; flex-shrink: 0;
+    }
+    .admin-logo {
+      font-size: 20px; font-weight: 800;
+      display: flex; align-items: center; gap: 8px;
+      padding-bottom: 20px;
+    }
+    .admin-menu { display: flex; flex-direction: column; gap: 8px; list-style: none; padding: 0; margin: 0; }
+    .admin-menu-item a {
+      display: flex; align-items: center; gap: 12px; padding: 12px 16px;
+      border-radius: 10px; font-weight: 600;
+      font-size: 14px; text-decoration: none; transition: all 0.2s;
+    }
+
+    /* ── Main Content ───────────────────────────────────── */
+    .admin-main { flex: 1; padding: 40px; overflow-y: auto; }
+    .admin-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 32px; }
+    .admin-title h1 { font-size: 26px; font-weight: 800; margin: 0 0 4px; }
+    .admin-title p { font-size: 13px; margin: 0; }
+
+    .settings-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 32px;
+    }
+    @media (max-width: 900px) {
+      .settings-grid { grid-template-columns: 1fr; }
+    }
+
+    .admin-card {
+      border-radius: 12px; padding: 24px;
+    }
+    .admin-card h3 {
+      font-size: 16px; font-weight: 700; margin: 0 0 20px;
+      padding-bottom: 12px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+
+    /* Form Styles */
+    .form-group { margin-bottom: 16px; }
+    .form-group label { display: block; margin-bottom: 6px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+    .form-control {
+      width: 100%;
+      border-radius: 10px; padding: 10px 14px; font-size: 14px;
+      outline: none; font-family: 'Be Vietnam Pro', sans-serif;
+      box-sizing: border-box; transition: border-color 0.2s;
+    }
+
+    .switch-wrapper {
+      display: flex; align-items: center; gap: 10px;
+    }
+    .switch-label { font-size: 13px; font-weight: 600; }
+
+    /* Switch toggle styling */
+    .switch {
+      position: relative; display: inline-block; width: 44px; height: 22px;
+    }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute; cursor: pointer; inset: 0;
+      transition: .3s; border-radius: 22px;
+    }
+    .slider:before {
+      position: absolute; content: ""; height: 16px; width: 16px; left: 2px; bottom: 2px;
+      background-color: #fff; transition: .3s; border-radius: 50%;
+    }
+    input:checked + .slider { background-color: var(--primary); }
+    input:checked + .slider:before { transform: translateX(22px); }
+
+    /* Previews */
+    .qr-preview-box {
+      margin-top: 14px; padding: 12px;
+      border-radius: 12px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      min-height: 150px;
+    }
+    .qr-preview-img { max-width: 140px; max-height: 140px; border-radius: 8px; display: none; background: #fff; padding: 6px; }
+    .qr-preview-placeholder { font-size: 12px; }
+
+    .btn-save-settings {
+      display: block; width: 200px; margin: 32px auto 0; padding: 12px 24px;
+      border: none;
+      border-radius: 10px; font-size: 14px; font-weight: 600;
+      cursor: pointer; font-family: 'Be Vietnam Pro', sans-serif; transition: all 0.2s ease;
+    }
+    .btn-save-settings:disabled { opacity: 0.6; cursor: not-allowed; }
+  </style>
+  <script src="../assets/js/utils/storage.js"></script>
+  <script src="../assets/js/utils/helpers.js"></script>
+</head>
+<body>
+<div class="sky-bg"><div class="cloud-layer"></div></div>
+
+<div class="admin-layout">
+  <!-- Sidebar -->
+  <aside class="admin-sidebar">
+    <a href="dashboard.html" class="admin-logo" style="text-decoration: none; color: inherit;">
+      <span>🌤️</span> WeatherClear Admin
+    </a>
+    <ul class="admin-menu">
+      <li class="admin-menu-item">
+        <a href="dashboard.html">📊 Dashboard Tổng</a>
+      </li>
+      <li class="admin-menu-item">
+        <a href="product.html">📦 Sản phẩm</a>
+      </li>
+      <li class="admin-menu-item">
+        <a href="orders.html">📋 Đơn hàng</a>
+      </li>
+      <li class="admin-menu-item">
+        <a href="users.html">👥 Người dùng</a>
+      </li>
+      <li class="admin-menu-item active">
+        <a href="payment-settings.html">⚙️ Cấu hình thanh toán</a>
+      </li>
+      <li class="admin-menu-item">
+        <a href="posts.html">💬 Quản lý bài đăng</a>
+      </li>
+      <li class="admin-menu-item">
+        <a href="support.html">📨 Hỗ trợ khách hàng</a>
+      </li>
+      <li class="admin-menu-item" style="margin-top: 40px; border-top: 1px solid var(--glass-border); padding-top: 20px;">
+        <a href="../index.html">🏠 Về Cửa hàng</a>
+      </li>
+      <li class="admin-menu-item" id="themeToggleLi" style="margin-top: 10px;">
+        <a href="#" id="sidebarThemeToggle" style="display: flex; align-items: center; gap: 12px;">
+          <span id="themeToggleIcon">🌙</span> <span id="themeToggleText">Chế độ tối</span>
+        </a>
+      </li>
+    </ul>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="admin-main">
+    <div class="admin-header">
+      <div class="admin-title">
+        <h1>⚙️ Cấu hình thanh toán</h1>
+        <p>Quản lý tài khoản MoMo và Ngân hàng nhận thanh toán thủ công</p>
+      </div>
+    </div>
+
+    <form id="paymentSettingsForm">
+      <div class="settings-grid">
+        <!-- MOMO SETTINGS CARD -->
+        <div class="admin-card">
+          <h3>
+            <span>🔮 Ví MoMo</span>
+            <label class="switch">
+              <input type="checkbox" id="momoEnabled">
+              <span class="slider"></span>
+            </label>
+          </h3>
+
+          <div class="form-group">
+            <label for="momoAccountName">Tên chủ tài khoản MoMo</label>
+            <input class="form-control" type="text" id="momoAccountName" placeholder="VD: NGUYEN VAN A">
+          </div>
+
+          <div class="form-group">
+            <label for="momoPhoneNumber">Số điện thoại nhận tiền</label>
+            <input class="form-control" type="text" id="momoPhoneNumber" placeholder="VD: 0987654321">
+          </div>
+
+          <!-- Product Image URL Input Upgrade Concept Applied for QR -->
+          <div class="form-group">
+            <label for="momoQrFile">QR Code - Upload ảnh từ máy</label>
+            <input class="form-control" type="file" id="momoQrFile" accept="image/*" style="padding-top: 8px;">
+          </div>
+
+          <div class="form-group">
+            <label for="momoQrUrl">Hoặc dán URL QR Code</label>
+            <input class="form-control" type="text" id="momoQrUrl" placeholder="VD: https://example.com/qr.jpg">
+          </div>
+
+          <div class="qr-preview-box">
+            <img class="qr-preview-img" id="momoQrPreview" alt="QR Preview">
+            <span class="qr-preview-placeholder" id="momoQrPlaceholder">Chưa có ảnh QR Code</span>
+          </div>
+        </div>
+
+        <!-- BANK TRANSFER CARD -->
+        <div class="admin-card">
+          <h3>
+            <span>🏦 Chuyển khoản ngân hàng</span>
+            <label class="switch">
+              <input type="checkbox" id="bankingEnabled">
+              <span class="slider"></span>
+            </label>
+          </h3>
+
+          <div class="form-group">
+            <label for="bankingBankName">Tên Ngân hàng</label>
+            <input class="form-control" type="text" id="bankingBankName" placeholder="VD: Vietcombank (VCB)">
+          </div>
+
+          <div class="form-group">
+            <label for="bankingAccountNumber">Số tài khoản</label>
+            <input class="form-control" type="text" id="bankingAccountNumber" placeholder="VD: 1012938475">
+          </div>
+
+          <div class="form-group">
+            <label for="bankingAccountHolder">Chủ tài khoản</label>
+            <input class="form-control" type="text" id="bankingAccountHolder" placeholder="VD: NGUYEN VAN A">
+          </div>
+
+          <div class="form-group">
+            <label for="bankingTransferPrefix">Nội dung chuyển khoản (Tiền tố)</label>
+            <input class="form-control" type="text" id="bankingTransferPrefix" placeholder="VD: WS" value="WS">
+            <small style="color:var(--text-4); margin-top:4px; display:block;">Nội dung thanh toán hiển thị: Tiền tố + Mã đơn (Ví dụ: WS123456)</small>
+          </div>
+        </div>
+      </div>
+
+      <button type="submit" class="btn-save-settings" id="btnSave">Lưu cấu hình</button>
+    </form>
+  </main>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  // Check admin role
+  if (!WS.isLoggedIn() || !WS.isAdmin()) {
+    WS.toast('Bạn không có quyền truy cập trang quản trị!', 'error');
+    setTimeout(function () { window.location.href = WS.toAppPath ? WS.toAppPath('/index.html') : '/index.html'; }, 1000);
+    return;
+  }
+
+  var form = document.getElementById('paymentSettingsForm');
+  var fileInput = document.getElementById('momoQrFile');
+  var urlInput = document.getElementById('momoQrUrl');
+  var previewImg = document.getElementById('momoQrPreview');
+  var previewPlaceholder = document.getElementById('momoQrPlaceholder');
+
+  function init() {
+    loadSettings();
+
+    // Preview uploaded file
+    fileInput.addEventListener('change', function () {
+      var file = fileInput.files[0];
+      if (file) {
+        var reader = new FileReader();
+        reader.onload = function (e) {
+          showPreview(e.target.result);
+        };
+        reader.readAsDataURL(file);
+      }
+    });
+
+    // Preview URL input
+    urlInput.addEventListener('input', function () {
+      var val = urlInput.value.trim();
+      if (val) {
+        showPreview(val);
+      } else {
+        if (!fileInput.files[0]) {
+          hidePreview();
+        }
+      }
+    });
+
+    form.addEventListener('submit', saveSettings);
+  }
+
+  function showPreview(src) {
+    previewImg.src = src;
+    previewImg.style.display = 'block';
+    previewPlaceholder.style.display = 'none';
+  }
+
+  function hidePreview() {
+    previewImg.src = '';
+    previewImg.style.display = 'none';
+    previewPlaceholder.style.display = 'block';
+  }
+
+  function loadSettings() {
+    WS.fetchJSON(WS.API_BASE + '/admin/payment-settings')
+      .then(function (res) {
+        if (!res || !res.success || !res.settings) return;
+        var s = res.settings;
+
+        document.getElementById('momoEnabled').checked = !!s.momo.enabled;
+        document.getElementById('momoAccountName').value = s.momo.accountName || '';
+        document.getElementById('momoPhoneNumber').value = s.momo.phoneNumber || '';
+        document.getElementById('momoQrUrl').value = s.momo.qrImageUrl || '';
+
+        if (s.momo.qrImageUrl) {
+          showPreview(WS.resolveImgSrc(s.momo.qrImageUrl));
+        }
+
+        document.getElementById('bankingEnabled').checked = !!s.banking.enabled;
+        document.getElementById('bankingBankName').value = s.banking.bankName || '';
+        document.getElementById('bankingAccountNumber').value = s.banking.accountNumber || '';
+        document.getElementById('bankingAccountHolder').value = s.banking.accountHolder || '';
+        document.getElementById('bankingTransferPrefix').value = s.banking.transferContentPrefix || 'WS';
+      })
+      .catch(function () {
+        WS.toast('Không thể tải cấu hình thanh toán', 'error');
+      });
+  }
+
+  function saveSettings(e) {
+    e.preventDefault();
+    var saveBtn = document.getElementById('btnSave');
+    saveBtn.disabled = true;
+    saveBtn.textContent = 'Đang lưu...';
+
+    var fd = new FormData();
+    fd.append('momoEnabled', document.getElementById('momoEnabled').checked);
+    fd.append('momoAccountName', document.getElementById('momoAccountName').value.trim());
+    fd.append('momoPhoneNumber', document.getElementById('momoPhoneNumber').value.trim());
+    fd.append('momoQrImageUrl', document.getElementById('momoQrUrl').value.trim());
+
+    fd.append('bankingEnabled', document.getElementById('bankingEnabled').checked);
+    fd.append('bankingBankName', document.getElementById('bankingBankName').value.trim());
+    fd.append('bankingAccountNumber', document.getElementById('bankingAccountNumber').value.trim());
+    fd.append('bankingAccountHolder', document.getElementById('bankingAccountHolder').value.trim());
+    fd.append('bankingTransferContentPrefix', document.getElementById('bankingTransferPrefix').value.trim());
+
+    // Upload priority rule
+    if (fileInput.files[0]) {
+      fd.append('qrImage', fileInput.files[0]);
+    }
+
+    WS.fetchJSON(WS.API_BASE + '/admin/payment-settings', {
+      method: 'PUT',
+      body: fd
+    })
+      .then(function (res) {
+        if (res && res.success) {
+          WS.toast('Lưu cấu hình thanh toán thành công!', 'success');
+          loadSettings();
+        } else {
+          WS.toast(res.message || 'Lỗi lưu cấu hình', 'error');
+        }
+      })
+      .catch(function (err) {
+        WS.toast(err.message || 'Lỗi kết nối server', 'error');
+      })
+      .finally(function () {
+        saveBtn.disabled = false;
+        saveBtn.textContent = 'Lưu cấu hình';
+      });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else { init(); }
+}());
+</script>
+</body>
+</html>

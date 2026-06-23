@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Đăng nhập — WeatherClear</title>
+  <link rel="stylesheet" href="../assets/css/main.css">
+  <link rel="stylesheet" href="../assets/css/navbar.css">
+  <link rel="stylesheet" href="../assets/css/shop-theme.css">
+  <style>
+    .auth-page {
+      position: relative;
+      z-index: 1;
+      min-height: calc(100vh - 60px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 16px;
+    }
+    .auth-container {
+      display: flex;
+      width: 100%;
+      max-width: 860px;
+      background: rgba(255, 255, 255, 0.45);
+      backdrop-filter: blur(25px) saturate(150%);
+      -webkit-backdrop-filter: blur(25px) saturate(150%);
+      border: 1.5px solid rgba(255, 255, 255, 0.7);
+      border-radius: 32px;
+      overflow: hidden;
+      box-shadow: 0 30px 60px rgba(15, 23, 42, 0.18), 0 10px 25px rgba(14, 165, 233, 0.1) !important;
+      z-index: 2;
+      position: relative;
+      transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .auth-container:hover {
+      border-color: rgba(14, 165, 233, 0.45);
+      box-shadow: 0 35px 80px rgba(15, 23, 42, 0.28), 0 12px 30px rgba(14, 165, 233, 0.18) !important;
+    }
+    
+    .auth-info-panel {
+      flex: 1.1;
+      padding: 48px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.35) 0%, rgba(255, 255, 255, 0.15) 100%);
+      border-right: 1px solid rgba(255, 255, 255, 0.3);
+      pointer-events: auto;
+    }
+    
+    .info-hero {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      text-align: left;
+    }
+    .info-badge {
+      align-self: flex-start;
+      background: rgba(14, 165, 233, 0.1);
+      color: #0ea5e9;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 14px;
+      border-radius: 99px;
+      letter-spacing: 0.5px;
+      border: 1px solid rgba(14, 165, 233, 0.15);
+    }
+    .info-hero h2 {
+      font-size: 26px;
+      font-weight: 800;
+      color: #0f172a;
+      line-height: 1.35;
+      margin: 0;
+    }
+    .info-hero p {
+      font-size: 14px;
+      color: #4b5563;
+      line-height: 1.6;
+      margin: 0;
+    }
+    
+    .mini-weather-card {
+      background: rgba(255, 255, 255, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.04);
+      transition: all 0.3s ease;
+      text-align: left;
+    }
+    .mini-weather-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 16px 35px rgba(14, 165, 233, 0.12);
+      background: #ffffff;
+    }
+    .mwc-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      color: #6b7280;
+      font-weight: 600;
+    }
+    .mwc-city {
+      color: #0f172a;
+      font-weight: 700;
+    }
+    .mwc-body {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 20px 0;
+    }
+    .mwc-temp {
+      font-size: 42px;
+      font-weight: 800;
+      color: #0f172a;
+      letter-spacing: -1px;
+      line-height: 1;
+    }
+    .mwc-status {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 2px;
+    }
+    .mwc-icon {
+      font-size: 32px;
+      line-height: 1;
+    }
+    .mwc-desc {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #0ea5e9;
+    }
+    .mwc-stats {
+      display: flex;
+      justify-content: space-between;
+      border-top: 1px solid rgba(15, 23, 42, 0.06);
+      padding-top: 16px;
+      font-size: 12px;
+      color: #4b5563;
+      font-weight: 600;
+    }
+    .mwc-stat {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .mws-icon {
+      font-size: 14px;
+    }
+    
+    .auth-card {
+      width: 380px;
+      background: rgba(255, 255, 255, 0.85) !important;
+      border: none !important;
+      border-radius: 0 !important;
+      padding: 48px 36px !important;
+      box-shadow: none !important;
+      margin: 0 !important;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      text-align: left;
+    }
+    .auth-card:hover {
+      transform: none !important;
+      box-shadow: none !important;
+      border-color: transparent !important;
+    }
+    .auth-logo {
+      font-size: 24px;
+      font-weight: 800;
+      text-align: center;
+      color: #0ea5e9 !important;
+      margin-bottom: 8px;
+    }
+    .auth-sub {
+      text-align: center;
+      font-size: 13.5px;
+      color: #4b5563 !important;
+      margin-bottom: 28px;
+    }
+    .auth-field {
+      margin-bottom: 16px;
+    }
+    .auth-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      color: #4b5563 !important;
+      display: block;
+      margin-bottom: 7px;
+    }
+    .auth-input {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.6) !important;
+      border: 1px solid rgba(0, 0, 0, 0.08) !important;
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-size: 14px;
+      color: #0f172a !important;
+      outline: none;
+      font-family: 'Be Vietnam Pro', sans-serif;
+      transition: all 0.2s ease;
+    }
+    .auth-input::placeholder {
+      color: rgba(15, 23, 42, 0.4) !important;
+    }
+    .auth-input:focus {
+      background: #ffffff !important;
+      border-color: #0ea5e9 !important;
+      box-shadow: 0 0 10px rgba(14, 165, 233, 0.12) !important;
+    }
+    .auth-btn {
+      width: 100%;
+      padding: 13px;
+      border-radius: 10px;
+      border: none;
+      background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%) !important;
+      font-size: 14px;
+      font-weight: 600;
+      color: #ffffff !important;
+      cursor: pointer;
+      font-family: 'Be Vietnam Pro', sans-serif;
+      transition: all 0.25s ease;
+      margin-top: 6px;
+      box-shadow: 0 4px 12px rgba(14, 165, 233, 0.2) !important;
+    }
+    .auth-btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(14, 165, 233, 0.35) !important;
+      filter: brightness(1.05);
+    }
+    .auth-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      transform: none !important;
+      box-shadow: none !important;
+    }
+    .auth-error {
+      background: rgba(248, 113, 113, 0.1);
+      border: 1px solid rgba(248, 113, 113, 0.25);
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 13px;
+      color: #f87171;
+      margin-bottom: 14px;
+      display: none;
+    }
+    .auth-divider {
+      text-align: center;
+      color: rgba(15, 23, 42, 0.3) !important;
+      font-size: 12px;
+      margin: 18px 0;
+    }
+    .auth-footer {
+      text-align: center;
+      font-size: 13.5px;
+      color: #4b5563 !important;
+      margin-top: 20px;
+    }
+    .auth-footer a {
+      color: #0ea5e9 !important;
+      font-weight: 600;
+    }
+    .auth-footer a:hover {
+      text-decoration: underline;
+    }
+
+    /* ── Sky Animated Background ────────────────────────────── */
+    .sky-bg {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      z-index: 0;
+      overflow: hidden;
+      background: linear-gradient(135deg, #7dd3fc 0%, #bae6fd 35%, #e0f2fe 65%, #c7d2fe 100%);
+    }
+    .sky-bg::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      /* Mouse follower glow */
+      background: radial-gradient(circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(255, 255, 255, 0.25) 0%, transparent 60%);
+      pointer-events: none;
+      z-index: 1;
+      transition: background 0.15s ease;
+    }
+    
+    /* Sun Glow Effect */
+    .sun-glow {
+      position: absolute;
+      top: -150px; right: -150px;
+      width: 500px; height: 500px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(253, 224, 71, 0.35) 0%, rgba(253, 224, 71, 0) 70%);
+      animation: pulseSun 8s infinite ease-in-out;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Minimalist Sun Orbit Rings */
+    .sun-orbit-1, .sun-orbit-2 {
+      position: absolute;
+      top: -200px; right: -200px;
+      border-radius: 50%;
+      border: 1px dashed rgba(255, 255, 255, 0.22);
+      pointer-events: none;
+      z-index: 0;
+    }
+    .sun-orbit-1 {
+      width: 500px; height: 500px;
+      animation: rotateOrbit 40s linear infinite;
+    }
+    .sun-orbit-2 {
+      width: 700px; height: 700px;
+      animation: rotateOrbitReverse 60s linear infinite;
+    }
+    
+    /* Upgraded 3D Pastel Silhouette Clouds with Distinct Shadow */
+    .cloud {
+      position: absolute;
+      background: linear-gradient(to bottom, #ffffff 50%, #f0f9ff 100%) !important;
+      border-radius: 100px;
+      animation: floatClouds 30s linear infinite;
+      z-index: 2;
+      /* Apply filter drop-shadow to the entire composite cloud shape */
+      filter: drop-shadow(0 14px 28px rgba(15, 23, 42, 0.16)) drop-shadow(0 4px 10px rgba(14, 165, 233, 0.12));
+    }
+    .cloud::before, .cloud::after {
+      content: '';
+      position: absolute;
+      background: linear-gradient(to bottom, #ffffff 40%, #f0f9ff 100%) !important;
+      border-radius: 50%;
+    }
+    
+    .cloud-1 {
+      width: 160px; height: 50px;
+      top: 12%; left: -180px;
+      animation-duration: 40s;
+    }
+    .cloud-1::before { width: 70px; height: 70px; top: -35px; left: 20px; }
+    .cloud-1::after { width: 90px; height: 90px; top: -45px; left: 60px; }
+
+    .cloud-2 {
+      width: 260px; height: 85px;
+      top: 40%; left: -300px;
+      animation-duration: 32s;
+      animation-delay: -8s;
+    }
+    .cloud-2::before { width: 100px; height: 100px; top: -50px; left: 35px; }
+    .cloud-2::after { width: 130px; height: 130px; top: -65px; left: 95px; }
+
+    .cloud-3 {
+      width: 140px; height: 45px;
+      top: 72%; left: -160px;
+      animation-duration: 50s;
+      animation-delay: -15s;
+    }
+    .cloud-3::before { width: 55px; height: 55px; top: -28px; left: 20px; }
+    .cloud-3::after { width: 70px; height: 70px; top: -35px; left: 50px; }
+
+    /* Wind Trails */
+    .wind-trail {
+      position: absolute;
+      height: 2px;
+      background: linear-gradient(to right, transparent, rgba(255, 255, 255, 0.45), transparent);
+      pointer-events: none;
+      z-index: 1;
+      animation: driftWind 25s linear infinite;
+    }
+    .wind-1 {
+      width: 180px;
+      top: 25%;
+      left: -200px;
+      animation-duration: 22s;
+      animation-delay: -3s;
+    }
+    .wind-2 {
+      width: 280px;
+      top: 55%;
+      left: -300px;
+      animation-duration: 30s;
+      animation-delay: -10s;
+    }
+
+    /* Twinkling Star Sparkles */
+    .star-sparkle {
+      position: absolute;
+      background: #ffffff;
+      clip-path: polygon(50% 0%, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0% 50%, 39% 39%);
+      animation: sparkleAnim 6s infinite ease-in-out;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0;
+    }
+
+    /* Floating magical sparkles */
+    .particle {
+      position: absolute;
+      background: rgba(255, 255, 255, 0.45);
+      border-radius: 50%;
+      filter: blur(1px);
+      animation: floatUp 15s infinite ease-in-out;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    @keyframes floatClouds {
+      0% { transform: translateX(-200px); }
+      100% { transform: translateX(calc(100vw + 350px)); }
+    }
+    
+    @keyframes pulseSun {
+      0%, 100% { transform: scale(1); opacity: 0.8; }
+      50% { transform: scale(1.15); opacity: 1; }
+    }
+
+    @keyframes rotateOrbit {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes rotateOrbitReverse {
+      from { transform: rotate(360deg); }
+      to { transform: rotate(0deg); }
+    }
+
+    @keyframes sparkleAnim {
+      0%, 100% { transform: scale(0) rotate(0deg); opacity: 0; }
+      50% { transform: scale(1) rotate(180deg); opacity: 0.9; }
+    }
+
+    @keyframes driftWind {
+      0% { transform: translateX(-200px); opacity: 0; }
+      10% { opacity: 0.8; }
+      90% { opacity: 0.8; }
+      100% { transform: translateX(calc(100vw + 400px)); opacity: 0; }
+    }
+
+    @keyframes floatUp {
+      0% { transform: translateY(105vh) translateX(0) scale(0.8); opacity: 0; }
+      30% { opacity: 0.8; }
+      90% { opacity: 0.8; }
+      100% { transform: translateY(-10vh) translateX(50px) scale(1.4); opacity: 0; }
+    }
+
+    /* Bố cục Responsive */
+    @media (max-width: 768px) {
+      .auth-container {
+        flex-direction: column;
+        max-width: 400px;
+        border-radius: 24px;
+        margin: 0 auto;
+      }
+      .auth-info-panel {
+        display: none;
+      }
+      .auth-card {
+        width: 100%;
+        border-radius: 24px !important;
+        padding: 36px 24px !important;
+      }
+    }
+  </style>
+  <script src="../assets/js/utils/security.js"></script>
+  <script src="../assets/js/utils/storage.js"></script>
+  <script src="../assets/js/utils/helpers.js"></script>
+  <script src="../assets/js/api/auth.js"></script>
+  <script src="../assets/js/components/navbar.js"></script>
+</head>
+<body class="obsidian-shop accent-default">
+<div class="sky-bg">
+  <div class="sun-glow"></div>
+  <div class="sun-orbit-1"></div>
+  <div class="sun-orbit-2"></div>
+  <div class="cloud cloud-1"></div>
+  <div class="cloud cloud-2"></div>
+  <div class="cloud cloud-3"></div>
+  <div class="wind-trail wind-1"></div>
+  <div class="wind-trail wind-2"></div>
+  <div class="star-sparkle" style="width: 15px; height: 15px; top: 20%; left: 15%; animation-delay: 0s; animation-duration: 6s;"></div>
+  <div class="star-sparkle" style="width: 22px; height: 22px; top: 35%; left: 75%; animation-delay: -2s; animation-duration: 8s;"></div>
+  <div class="star-sparkle" style="width: 12px; height: 12px; top: 65%; left: 25%; animation-delay: -4s; animation-duration: 5s;"></div>
+  <div class="star-sparkle" style="width: 18px; height: 18px; top: 80%; left: 80%; animation-delay: -1s; animation-duration: 7s;"></div>
+  <div class="particle" style="width: 12px; height: 12px; left: 10%; animation-duration: 20s; animation-delay: -2s;"></div>
+  <div class="particle" style="width: 8px; height: 8px; left: 30%; animation-duration: 25s; animation-delay: -7s;"></div>
+  <div class="particle" style="width: 16px; height: 16px; left: 60%; animation-duration: 18s; animation-delay: -12s;"></div>
+  <div class="particle" style="width: 10px; height: 10px; left: 85%; animation-duration: 22s; animation-delay: -4s;"></div>
+</div>
+
+<!-- NAVBAR -->
+<nav class="navbar" id="navbar">
+  <a href="/index.html" class="nav-logo"><span class="logo-icon">🌤️</span> WeatherClear</a>
+  <div class="nav-links">
+    <a href="/index.html"          class="nav-link" data-page="home">Trang chủ</a>
+    <div class="nav-dropdown">
+      <span class="nav-link" data-page="forecast">Thời tiết <span class="caret">▾</span></span>
+      <div class="dropdown-menu">
+        <a href="/pages/forecast.html" class="dropdown-item"><span class="d-icon">🌡️</span><span class="d-label">Dự báo hôm nay</span></a>
+        <a href="/pages/forecast.html#weekly" class="dropdown-item"><span class="d-icon">📅</span><span class="d-label">7 ngày</span></a>
+      </div>
+    </div>
+    <div class="nav-dropdown">
+      <span class="nav-link" data-page="shop">Cửa hàng <span class="caret">▾</span></span>
+      <div class="dropdown-menu">
+        <a href="/pages/shop.html"          class="dropdown-item"><span class="d-icon">🛍️</span><span class="d-label">Tất cả sản phẩm</span></a>
+        <div class="dropdown-divider"></div>
+        <a href="/pages/shop.html?tag=rain"  class="dropdown-item"><span class="d-icon">☂️</span><span class="d-label">Đồ mưa</span></a>
+        <a href="/pages/shop.html?tag=sunny" class="dropdown-item"><span class="d-icon">☀️</span><span class="d-label">Nắng nóng</span></a>
+        <a href="/pages/shop.html?tag=cold"  class="dropdown-item"><span class="d-icon">🧊</span><span class="d-label">Mùa lạnh</span></a>
+        <a href="/pages/shop.html?tag=all"   class="dropdown-item"><span class="d-icon">🌀</span><span class="d-label">Thường ngày</span></a>
+      </div>
+    </div>
+    <a href="/pages/promotions.html" class="nav-link" data-page="deals">🔥 Khuyến mãi</a>
+    <a href="/pages/community.html" class="nav-link" data-page="community">💬 Cộng đồng</a>
+  </div>
+  <div class="nav-actions">
+    <div class="nav-search" id="navSearchWrapper">
+      <input type="text" id="navSearchInput" class="nav-search-input" placeholder="Tìm thành phố..." autocomplete="off">
+      <span class="nav-search-icon" id="navSearchIcon">🔍</span>
+      <div class="autocomplete" id="navAutocomplete"></div>
+    </div>
+    <a href="/pages/cart.html" class="nav-cart">🛒<span class="nav-cart-badge" id="cartBadge" style="display:none">0</span></a>
+    <div id="navAuthSection" class="flex gap-2">
+      <a href="/pages/login.html"    class="nav-login">Đăng nhập</a>
+      <a href="/pages/register.html" class="nav-register">Đăng ký</a>
+    </div>
+    <button class="nav-mobile-toggle" id="mobileToggle" aria-expanded="false">☰</button>
+  </div>
+</nav>
+<div class="nav-mobile-menu" id="mobileMenu">
+  <a href="/index.html"           class="mobile-link">🏠 Trang chủ</a>
+  <a href="/pages/forecast.html"  class="mobile-link">🌤️ Dự báo</a>
+  <a href="/pages/shop.html"      class="mobile-link">🛍️ Cửa hàng</a>
+  <a href="/pages/promotions.html"class="mobile-link">🔥 Khuyến mãi</a>
+  <a href="/pages/community.html"class="mobile-link">💬 Diễn đàn cộng đồng</a>
+  <div class="mobile-divider"></div>
+  <a href="/pages/cart.html"      class="mobile-link">🛒 Giỏ hàng</a>
+  <a href="/pages/login.html"     class="mobile-link" id="mobileAuthLink">👤 Đăng nhập</a>
+</div>
+
+<!-- LOGIN FORM -->
+<div class="auth-page">
+  <div class="auth-container">
+    <!-- Left Panel: Live Weather Bento Showcase -->
+    <div class="auth-info-panel">
+      <div class="info-hero">
+        <div class="info-badge">⛅ Trải nghiệm WeatherClear</div>
+        <h2>Khám phá thời tiết theo cách hoàn toàn mới</h2>
+        <p>Cập nhật dự báo thời gian thực, tham gia diễn đàn cộng đồng và mua sắm các sản phẩm thích ứng thời tiết thông minh.</p>
+      </div>
+      
+      <!-- Mini Weather Widget Card -->
+      <div class="mini-weather-card">
+        <div class="mwc-header">
+          <span class="mwc-city">Hà Nội, VN</span>
+          <span class="mwc-date">Hôm nay</span>
+        </div>
+        <div class="mwc-body">
+          <span class="mwc-temp">28°C</span>
+          <div class="mwc-status">
+            <span class="mwc-icon">🌤️</span>
+            <span class="mwc-desc">Nắng nhẹ, có mây</span>
+          </div>
+        </div>
+        <div class="mwc-stats">
+          <div class="mwc-stat">
+            <span class="mws-icon">💧</span>
+            <span>68% Độ ẩm</span>
+          </div>
+          <div class="mwc-stat">
+            <span class="mws-icon">💨</span>
+            <span>12 km/h</span>
+          </div>
+          <div class="mwc-stat">
+            <span class="mws-icon">☀️</span>
+            <span>UV 4.5</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Panel: Login Form -->
+    <div class="auth-card">
+      <div class="auth-logo">🌤️ WeatherClear</div>
+      <div class="auth-sub">Đăng nhập để mua sắm thông minh hơn</div>
+
+      <div class="auth-error" id="loginError"></div>
+
+      <form id="loginForm" novalidate>
+        <div class="auth-field">
+          <label class="auth-label" for="loginEmail">✉️ Email</label>
+          <input class="auth-input" type="email" id="loginEmail"
+                 placeholder="example@gmail.com" required autocomplete="email">
+        </div>
+        <div class="auth-field">
+          <label class="auth-label" for="loginPassword">🔒 Mật khẩu</label>
+          <input class="auth-input" type="password" id="loginPassword"
+                 placeholder="••••••••" required autocomplete="current-password">
+        </div>
+        <button class="auth-btn" type="submit" id="loginBtn">Đăng nhập</button>
+      </form>
+
+      <div class="auth-divider">── hoặc ──</div>
+
+      <div class="auth-footer">
+        Chưa có tài khoản? <a href="/pages/register.html">Đăng ký ngay</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  // Interactive background lighting (follows mouse)
+  document.addEventListener('mousemove', function (e) {
+    var x = (e.clientX / window.innerWidth * 100).toFixed(2);
+    var y = (e.clientY / window.innerHeight * 100).toFixed(2);
+    document.documentElement.style.setProperty('--mouse-x', x + '%');
+    document.documentElement.style.setProperty('--mouse-y', y + '%');
+  });
+
+  // If already logged in → home (absolute path — Fix 2)
+  if (window.WS.isLoggedIn()) {
+    window.location.href = window.WS.toAppPath ? window.WS.toAppPath('/index.html') : '/index.html';
+    return;
+  }
+
+  var form   = document.getElementById('loginForm');
+  var errBox = document.getElementById('loginError');
+  var btn    = document.getElementById('loginBtn');
+
+  function showErr(msg) { errBox.textContent = msg; errBox.style.display = 'block'; }
+  function hideErr()    { errBox.style.display = 'none'; }
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    hideErr();
+
+    var email    = document.getElementById('loginEmail').value.trim();
+    var password = document.getElementById('loginPassword').value;
+
+    if (!email || !password) { showErr('Vui lòng điền đầy đủ email và mật khẩu.'); return; }
+
+    btn.disabled = true;
+    btn.textContent = 'Đang đăng nhập...';
+
+    // WS.login → POST /api/auth/login → calls WS.setAuth(token, user)
+    // WS.setAuth dispatches 'wsLogin' event → navbar re-renders
+    window.WS.login({ email: email, password: password })
+      .then(function (res) {
+        if (!res) return; // 401 already handled by fetchJSON
+        if (res.success) {
+          // Redirect to home — absolute path (Fix 2: no /pages/pages/ bug)
+          window.location.href = window.WS.toAppPath ? window.WS.toAppPath('/index.html') : '/index.html';
+        } else {
+          showErr(res.message || 'Đăng nhập thất bại. Kiểm tra lại email/mật khẩu.');
+          btn.disabled = false;
+          btn.textContent = 'Đăng nhập';
+        }
+      })
+      .catch(function (err) {
+        showErr(err.message || 'Lỗi kết nối. Kiểm tra backend đang chạy.');
+        btn.disabled = false;
+        btn.textContent = 'Đăng nhập';
+      });
+  });
+
+  document.getElementById('loginEmail').addEventListener('input', hideErr);
+  document.getElementById('loginPassword').addEventListener('input', hideErr);
+}());
+</script>
+</body>
+</html>

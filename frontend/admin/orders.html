@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quản lý đơn hàng — WeatherClear Admin</title>
+  <link rel="stylesheet" href="../assets/css/main.css">
+  <link rel="stylesheet" href="../assets/css/admin-theme.css">
+  <style>
+    /* ── Layout ────────────────────────────────────────── */
+    body { font-family: 'Be Vietnam Pro', sans-serif; margin: 0; }
+    .admin-layout { display: flex; min-height: 100vh; position: relative; z-index: 1; }
+
+    /* ── Sidebar ────────────────────────────────────────── */
+    .admin-sidebar {
+      width: 260px;
+      padding: 30px 20px;
+      display: flex; flex-direction: column; gap: 24px; flex-shrink: 0;
+    }
+    .admin-logo {
+      font-size: 20px; font-weight: 800;
+      display: flex; align-items: center; gap: 8px;
+      padding-bottom: 20px;
+    }
+    .admin-menu { display: flex; flex-direction: column; gap: 8px; list-style: none; padding: 0; margin: 0; }
+    .admin-menu-item a {
+      display: flex; align-items: center; gap: 12px; padding: 12px 16px;
+      border-radius: 10px; font-weight: 600;
+      font-size: 14px; text-decoration: none; transition: all 0.2s;
+    }
+
+    /* ── Main Content ───────────────────────────────────── */
+    .admin-main { flex: 1; padding: 40px; overflow-y: auto; }
+    .admin-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 32px; }
+    .admin-title h1 { font-size: 26px; font-weight: 800; margin: 0 0 4px; }
+    .admin-title p { font-size: 13px; margin: 0; }
+
+    .admin-card {
+      border-radius: 12px; padding: 24px;
+    }
+
+    /* Filters / Chips */
+    .filter-chips { display: flex; gap: 8px; margin-bottom: 24px; flex-wrap: wrap; }
+    .chip {
+      border-radius: 20px; padding: 8px 16px; font-size: 13px; font-weight: 600;
+      cursor: pointer; transition: all 0.2s;
+    }
+
+    /* Tables */
+    .admin-table-wrapper { overflow-x: auto; }
+    .admin-table { width: 100%; border-collapse: collapse; text-align: left; }
+    .admin-table th, .admin-table td { padding: 14px 16px; font-size: 13px; }
+    .admin-table th { font-weight: 700; text-transform: uppercase; font-size: 11px; letter-spacing: 0.5px; }
+    .admin-table td { vertical-align: middle; }
+
+    .btn-action {
+      border-radius: 8px;
+      padding: 6px 12px; font-size: 12px; cursor: pointer;
+      font-family: 'Be Vietnam Pro', sans-serif; transition: all 0.2s;
+    }
+
+    /* ── Modal ──────────────────────────────────────────── */
+    .modal {
+      position: fixed; inset: 0; z-index: 999;
+      display: none; align-items: center; justify-content: center;
+      opacity: 0; pointer-events: none; transition: opacity 0.25s ease;
+    }
+    .modal.open { display: flex; opacity: 1; pointer-events: all; }
+    .modal-content {
+      border-radius: 12px; width: 100%; max-width: 600px; padding: 32px;
+      transform: translateY(-20px);
+      transition: transform 0.25s ease; max-height: 90vh; overflow-y: auto;
+    }
+    .modal.open .modal-content { transform: translateY(0); }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+    .modal-header h3 { font-size: 18px; font-weight: 700; margin: 0; }
+    .modal-close { background: none; border: none; font-size: 20px; cursor: pointer; }
+
+    /* Detail Modal layout */
+    .detail-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 24px; margin-bottom: 24px; }
+    .detail-section h4 { font-size: 13px; font-weight: 700; text-transform: uppercase; margin: 0 0 12px; letter-spacing: 0.5px; }
+    .detail-address p { font-size: 13.5px; margin: 0 0 6px; line-height: 1.4; }
+    
+    .detail-items { display: flex; flex-direction: column; gap: 10px; }
+    .detail-item { display: flex; justify-content: space-between; align-items: center; font-size: 13px; }
+    .detail-item-name { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 180px; }
+    
+    .detail-summary { margin-top: 14px; padding-top: 14px; }
+
+    /* Status editor within modal */
+    .status-editor {
+      border-radius: 12px; padding: 18px; margin-top: 20px;
+    }
+    .form-group { margin-bottom: 14px; }
+    .form-group label { display: block; margin-bottom: 6px; font-size: 11px; font-weight: 700; text-transform: uppercase; }
+    .form-control {
+      width: 100%;
+      border-radius: 10px; padding: 10px 14px; font-size: 14px;
+      outline: none; font-family: 'Be Vietnam Pro', sans-serif; transition: border-color 0.2s;
+    }
+
+    .modal-footer { display: flex; justify-content: flex-end; gap: 12px; margin-top: 28px; }
+    .btn-update {
+      padding: 10px 20px; font-size: 14px;
+      font-weight: 600; border-radius: 10px; cursor: pointer;
+      font-family: 'Be Vietnam Pro', sans-serif; transition: all 0.2s ease;
+    }
+    .btn-secondary {
+      border-radius: 10px;
+      padding: 10px 20px; font-size: 14px; cursor: pointer;
+      font-family: 'Be Vietnam Pro', sans-serif; transition: all 0.2s;
+    }
+    @keyframes pulseWarning {
+      0% { opacity: 0.95; }
+      50% { opacity: 0.6; }
+      100% { opacity: 0.95; }
+    }
+  </style>
+  <script src="../assets/js/utils/storage.js"></script>
+  <script src="../assets/js/utils/helpers.js"></script>
+  <script src="../assets/js/api/order.js"></script>
+</head>
+<body>
+<div class="sky-bg"><div class="cloud-layer"></div></div>
+
+<div class="admin-layout">
+  <!-- Sidebar -->
+  <aside class="admin-sidebar">
+    <a href="dashboard.html" class="admin-logo" style="text-decoration: none; color: inherit;">
+      <span>🌤️</span> WeatherClear Admin
+    </a>
+    <ul class="admin-menu">
+      <li class="admin-menu-item">
+        <a href="dashboard.html">📊 Dashboard Tổng</a>
+      </li>
+      <li class="admin-menu-item">
+        <a href="product.html">📦 Sản phẩm</a>
+      </li>
+      <li class="admin-menu-item active">
+        <a href="orders.html">📋 Đơn hàng</a>
+      </li>
+      <li class="admin-menu-item">
+        <a href="users.html">👥 Người dùng</a>
+      </li>
+      <li class="admin-menu-item">
+        <a href="payment-settings.html">⚙️ Cấu hình thanh toán</a>
+      </li>
+      <li class="admin-menu-item">
+        <a href="posts.html">💬 Quản lý bài đăng</a>
+      </li>
+      <li class="admin-menu-item">
+        <a href="support.html">📨 Hỗ trợ khách hàng</a>
+      </li>
+      <li class="admin-menu-item" style="margin-top: 40px; border-top: 1px solid var(--glass-border); padding-top: 20px;">
+        <a href="../index.html">🏠 Về Cửa hàng</a>
+      </li>
+      <li class="admin-menu-item" id="themeToggleLi" style="margin-top: 10px;">
+        <a href="#" id="sidebarThemeToggle" style="display: flex; align-items: center; gap: 12px;">
+          <span id="themeToggleIcon">🌙</span> <span id="themeToggleText">Chế độ tối</span>
+        </a>
+      </li>
+    </ul>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="admin-main">
+    <div class="admin-header">
+      <div class="admin-title">
+        <h1>📋 Quản lý đơn hàng</h1>
+        <p>Kiểm tra, cập nhật trạng thái đơn hàng phát sinh từ khách hàng</p>
+      </div>
+    </div>
+
+    <!-- Orders Filter & Table Card -->
+    <div class="admin-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:24px; gap:16px; flex-wrap:wrap;">
+        <div class="filter-chips" id="filterChips" style="margin-bottom:0;">
+          <span class="chip active" data-status="all">Tất cả</span>
+          <span class="chip" data-status="pending">Chờ xử lý</span>
+          <span class="chip" data-status="processing">Đang xử lý</span>
+          <span class="chip" data-status="shipped">Đang giao</span>
+          <span class="chip" data-status="delivered">Đã giao</span>
+          <span class="chip" data-status="cancelled">Đã hủy</span>
+        </div>
+        <input type="text" class="search-input" id="searchBox" placeholder="Tìm tên hoặc mã đơn..." style="max-width: 300px; width:100%; border-radius:10px; padding:10px 16px; font-size:13.5px; outline:none; border: 1px solid var(--glass-border); background: var(--bg-2); color: var(--text);">
+      </div>
+
+      <div class="admin-table-wrapper">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Mã Đơn</th>
+              <th>Khách hàng</th>
+              <th>Điện thoại</th>
+              <th>Phương thức</th>
+              <th>Tổng tiền</th>
+              <th>Trạng thái</th>
+              <th>Ngày đặt</th>
+              <th>Thao tác</th>
+            </tr>
+          </thead>
+          <tbody id="ordersListContainer">
+            <tr>
+              <td colspan="8" style="text-align:center; color:var(--text-4); padding: 40px 0;">Đang tải danh sách đơn hàng...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- Order Detail & Edit Modal -->
+<div class="modal" id="orderModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3 id="modalTitle">Chi tiết đơn hàng: #WS-XXXX</h3>
+      <button class="modal-close" id="btnCancelX">✕</button>
+    </div>
+    
+    <div class="detail-grid">
+      <!-- Shipping address -->
+      <div class="detail-section detail-address">
+        <h4>📍 Địa chỉ giao hàng</h4>
+        <p><strong>Họ tên:</strong> <span id="detName">—</span></p>
+        <p><strong>Điện thoại:</strong> <span id="detPhone">—</span></p>
+        <p><strong>Thành phố:</strong> <span id="detCity">—</span></p>
+        <p><strong>Địa chỉ:</strong> <span id="detStreet">—</span></p>
+        <div style="margin-top: 14px; border-top: 1px solid var(--glass-border); padding-top: 12px;">
+          <p style="font-size: 13.5px; margin: 0 0 6px;"><strong>Phương thức:</strong> <span id="detMethod">—</span></p>
+          <p style="font-size: 13.5px; margin: 0 0 6px;"><strong>Thanh toán:</strong> <span id="detPaymentStatus">—</span></p>
+        </div>
+      </div>
+
+      <!-- Items list -->
+      <div class="detail-section">
+        <h4>📦 Danh sách sản phẩm</h4>
+        <div class="detail-items" id="detItems">
+          <!-- JS fills this -->
+        </div>
+        <div class="detail-summary">
+          <div class="detail-item"><span>Tạm tính</span><span id="detSubtotal">0 đ</span></div>
+          <div class="detail-item"><span>Ship</span><span id="detShipping">0 đ</span></div>
+          <div class="detail-item" style="font-weight:700; color:var(--primary); font-size:14px; margin-top:6px;">
+            <span>Tổng cộng</span><span id="detTotal">0 đ</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Status updater form -->
+    <form class="status-editor" id="statusForm">
+      <input type="hidden" id="orderId">
+      <div class="form-group">
+        <label for="orderStatus">Cập nhật trạng thái đơn</label>
+        <select class="form-control" id="orderStatus" required>
+          <option value="pending">Chờ xử lý (Pending)</option>
+          <option value="processing">Đang xử lý (Processing)</option>
+          <option value="shipped">Đang giao hàng (Shipped)</option>
+          <option value="delivered">Đã giao thành công (Delivered)</option>
+          <option value="cancelled">Hủy đơn hàng (Cancelled)</option>
+        </select>
+      </div>
+      <div class="form-group" style="display: flex; align-items: center; gap: 8px; margin-top: 12px; margin-bottom: 16px;">
+        <input type="checkbox" id="orderIsPaid" style="width: 16px; height: 16px; cursor: pointer; accent-color: var(--primary);">
+        <label for="orderIsPaid" style="margin-bottom: 0; cursor: pointer; font-weight: 700; font-size: 11px; text-transform: none;">Đã xác nhận thanh toán (Confirm payment)</label>
+      </div>
+      <div class="form-group">
+        <label for="orderNote">Ghi chú trạng thái</label>
+        <input class="form-control" type="text" id="orderNote" placeholder="VD: Gửi bưu tá, Hủy do khách đổi ý...">
+      </div>
+      <div class="modal-footer" style="margin-top: 14px; padding: 0;">
+        <button type="button" class="btn-secondary" id="btnCancel">Đóng</button>
+        <button type="submit" class="btn-update" id="btnSave">Cập nhật trạng thái</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  // Check admin role
+  if (!WS.isLoggedIn() || !WS.isAdmin()) {
+    WS.toast('Bạn không có quyền truy cập trang quản trị!', 'error');
+    setTimeout(function () { window.location.href = WS.toAppPath ? WS.toAppPath('/index.html') : '/index.html'; }, 1000);
+    return;
+  }
+
+  var orders = [];
+  var activeStatusFilter = 'all';
+  var searchQuery = '';
+
+  var modal = document.getElementById('orderModal');
+  var form = document.getElementById('statusForm');
+
+  function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+  function init() {
+    loadOrdersList();
+
+    // Bind filter chips
+    var chips = document.querySelectorAll('#filterChips .chip');
+    chips.forEach(function (chip) {
+      chip.addEventListener('click', function () {
+        chips.forEach(function (c) { c.classList.remove('active'); });
+        chip.classList.add('active');
+        activeStatusFilter = chip.getAttribute('data-status');
+        renderOrders();
+      });
+    });
+
+    // Bind search box
+    var searchBox = document.getElementById('searchBox');
+    if (searchBox) {
+      searchBox.addEventListener('input', WS.debounce(function(e) {
+        searchQuery = e.target.value.trim().toLowerCase();
+        renderOrders();
+      }, 200));
+    }
+
+    // Modal close
+    var closeBtns = [document.getElementById('btnCancel'), document.getElementById('btnCancelX')];
+    closeBtns.forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        modal.classList.remove('open');
+      });
+    });
+
+    form.addEventListener('submit', handleStatusUpdate);
+  }
+
+  function loadOrdersList() {
+    WS.getAllOrders({ limit: 200 })
+      .then(function (res) {
+        if (!res || !res.success) return;
+        orders = res.orders || [];
+        renderOrders();
+      })
+      .catch(function () {
+        document.getElementById('ordersListContainer').innerHTML = '<tr><td colspan="8" style="text-align:center; color:#e74c3c; padding:40px 0;">Lỗi kết nối server</td></tr>';
+      });
+  }
+
+  function renderOrders() {
+    var container = document.getElementById('ordersListContainer');
+    var items = orders;
+
+    if (activeStatusFilter !== 'all') {
+      items = orders.filter(function (o) {
+        return o.status === activeStatusFilter;
+      });
+    }
+
+    if (searchQuery) {
+      items = items.filter(function (o) {
+        var codeMatch = o.orderCode && o.orderCode.toLowerCase().indexOf(searchQuery) !== -1;
+        var nameMatch = o.shippingAddress && o.shippingAddress.fullName && o.shippingAddress.fullName.toLowerCase().indexOf(searchQuery) !== -1;
+        return codeMatch || nameMatch;
+      });
+    }
+
+    if (!items.length) {
+      container.innerHTML = '<tr><td colspan="8" style="text-align:center; color:var(--text-4); padding: 40px 0;">Không tìm thấy đơn hàng nào phù hợp</td></tr>';
+      return;
+    }
+
+    container.innerHTML = items.map(function (o) {
+      var statusClass = 'badge badge-' + o.status;
+      var statusMap = { pending: 'Chờ xử lý', processing: 'Đang xử lý', shipped: 'Đang giao', delivered: 'Đã giao', cancelled: 'Đã hủy' };
+      var pMethodMap = { cod: '💵 COD', banking: '🏦 CK', momo: '🔮 MoMo' };
+
+      var paymentStatusHtml = '';
+      if (o.paymentMethod !== 'cod') {
+        if (o.isPaid) {
+          paymentStatusHtml = '<br><span style="font-size:10.5px; color:#4ade80; font-weight:700;">✅ Đã thanh toán</span>';
+        } else {
+          paymentStatusHtml = '<br><span style="font-size:10.5px; color:#fb923c; font-weight:800; animation: pulseWarning 2s infinite; display:inline-block;">⚠️ Chờ thanh toán</span>';
+        }
+      } else {
+        paymentStatusHtml = '<br><span style="font-size:10.5px; color:var(--text-4);">💵 Thu COD</span>';
+      }
+
+      return '<tr data-id="' + o._id + '">' +
+        '<td><strong style="color:var(--text);">' + o.orderCode + '</strong></td>' +
+        '<td>' + esc(o.shippingAddress.fullName) + '</td>' +
+        '<td>' + esc(o.shippingAddress.phone) + '</td>' +
+        '<td>' + (pMethodMap[o.paymentMethod] || o.paymentMethod) + paymentStatusHtml + '</td>' +
+        '<td><strong style="color:var(--primary);">' + WS.formatPrice(o.totalPrice) + '</strong></td>' +
+        '<td><span class="' + statusClass + '">' + (statusMap[o.status] || o.status) + '</span></td>' +
+        '<td>' + WS.formatDate(o.createdAt) + '</td>' +
+        '<td>' +
+          '<button class="btn-action btn-detail" data-id="' + o._id + '">👁️ Chi tiết</button>' +
+        '</td>' +
+      '</tr>';
+    }).join('');
+
+    // Bind detail actions
+    container.querySelectorAll('.btn-detail').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var id = btn.getAttribute('data-id');
+        openDetailModal(id);
+      });
+    });
+  }
+
+  function openDetailModal(id) {
+    var o = orders.find(function (item) { return item._id === id; });
+    if (!o) return;
+
+    document.getElementById('modalTitle').textContent = 'Chi tiết đơn hàng: ' + o.orderCode;
+    document.getElementById('orderId').value = o._id;
+    document.getElementById('orderStatus').value = o.status;
+    document.getElementById('orderNote').value = o.note || '';
+
+    // Set value for isPaid checkbox
+    var isPaidCheckbox = document.getElementById('orderIsPaid');
+    if (isPaidCheckbox) {
+      isPaidCheckbox.checked = !!o.isPaid;
+    }
+
+    // Fill shipping address
+    document.getElementById('detName').textContent = o.shippingAddress.fullName;
+    document.getElementById('detPhone').textContent = o.shippingAddress.phone;
+    document.getElementById('detCity').textContent = o.shippingAddress.city;
+    document.getElementById('detStreet').textContent = o.shippingAddress.street;
+
+    // Fill payment method & status
+    var pMethodMap = { cod: '💵 COD (Thanh toán khi nhận hàng)', banking: '🏦 Chuyển khoản ngân hàng', momo: '🔮 Ví MoMo' };
+    document.getElementById('detMethod').textContent = pMethodMap[o.paymentMethod] || o.paymentMethod;
+    
+    var payStatusEl = document.getElementById('detPaymentStatus');
+    if (o.isPaid) {
+      payStatusEl.innerHTML = '<span style="color:#4ade80; font-weight:700;">✅ Đã thanh toán</span>';
+    } else {
+      if (o.paymentMethod === 'cod') {
+        payStatusEl.innerHTML = '<span style="color:var(--text-4);">💵 COD (Thu tiền khi nhận hàng)</span>';
+      } else {
+        payStatusEl.innerHTML = '<span style="color:#fb923c; font-weight:800; animation: pulseWarning 2s infinite;">⚠️ Chờ thanh toán (Chuyển khoản/MoMo)</span>';
+      }
+    }
+
+    // Fill items
+    var itemsContainer = document.getElementById('detItems');
+    itemsContainer.innerHTML = (o.items || []).map(function (item) {
+      return '<div class="detail-item">' +
+        '<div class="detail-item-name" title="' + esc(item.name) + '">' + esc(item.name) + '</div>' +
+        '<div>' + item.quantity + 'x ' + WS.formatPrice(item.price) + '</div>' +
+      '</div>';
+    }).join('');
+
+    // Fill totals
+    document.getElementById('detSubtotal').textContent = WS.formatPrice(o.subtotal || (o.totalPrice - (o.shippingFee || 30000)));
+    document.getElementById('detShipping').textContent = WS.formatPrice(o.shippingFee || 30000);
+    document.getElementById('detTotal').textContent = WS.formatPrice(o.totalPrice);
+
+    modal.classList.add('open');
+  }
+
+  function handleStatusUpdate(e) {
+    e.preventDefault();
+
+    var id = document.getElementById('orderId').value;
+    var status = document.getElementById('orderStatus').value;
+    var note = document.getElementById('orderNote').value.trim();
+    var isPaid = document.getElementById('orderIsPaid') ? document.getElementById('orderIsPaid').checked : false;
+
+    var saveBtn = document.getElementById('btnSave');
+    saveBtn.disabled = true;
+    saveBtn.textContent = 'Đang lưu...';
+
+    WS.updateOrderStatus(id, status, note, isPaid)
+      .then(function (res) {
+        if (res && res.success) {
+          WS.toast('Cập nhật đơn hàng thành công!', 'success');
+          modal.classList.remove('open');
+          loadOrdersList();
+        } else {
+          WS.toast(res.message || 'Lỗi khi cập nhật trạng thái đơn', 'error');
+        }
+      })
+      .catch(function (err) {
+        WS.toast(err.message || 'Lỗi kết nối máy chủ', 'error');
+      })
+      .finally(function () {
+        saveBtn.disabled = false;
+        saveBtn.textContent = 'Cập nhật trạng thái';
+      });
+  }
+
+  // Initial load
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else { init(); }
+}());
+</script>
+</body>
+</html>

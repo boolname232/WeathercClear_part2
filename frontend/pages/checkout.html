@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Thanh toán — WeatherClear</title>
+  <link rel="stylesheet" href="../assets/css/main.css">
+  <link rel="stylesheet" href="../assets/css/navbar.css">
+  <link rel="stylesheet" href="../assets/css/shop-obsidian.css">
+  <link rel="stylesheet" href="../assets/css/shop-theme.css">
+  <style>
+    /* ── Checkout Page Style overrides ──────────────── */
+    .checkout-page {
+      position: relative;
+      z-index: 1;
+      padding-top: 80px;
+      padding-bottom: 60px;
+      min-height: calc(100vh - 60px);
+    }
+
+    .checkout-hero {
+      background: #111113;
+      border-bottom: 1px solid var(--obsidian-divider);
+      padding: 32px 0 28px;
+      margin-bottom: 24px;
+    }
+    .checkout-hero h1 { font-size: 26px; font-weight: 800; color: #fff; margin-bottom: 6px; }
+    .checkout-hero p { font-size: 13px; color: var(--obsidian-text-2); }
+
+    /* ── Progress Indicator ─────────────────────────── */
+    .checkout-progress-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      max-width: 600px;
+      margin: 0 auto 32px;
+      padding: 0 20px;
+    }
+    .progress-step {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--obsidian-text-3);
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .progress-step.completed { color: var(--success); }
+    .progress-step.active { color: var(--accent); }
+    .step-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 2px solid var(--obsidian-divider);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.02);
+      transition: all 0.2s;
+    }
+    .progress-step.completed .step-num {
+      border-color: var(--success);
+      background: rgba(74, 222, 128, 0.1);
+    }
+    .progress-step.active .step-num {
+      border-color: var(--accent);
+      background: var(--accent-glow);
+      box-shadow: 0 0 10px var(--accent-glow);
+    }
+    .progress-line {
+      flex: 1;
+      height: 2px;
+      background: var(--obsidian-divider);
+    }
+    .progress-line.active {
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--accent-glow);
+    }
+
+    /* ── Checkout Layout ────────────────────────────── */
+    .checkout-layout {
+      display: grid;
+      grid-template-columns: 1fr 380px;
+      gap: 32px;
+      align-items: start;
+    }
+    .checkout-sticky-sidebar {
+      position: sticky;
+      top: 88px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .checkout-card {
+      background: var(--obsidian-card);
+      border: 1px solid var(--obsidian-divider);
+      border-radius: 12px;
+      padding: 24px;
+      transition: all 0.2s ease;
+    }
+    .checkout-card:hover {
+      border-color: #3f3f46;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+    }
+    .checkout-card h2 {
+      font-size: 16px;
+      font-weight: 800;
+      color: #000;
+      margin-top: 0;
+      margin-bottom: 20px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--obsidian-divider);
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* ── Inputs focus accents ───────────────────────── */
+    .form-group { margin-bottom: 18px; }
+    .form-group label {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--obsidian-text-3);
+    }
+    .form-input {
+      width: 100%;
+      background: #09090b;
+      border: 1px solid var(--obsidian-divider);
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-size: 13px;
+      color: #fff;
+      outline: none;
+      font-family: 'Be Vietnam Pro', sans-serif;
+      transition: all 0.25s;
+    }
+    .form-input::placeholder { color: var(--obsidian-text-3); }
+    .form-input:focus {
+      border-color: var(--accent);
+      background: var(--accent-glow);
+    }
+    .form-input:read-only {
+      background: rgba(0, 0, 0, 0.2);
+      color: var(--obsidian-text-2);
+      cursor: not-allowed;
+    }
+
+    /* ── Payment Methods ────────────────────────────── */
+    .payment-methods {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 8px;
+    }
+    .payment-method-item {
+      background: rgba(255, 255, 255, 0.01);
+      border: 1px solid var(--obsidian-divider);
+      border-radius: 10px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .payment-method-item:hover {
+      background: rgba(255, 255, 255, 0.03);
+      border-color: #3f3f46;
+    }
+    .payment-method-item.active {
+      border-color: var(--accent);
+      background: var(--accent-glow);
+      box-shadow: inset 0 0 10px var(--accent-glow);
+    }
+    .payment-method-item input[type="radio"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      margin: 0;
+    }
+    .payment-method-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--obsidian-text-2);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      flex: 1;
+    }
+    .payment-method-item.active .payment-method-label { color: #fff; }
+
+    /* ── Order Summary ──────────────────────────────── */
+    .summary-items {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 20px;
+      max-height: 200px;
+      overflow-y: auto;
+      padding-right: 4px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--obsidian-divider) transparent;
+    }
+    .summary-items::-webkit-scrollbar { width: 4px; }
+    .summary-items::-webkit-scrollbar-thumb { background: var(--obsidian-divider); border-radius: 2px; }
+    
+    .summary-item { display: flex; gap: 12px; align-items: center; }
+    .summary-item-img {
+      width: 44px;
+      height: 44px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--obsidian-divider);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+    .summary-item-img img { width: 100%; height: 100%; object-fit: cover; }
+    .summary-item-info { flex: 1; min-width: 0; }
+    .summary-item-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: #fff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-bottom: 2px;
+    }
+    .summary-item-qty { font-size: 11px; color: var(--obsidian-text-2); }
+    .summary-item-total { font-size: 13px; font-weight: 700; color: var(--accent); }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      font-size: 13px;
+    }
+    .summary-row .label { color: var(--obsidian-text-2); }
+    .summary-row .value { color: #fff; font-weight: 500; }
+    .summary-row.shipping .value { color: var(--success); font-weight: 600; }
+    .summary-divider { height: 1px; background: var(--obsidian-divider); margin: 16px 0; }
+    .summary-total { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+    .summary-total .label { font-size: 14px; font-weight: 700; color: #fff; }
+    .summary-total .value {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .btn-submit-order {
+      display: block;
+      width: 100%;
+      padding: 14px;
+      border-radius: 12px;
+      border: none;
+      background: var(--accent);
+      font-size: 14px;
+      font-weight: 600;
+      color: #09090b;
+      cursor: pointer;
+      font-family: 'Be Vietnam Pro', sans-serif;
+      transition: all 0.2s ease;
+      text-align: center;
+      text-decoration: none;
+    }
+    .btn-submit-order:hover:not(:disabled) {
+      background: #7dd3fc;
+      box-shadow: 0 0 20px rgba(56, 189, 248, 0.25);
+    }
+    .btn-submit-order:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+
+    .btn-back-cart {
+      display: block;
+      width: 100%;
+      padding: 11px;
+      border-radius: 10px;
+      border: 1px solid var(--obsidian-divider);
+      background: transparent;
+      color: var(--obsidian-text-2);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: 'Be Vietnam Pro', sans-serif;
+      transition: all 0.2s;
+      text-align: center;
+      text-decoration: none;
+      margin-top: 10px;
+    }
+    .btn-back-cart:hover { background: #1c1c1e; border-color: #52525b; color: #fff; }
+
+    .checkout-error {
+      background: rgba(248, 113, 113, 0.1);
+      border: 1px solid rgba(248, 113, 113, 0.2);
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 13px;
+      color: #f87171;
+      margin-bottom: 16px;
+      display: none;
+    }
+
+    .auth-overlay {
+      text-align: center;
+      padding: 60px 20px;
+      background: var(--obsidian-card);
+      border: 1px solid var(--obsidian-divider);
+      border-radius: 12px;
+      transition: all 0.2s ease;
+    }
+    .auth-overlay:hover {
+      border-color: #3f3f46;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+    }
+    .auth-overlay-icon { font-size: 64px; margin-bottom: 16px; }
+    .auth-overlay-title { font-size: 18px; font-weight: 700; color: #fff; margin-bottom: 8px; }
+    .auth-overlay-sub { font-size: 13px; color: var(--obsidian-text-2); margin-bottom: 24px; }
+    .auth-overlay a {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 24px;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #09090b;
+      font-weight: 600;
+      font-size: 13px;
+      text-decoration: none;
+      transition: all 0.2s ease;
+    }
+    .auth-overlay a:hover { background: #7dd3fc; box-shadow: 0 0 20px rgba(56, 189, 248, 0.25); }
+
+    @media (max-width: 900px) {
+      .checkout-layout { grid-template-columns: 1fr; }
+      .checkout-sticky-sidebar { position: static; }
+    }
+
+    /* ── Checkout Weather Card ──────────────────────── */
+    .checkout-weather-card {
+      background: var(--obsidian-card);
+      border: 1px solid var(--obsidian-divider);
+      border-radius: 12px;
+      padding: 20px;
+      transition: all 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .checkout-weather-card:hover {
+      border-color: #3f3f46;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+    }
+    .checkout-weather-title {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--obsidian-text-3);
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .checkout-weather-info {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .checkout-weather-city {
+      font-size: 15px;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 2px;
+    }
+    .checkout-weather-cond {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--obsidian-text-2);
+    }
+    .checkout-weather-emoji {
+      font-size: 24px;
+      line-height: 1;
+    }
+    .checkout-weather-temp {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--accent);
+    }
+  </style>
+  <script src="../assets/js/utils/storage.js"></script>
+  <script src="../assets/js/utils/helpers.js"></script>
+  <script src="../assets/js/api/weather.js"></script>
+  <script src="../assets/js/api/order.js"></script>
+  <script src="../assets/js/components/navbar.js"></script>
+</head>
+<body class="obsidian-shop accent-default">
+
+<!-- NAVBAR -->
+<nav class="navbar" id="navbar">
+  <a href="/index.html" class="nav-logo"><span class="logo-icon">🌤️</span> WeatherClear</a>
+  <div class="nav-links">
+    <a href="/index.html"          class="nav-link" data-page="home">Trang chủ</a>
+    <a href="/pages/forecast.html" class="nav-link" data-page="forecast">Thời tiết</a>
+    <a href="/pages/shop.html"     class="nav-link" data-page="shop">Cửa hàng</a>
+  </div>
+  <div class="nav-actions">
+    <div class="nav-search" id="navSearchWrapper">
+      <input type="text" id="navSearchInput" class="nav-search-input" placeholder="Tìm thành phố..." autocomplete="off">
+      <span class="nav-search-icon" id="navSearchIcon">🔍</span>
+      <div class="autocomplete" id="navAutocomplete"></div>
+    </div>
+    <a href="/pages/cart.html" class="nav-cart">🛒<span class="nav-cart-badge" id="cartBadge" style="display:none">0</span></a>
+    <div id="navAuthSection" class="flex gap-2">
+      <a href="/pages/login.html"    class="nav-login">Đăng nhập</a>
+      <a href="/pages/register.html" class="nav-register">Đăng ký</a>
+    </div>
+    <button class="nav-mobile-toggle" id="mobileToggle" aria-expanded="false">☰</button>
+  </div>
+</nav>
+<div class="nav-mobile-menu" id="mobileMenu">
+  <a href="/index.html"          class="mobile-link">🏠 Trang chủ</a>
+  <a href="/pages/forecast.html" class="mobile-link">🌤️ Dự báo</a>
+  <a href="/pages/shop.html"     class="mobile-link">🛍️ Cửa hàng</a>
+  <div class="mobile-divider"></div>
+  <a href="/pages/cart.html"     class="mobile-link">🛒 Giỏ hàng</a>
+  <a href="/pages/login.html"    class="mobile-link" id="mobileAuthLink">👤 Đăng nhập</a>
+</div>
+
+<!-- PAGE CONTENT -->
+<div class="checkout-page">
+  <div class="checkout-hero">
+    <div class="container">
+      <h1>💳 Thanh toán đơn hàng</h1>
+      <p>Hoàn tất các bước sau để xác nhận giao dịch</p>
+    </div>
+  </div>
+
+  <div class="checkout-wrap">
+    <div class="container">
+      <!-- Checkout Progress Indicator -->
+      <div class="checkout-progress-bar">
+        <div class="progress-step completed">
+          <span class="step-num">✓</span>
+          <span class="step-label">Giỏ hàng</span>
+        </div>
+        <div class="progress-line active"></div>
+        <div class="progress-step active">
+          <span class="step-num">2</span>
+          <span class="step-label">Vận chuyển</span>
+        </div>
+        <div class="progress-line"></div>
+        <div class="progress-step">
+          <span class="step-num">3</span>
+          <span class="step-label">Thanh toán</span>
+        </div>
+        <div class="progress-line"></div>
+        <div class="progress-step">
+          <span class="step-num">4</span>
+          <span class="step-label">Hoàn tất</span>
+        </div>
+      </div>
+
+      <div id="checkoutContent">
+        <p style="text-align:center; color:var(--obsidian-text-3); margin-top:40px;">Đang tải thông tin...</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var SHIPPING_FEE = 30000;
+  var discountPercent = 0;
+  var discountAmount = 0;
+  var lastSuccessfulWeatherHTML = '';
+
+  function esc(s) {
+    return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function updateCheckoutWeather(city) {
+    if (!city || city.trim().length < 3) return;
+
+    WS.getCurrentWeather({ city: city })
+      .then(function (res) {
+        var cardEl = document.getElementById('checkoutWeatherCard');
+        if (!cardEl) return;
+
+        if (res && res.success && res.weather) {
+          var w = res.weather;
+          var emoji = WS.getWeatherEmoji ? WS.getWeatherEmoji(w.weatherId) : '🌤️';
+          var desc = w.description || '';
+          var temp = w.temp != null ? Math.round(w.temp) : '--';
+          var cityName = w.city || city;
+
+          lastSuccessfulWeatherHTML = 
+            '<div class="checkout-weather-title">🌤️ Thời tiết giao hàng</div>' +
+            '<div class="checkout-weather-info">' +
+              '<div>' +
+                '<div class="checkout-weather-city">' + esc(cityName) + '</div>' +
+                '<div class="checkout-weather-cond">' +
+                  '<span class="checkout-weather-emoji">' + emoji + '</span>' +
+                  '<span>' + esc(desc) + '</span>' +
+                '</div>' +
+              '</div>' +
+              '<div class="checkout-weather-temp">' + temp + '°C</div>' +
+            '</div>';
+
+          cardEl.innerHTML = lastSuccessfulWeatherHTML;
+          cardEl.style.display = 'block';
+        } else {
+          if (lastSuccessfulWeatherHTML) {
+            cardEl.innerHTML = lastSuccessfulWeatherHTML;
+            cardEl.style.display = 'block';
+          } else {
+            cardEl.style.display = 'none';
+          }
+        }
+      })
+      .catch(function (err) {
+        console.error('[checkout.html] updateCheckoutWeather error:', err);
+        var cardEl = document.getElementById('checkoutWeatherCard');
+        if (cardEl) {
+          if (lastSuccessfulWeatherHTML) {
+            cardEl.innerHTML = lastSuccessfulWeatherHTML;
+            cardEl.style.display = 'block';
+          } else {
+            cardEl.style.display = 'none';
+          }
+        }
+      });
+  }
+
+  function initCheckout() {
+    var content = document.getElementById('checkoutContent');
+    if (!content) return;
+
+    if (!WS.isLoggedIn()) {
+      content.innerHTML =
+        '<div class="auth-overlay">' +
+          '<div class="auth-overlay-icon">🔒</div>' +
+          '<div class="auth-overlay-title">Yêu cầu đăng nhập</div>' +
+          '<div class="auth-overlay-sub">Bạn cần đăng nhập tài khoản để thực hiện thanh toán đơn hàng.</div>' +
+          '<a href="' + WS.toAppPath('/pages/login.html?redirect=' + encodeURIComponent(WS.toAppPath('/pages/checkout.html'))) + '">👤 Đăng nhập ngay</a>' +
+        '</div>';
+      return;
+    }
+
+    var cart = WS.getCart();
+    if (!cart || !cart.length) {
+      WS.toast('Giỏ hàng trống!', 'warning');
+      setTimeout(function () {
+        window.location.href = WS.toAppPath('/pages/shop.html');
+      }, 1200);
+      return;
+    }
+
+    WS.fetchJSON(WS.API_BASE + '/orders/payment-settings')
+      .then(function (res) {
+        var s = res ? res.settings : null;
+        renderCheckoutForm(content, cart, s);
+      })
+      .catch(function () {
+        renderCheckoutForm(content, cart, null);
+      });
+  }
+
+  function renderCheckoutForm(content, cart, s) {
+    var user = WS.getUser() || {};
+    var subtotal = WS.getCartTotal();
+    var total = subtotal + SHIPPING_FEE;
+
+    var itemsHtml = cart.map(function (item) {
+      var price = item.salePrice || item.price;
+      var imgHtml = item.image
+        ? '<img src="' + esc(item.image) + '" alt="' + esc(item.name) + '">'
+        : '🛍️';
+
+      return '<div class="summary-item">'
+        + '<div class="summary-item-img">' + imgHtml + '</div>'
+        + '<div class="summary-item-info">'
+          + '<div class="summary-item-name">' + esc(item.name) + '</div>'
+          + '<div class="summary-item-qty">Số lượng: ' + item.quantity + '</div>'
+        + '</div>'
+        + '<div class="summary-item-total">' + WS.formatPrice(price * item.quantity) + '</div>'
+      + '</div>';
+    }).join('');
+
+    var momoDisabled = (!s || !s.momo || !s.momo.enabled) ? 'disabled style="opacity: 0.5; cursor: not-allowed;"' : '';
+    var momoLabelClass = (!s || !s.momo || !s.momo.enabled) ? 'style="opacity: 0.5; cursor: not-allowed;"' : '';
+    var momoBadge = (!s || !s.momo || !s.momo.enabled) ? ' <span style="font-size:10px; color:#f87171;">(Chưa kích hoạt)</span>' : '';
+
+    var bankingDisabled = (!s || !s.banking || !s.banking.enabled) ? 'disabled style="opacity: 0.5; cursor: not-allowed;"' : '';
+    var bankingLabelClass = (!s || !s.banking || !s.banking.enabled) ? 'style="opacity: 0.5; cursor: not-allowed;"' : '';
+    var bankingBadge = (!s || !s.banking || !s.banking.enabled) ? ' <span style="font-size:10px; color:#f87171;">(Chưa kích hoạt)</span>' : '';
+
+    var layoutHtml =
+      '<div class="checkout-layout">' +
+        '<form class="checkout-card" id="checkoutForm">' +
+          '<h2>📋 Thông tin giao hàng</h2>' +
+          '<div class="checkout-error" id="checkoutError"></div>' +
+          
+          '<div class="form-group">' +
+            '<label for="fullName">Họ và tên người nhận</label>' +
+            '<input class="form-input" type="text" id="fullName" value="' + esc(user.name || '') + '" placeholder="Nhập họ và tên người nhận" required>' +
+          '</div>' +
+
+          '<div class="form-group">' +
+            '<label for="phone">Số điện thoại</label>' +
+            '<input class="form-input" type="tel" id="phone" value="' + esc(user.phone || '') + '" placeholder="Nhập số điện thoại nhận hàng" required>' +
+          '</div>' +
+
+          '<div class="form-group">' +
+            '<label for="city">Tỉnh / Thành phố</label>' +
+            '<input class="form-input" type="text" id="city" value="' + esc(WS.getLastCity() || '') + '" placeholder="Nhập Tỉnh / Thành phố" required>' +
+          '</div>' +
+
+          '<div class="form-group">' +
+            '<label for="street">Địa chỉ cụ thể</label>' +
+            '<input class="form-input" type="text" id="street" value="' + esc(user.address || '') + '" placeholder="Số nhà, tên đường, phường/xã..." required>' +
+          '</div>' +
+
+          '<h2 style="margin-top:28px;">💳 Phương thức thanh toán</h2>' +
+          '<div class="payment-methods">' +
+            '<label class="payment-method-item active">' +
+              '<input type="radio" name="payment" value="cod" checked>' +
+              '<span class="payment-method-label">💵 Thanh toán khi nhận hàng (COD)</span>' +
+            '</label>' +
+            '<label class="payment-method-item" ' + momoLabelClass + '>' +
+              '<input type="radio" name="payment" value="momo" ' + momoDisabled + '>' +
+              '<span class="payment-method-label">🔮 Ví MoMo' + momoBadge + '</span>' +
+            '</label>' +
+            '<label class="payment-method-item" ' + bankingLabelClass + '>' +
+              '<input type="radio" name="payment" value="banking" ' + bankingDisabled + '>' +
+              '<span class="payment-method-label">🏦 Chuyển khoản ngân hàng' + bankingBadge + '</span>' +
+            '</label>' +
+          '</div>' +
+        '</form>' +
+
+        '<div class="checkout-sticky-sidebar">' +
+          '<div id="checkoutWeatherCard" class="checkout-weather-card" style="display: none; margin-bottom: 20px;"></div>' +
+          '<div class="checkout-card">' +
+            '<h2>🛒 Tóm tắt đơn hàng</h2>' +
+            '<div class="summary-items">' + itemsHtml + '</div>' +
+
+            '<!-- Promo code input -->' +
+            '<div class="promo-code-wrapper" style="margin-top: 16px; margin-bottom: 16px; padding-bottom: 16px; border-bottom: 1px solid var(--obsidian-divider);">' +
+              '<div class="form-group" style="margin-bottom: 0;">' +
+                '<label class="form-label" style="font-size: 11px;">Mã giảm giá</label>' +
+                '<div style="display: flex; gap: 8px;">' +
+                  '<input class="form-input" type="text" id="promoCodeInput" placeholder="Nhập mã (WELCOME10, SALE20)..." style="font-size: 12px; padding: 8px 12px;">' +
+                  '<button class="btn btn-ghost" id="btnApplyPromo" type="button" style="padding: 8px 16px; font-size: 12px; border-radius: 8px;">Áp dụng</button>' +
+                '</div>' +
+              '</div>' +
+              '<div id="promoMessage" style="font-size: 11px; margin-top: 6px; display: none;"></div>' +
+            '</div>' +
+
+            '<div class="summary-row"><span class="label">Tạm tính (' + WS.getCartCount() + ' sản phẩm)</span><span class="value">' + WS.formatPrice(subtotal) + '</span></div>' +
+            '<div class="summary-row" id="summaryDiscountRow" style="display:none;"><span class="label">Giảm giá</span><span class="value" id="summaryDiscountValue" style="color:var(--danger);">-0₫</span></div>' +
+            '<div class="summary-row shipping"><span class="label">Phí vận chuyển</span><span class="value">' + WS.formatPrice(SHIPPING_FEE) + '</span></div>' +
+            '<div class="summary-divider"></div>' +
+            '<div class="summary-total"><span class="label">Tổng cộng</span><span class="value" id="summaryTotalValue">' + WS.formatPrice(total) + '</span></div>' +
+            '<button type="button" class="btn-submit-order" id="btnPlaceOrder">Xác nhận đặt hàng</button>' +
+            '<a href="' + WS.toAppPath('/pages/cart.html') + '" class="btn-back-cart">← Quay lại giỏ hàng</a>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+
+    content.innerHTML = layoutHtml;
+
+    // Initial weather lookup
+    var initialCity = (WS.getLastCity() || 'Ho Chi Minh City').trim();
+    updateCheckoutWeather(initialCity);
+
+    // Debounced city field changes
+    var cityInput = document.getElementById('city');
+    if (cityInput) {
+      var debouncedUpdate = WS.debounce(function (val) {
+        var trimmed = (val || '').trim();
+        if (trimmed.length >= 3) {
+          updateCheckoutWeather(trimmed);
+        }
+      }, 800);
+
+      cityInput.addEventListener('input', function (e) {
+        debouncedUpdate(e.target.value);
+      });
+    }
+
+    // Handle payment method clicks
+    var methodCards = content.querySelectorAll('.payment-method-item');
+    methodCards.forEach(function (card) {
+      var radio = card.querySelector('input[type="radio"]');
+      if (radio.disabled) return;
+      card.addEventListener('click', function () {
+        methodCards.forEach(function (c) { c.classList.remove('active'); });
+        card.classList.add('active');
+        radio.checked = true;
+      });
+      radio.addEventListener('change', function () {
+        methodCards.forEach(function (c) { c.classList.remove('active'); });
+        card.classList.add('active');
+      });
+    });
+
+    // Handle promo code apply
+    var applyPromoBtn = document.getElementById('btnApplyPromo');
+    if (applyPromoBtn) {
+      applyPromoBtn.addEventListener('click', function () {
+        var code = document.getElementById('promoCodeInput').value.trim().toUpperCase();
+        var msgEl = document.getElementById('promoMessage');
+        if (!code) return;
+
+        if (code === 'WELCOME10') {
+          discountPercent = 10;
+          msgEl.textContent = '✓ Áp dụng mã WELCOME10 thành công (Giảm 10%)';
+          msgEl.style.color = 'var(--success)';
+          msgEl.style.display = 'block';
+        } else if (code === 'SALE20') {
+          discountPercent = 20;
+          msgEl.textContent = '✓ Áp dụng mã SALE20 thành công (Giảm 20%)';
+          msgEl.style.color = 'var(--success)';
+          msgEl.style.display = 'block';
+        } else if (code === 'WEATHER15') {
+          discountPercent = 15;
+          msgEl.textContent = '✓ Áp dụng mã WEATHER15 thành công (Giảm 15%)';
+          msgEl.style.color = 'var(--success)';
+          msgEl.style.display = 'block';
+        } else {
+          discountPercent = 0;
+          msgEl.textContent = '✗ Mã giảm giá không hợp lệ hoặc đã hết hạn';
+          msgEl.style.color = 'var(--danger)';
+          msgEl.style.display = 'block';
+        }
+
+        recalculateTotals(subtotal);
+      });
+    }
+
+    // Recalculate totals helper
+    function recalculateTotals(sub) {
+      discountAmount = sub * (discountPercent / 100);
+      var newTotal = sub + SHIPPING_FEE - discountAmount;
+
+      var discountRow = document.getElementById('summaryDiscountRow');
+      var discountVal = document.getElementById('summaryDiscountValue');
+      var totalVal = document.getElementById('summaryTotalValue');
+
+      if (discountPercent > 0) {
+        if (discountRow) discountRow.style.display = 'flex';
+        if (discountVal) discountVal.textContent = '-' + WS.formatPrice(discountAmount);
+      } else {
+        if (discountRow) discountRow.style.display = 'none';
+      }
+
+      if (totalVal) totalVal.textContent = WS.formatPrice(newTotal);
+    }
+
+    // Handle order submission
+    var form = document.getElementById('checkoutForm');
+    var placeOrderBtn = document.getElementById('btnPlaceOrder');
+    var errBox = document.getElementById('checkoutError');
+
+    function showErr(msg) { errBox.textContent = msg; errBox.style.display = 'block'; }
+    function hideErr() { errBox.style.display = 'none'; }
+
+    placeOrderBtn.addEventListener('click', function (e) {
+      e.preventDefault();
+      hideErr();
+
+      if (!form.checkValidity()) {
+        form.reportValidity();
+        return;
+      }
+
+      var fullName = document.getElementById('fullName').value.trim();
+      var phone = document.getElementById('phone').value.trim();
+      var city = document.getElementById('city').value.trim();
+      var street = document.getElementById('street').value.trim();
+      var paymentMethod = form.querySelector('input[name="payment"]:checked').value;
+
+      if (!fullName || !phone || !city || !street) {
+        showErr('Vui lòng nhập đầy đủ thông tin giao hàng.');
+        return;
+      }
+
+      placeOrderBtn.disabled = true;
+      placeOrderBtn.textContent = 'Đang xử lý đơn hàng...';
+
+      var grandTotal = subtotal + SHIPPING_FEE - discountAmount;
+
+      var orderData = {
+        items: cart.map(function (item) {
+          return {
+            product: item._id,
+            name: item.name,
+            image: item.image,
+            price: item.salePrice || item.price,
+            quantity: item.quantity
+          };
+        }),
+        shippingAddress: {
+          fullName: fullName,
+          phone: phone,
+          city: city,
+          street: street
+        },
+        subtotal: subtotal,
+        shippingFee: SHIPPING_FEE,
+        discount: discountAmount,
+        totalPrice: grandTotal,
+        paymentMethod: paymentMethod
+      };
+
+      WS.createOrder(orderData)
+        .then(function (res) {
+          if (res && res.success && res.order) {
+            WS.clearCart();
+            WS.toast('Đặt hàng thành công! 🎉', 'success');
+            setTimeout(function () {
+              window.location.href = WS.toAppPath('/pages/payment.html?id=' + res.order._id);
+            }, 1200);
+          } else {
+            showErr(res.message || 'Lỗi đặt hàng. Vui lòng kiểm tra lại.');
+            placeOrderBtn.disabled = false;
+            placeOrderBtn.textContent = 'Xác nhận đặt hàng';
+          }
+        })
+        .catch(function (err) {
+          showErr(err.message || 'Lỗi kết nối. Kiểm tra máy chủ.');
+          placeOrderBtn.disabled = false;
+          placeOrderBtn.textContent = 'Xác nhận đặt hàng';
+        });
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initCheckout);
+  } else {
+    initCheckout();
+  }
+}());
+</script>
+</body>
+</html>

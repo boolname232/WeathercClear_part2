@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Bản đồ thời tiết Việt Nam — WeatherClear</title>
+    <link rel="stylesheet" href="../assets/css/main.css" />
+    <link rel="stylesheet" href="../assets/css/navbar.css" />
+    <link rel="stylesheet" href="../assets/css/weather-theme.css" />
+    <!-- Windy Map CSS overrides (if any) -->
+    
+    <script src="../assets/js/utils/security.js"></script>
+    <script src="../assets/js/utils/storage.js"></script>
+    <script src="../assets/js/utils/helpers.js"></script>
+    <script src="../assets/js/api/weather.js"></script>
+    <script src="../assets/js/components/navbar.js"></script>
+    
+    <style>
+      /* -- Map Page Layout -- */
+      .map-page {
+        padding-top: 100px;
+        padding-bottom: 60px;
+        min-height: 100vh;
+        text-align: center;
+      }
+      .map-header {
+        margin-bottom: 28px;
+        text-align: left;
+      }
+      .map-title {
+        font-size: 26px;
+        font-weight: 800;
+        color: var(--text);
+        margin: 0 0 8px 0;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .map-subtitle {
+        color: var(--text-3);
+        font-size: 14.5px;
+        margin: 0;
+      }
+      #weather-map {
+        height: 600px;
+        width: 100%;
+        border-radius: 20px;
+        border: 1px solid var(--glass-border, #e2e8f0);
+        box-shadow: var(--shadow-md, 0 10px 15px -3px rgba(0,0,0,0.05));
+        background: #f8fafc;
+        z-index: 5;
+      }
+      
+      /* -- Leaflet Map Markers styling (Modern Light Theme) -- */
+      .custom-leaflet-icon {
+        background: transparent;
+        border: none;
+      }
+      .custom-map-marker {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: 'Be Vietnam Pro', sans-serif;
+        font-size: 12.5px;
+        font-weight: 800;
+        padding: 6px 12px;
+        border-radius: 20px;
+        box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+        white-space: nowrap;
+        transition: all 0.2s ease;
+        border: 1px solid rgba(255, 255, 255, 0.5);
+      }
+      .custom-map-marker:hover {
+        transform: scale(1.08) translateY(-2px);
+        box-shadow: 0 6px 16px rgba(15, 23, 42, 0.15);
+      }
+      
+      /* Colors depending on Temperature range */
+      .marker-hot {
+        background: #fee2e2 !important;
+        color: #b91c1c !important;
+        border-color: #fca5a5 !important;
+      }
+      .marker-cold {
+        background: #dbeafe !important;
+        color: #1d4ed8 !important;
+        border-color: #93c5fd !important;
+      }
+      .marker-comfort {
+        background: #fef9c3 !important;
+        color: #a16207 !important;
+        border-color: #fef08a !important;
+      }
+
+      /* Popup styling */
+      .leaflet-popup-content-wrapper {
+        border-radius: 12px;
+        box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+        border: 1px solid #e2e8f0;
+        padding: 6px;
+      }
+      .leaflet-popup-tip {
+        border: 1px solid #e2e8f0;
+      }
+      .map-popup-container {
+        font-family: 'Be Vietnam Pro', sans-serif;
+        color: #1e293b;
+        text-align: left;
+        width: 200px;
+      }
+      
+      /* Legend Styling */
+      .map-legend {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 12px 16px;
+        display: flex;
+        gap: 16px;
+        width: fit-content;
+        margin-top: 16px;
+        box-shadow: var(--shadow-sm);
+        font-size: 12px;
+        font-weight: 600;
+        color: #475569;
+      }
+      .legend-item {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .legend-color {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        border: 1px solid rgba(0,0,0,0.05);
+      }
+      .map-attribution {
+        margin-top: 15px;
+        font-size: 13.5px;
+        color: var(--text-3);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 6px;
+        background: rgba(255, 255, 255, 0.4);
+        padding: 8px 16px;
+        border-radius: 30px;
+        width: fit-content;
+        margin-left: auto;
+        margin-right: auto;
+        border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.2));
+        backdrop-filter: blur(10px);
+      }
+      .map-attribution a {
+        color: var(--primary, #0284c7);
+        text-decoration: none;
+        font-weight: 600;
+        transition: all 0.2s ease;
+      }
+      .map-attribution a:hover {
+        color: #38bdf8;
+        text-decoration: underline;
+      }
+      .map-controls {
+        display: flex;
+        gap: 12px;
+        margin-bottom: 16px;
+        justify-content: center;
+      }
+      .map-btn {
+        background: rgba(255, 255, 255, 0.45);
+        border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.2));
+        padding: 10px 20px;
+        border-radius: 30px;
+        font-family: 'Be Vietnam Pro', sans-serif;
+        font-size: 13.5px;
+        font-weight: 600;
+        color: var(--text, #1e293b);
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        transition: all 0.2s ease;
+        backdrop-filter: blur(10px);
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+      }
+      .map-btn:hover {
+        background: var(--primary, #0284c7);
+        color: #ffffff;
+        transform: translateY(-2px);
+        box-shadow: 0 6px 12px rgba(2, 132, 199, 0.3);
+        border-color: var(--primary, #0284c7);
+      }
+      .map-btn:active {
+        transform: translateY(0);
+      }
+    </style>
+  </head>
+  <body class="theme-default">
+    <div class="weather-bg theme-default" id="weatherBg">
+      <div class="weather-bg-overlay"></div>
+    </div>
+
+    <!-- NAVBAR -->
+    <nav class="navbar" id="navbar">
+      <a href="/index.html" class="nav-logo">
+        <span class="logo-icon">🌤️</span> WeatherClear
+      </a>
+
+      <div class="nav-links">
+        <a href="/index.html" class="nav-link" data-page="home">Trang chủ</a>
+
+        <div class="nav-dropdown">
+          <span class="nav-link active" data-page="forecast"
+            >Thời tiết <span class="caret">▾</span></span
+          >
+          <div class="dropdown-menu">
+            <a href="/pages/forecast.html" class="dropdown-item"
+              ><span class="d-icon">🌡️</span
+              ><span class="d-label">Dự báo hôm nay</span></a
+            >
+            <a href="/pages/forecast.html#hourly" class="dropdown-item"
+              ><span class="d-icon">⏱️</span
+              ><span class="d-label">Theo giờ</span></a
+            >
+            <a href="/pages/forecast.html#weekly" class="dropdown-item"
+              ><span class="d-icon">📅</span
+              ><span class="d-label">7 ngày</span></a
+            >
+            <a href="/pages/vietnam-weather-map.html" class="dropdown-item"
+              ><span class="d-icon">🗺️</span
+              ><span class="d-label">Bản đồ thời tiết VN</span></a
+            >
+            <div class="dropdown-divider"></div>
+            <a href="/pages/forecast.html#aqi" class="dropdown-item"
+              ><span class="d-icon">🌿</span
+              ><span class="d-label">Chất lượng không khí</span
+              ><span class="d-badge">AQI</span></a
+            >
+          </div>
+        </div>
+
+        <div class="nav-dropdown">
+          <span class="nav-link" data-page="shop"
+            >Cửa hàng <span class="caret">▾</span></span
+          >
+          <div class="dropdown-menu">
+            <a href="/pages/shop.html" class="dropdown-item"
+              ><span class="d-icon">🛍️</span
+              ><span class="d-label">Tất cả sản phẩm</span></a
+            >
+            <div class="dropdown-divider"></div>
+            <a href="/pages/shop.html?tag=rain" class="dropdown-item"
+              ><span class="d-icon">☂️</span
+              ><span class="d-label">Đồ mưa</span></a
+            >
+            <a href="/pages/shop.html?tag=sunny" class="dropdown-item"
+              ><span class="d-icon">☀️</span
+              ><span class="d-label">Nắng nóng</span></a
+            >
+            <a href="/pages/shop.html?tag=cold" class="dropdown-item"
+              ><span class="d-icon">🧊</span
+              ><span class="d-label">Mùa lạnh</span></a
+            >
+          </div>
+        </div>
+
+        <a href="/pages/promotions.html" class="nav-link" data-page="deals"
+          >🔥 Khuyến mãi</a
+        >
+      </div>
+
+      <div class="nav-actions">
+        <div class="nav-search" id="navSearchWrapper">
+          <input
+            type="text"
+            id="navSearchInput"
+            class="nav-search-input"
+            placeholder="Tìm thành phố..."
+            autocomplete="off"
+          />
+          <span class="nav-search-icon" id="navSearchIcon">🔍</span>
+          <div class="autocomplete" id="navAutocomplete"></div>
+        </div>
+
+        <a href="/pages/cart.html" class="nav-cart" aria-label="Giỏ hàng">
+          🛒
+          <span class="nav-cart-badge" id="cartBadge" style="display: none"
+            >0</span
+          >
+        </a>
+
+        <div id="navAuthSection" class="flex gap-2">
+          <a href="/pages/login.html" class="nav-login">Đăng nhập</a>
+          <a href="/pages/register.html" class="nav-register">Đăng ký</a>
+        </div>
+
+        <button class="nav-mobile-toggle" id="mobileToggle" aria-expanded="false">☰</button>
+      </div>
+    </nav>
+
+    <div class="nav-mobile-menu" id="mobileMenu">
+      <a href="/index.html" class="mobile-link" data-page="home">🏠 Trang chủ</a>
+      <a href="/pages/forecast.html" class="mobile-link" data-page="forecast">🌤️ Dự báo thời tiết</a>
+      <a href="/pages/vietnam-weather-map.html" class="mobile-link">🗺️ Bản đồ thời tiết VN</a>
+      <div class="mobile-divider"></div>
+      <a href="/pages/shop.html" class="mobile-link" data-page="shop">🛍️ Tất cả sản phẩm</a>
+      <a href="/pages/shop.html?tag=rain" class="mobile-link">☂️ Đồ mưa</a>
+      <a href="/pages/shop.html?tag=sunny" class="mobile-link">☀️ Nắng nóng</a>
+      <a href="/pages/shop.html?tag=cold" class="mobile-link">🧊 Mùa lạnh</a>
+      <div class="mobile-divider"></div>
+      <a href="/pages/cart.html" class="mobile-link">🛒 Giỏ hàng</a>
+      <a href="/pages/login.html" class="mobile-link" id="mobileAuthLink">👤 Đăng nhập</a>
+    </div>
+
+    <!-- MAIN MAP CONTENT -->
+    <div class="map-page">
+      <div class="container">
+        <div class="map-header">
+          <h2 class="map-title">🗺️ Bản đồ thời tiết tương tác Việt Nam</h2>
+          <p class="map-subtitle">Xem nhanh thông số nhiệt độ, độ ẩm và các khuyến nghị sản phẩm tương ứng theo vùng miền.</p>
+        </div>
+
+        <!-- Map Controls -->
+        <div class="map-controls">
+          <button id="btn-locate-user" class="map-btn">
+            <span class="btn-icon">📍</span> Định vị vị trí của tôi
+          </button>
+          <button id="btn-locate-vn" class="map-btn">
+            <span class="btn-icon">🇻🇳</span> Định vị Việt Nam
+          </button>
+        </div>
+
+        <!-- Windy Radar Map Container (Centered on Vietnam, including Hoang Sa & Truong Sa) -->
+        <iframe id="weather-map" src="https://embed.windy.com/embed.html?type=map&location=coordinates&metricRain=default&metricTemp=default&metricWind=default&zoom=5&overlay=wind&product=ecmwf&level=surface&lat=16.0&lon=108.2" frameborder="0"></iframe>
+        <div class="map-attribution">
+          <span>📍 Bản đồ thời tiết tương tác được cung cấp bởi </span>
+          <a href="https://www.windy.com" target="_blank" rel="noopener noreferrer">Windy.com</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="home-footer" style="margin-top: 40px; border-top: 1px solid var(--glass-border);">
+      <div class="container">
+        <div class="footer-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 32px; padding: 40px 0; text-align: left;">
+          <div>
+            <div class="footer-logo" style="font-weight:800; font-size:18px; color:var(--text); margin-bottom:12px;">🌤️ WeatherClear</div>
+            <p style="font-size:13px; color:var(--text-3); line-height:1.6;">Dự báo chính xác. Mua sắm thông minh dựa trên thời tiết thực tế.</p>
+          </div>
+          <div>
+            <div class="footer-col-title" style="font-weight:700; font-size:14px; margin-bottom:12px; color:var(--text);">Thời tiết</div>
+            <a href="/pages/forecast.html" class="footer-link" style="display:block; font-size:13px; color:var(--text-3); text-decoration:none; margin-bottom:8px;">Dự báo hôm nay</a>
+            <a href="/pages/vietnam-weather-map.html" class="footer-link" style="display:block; font-size:13px; color:var(--text-3); text-decoration:none; margin-bottom:8px;">Bản đồ thời tiết VN</a>
+          </div>
+          <div>
+            <div class="footer-col-title" style="font-weight:700; font-size:14px; margin-bottom:12px; color:var(--text);">Cửa hàng</div>
+            <a href="/pages/shop.html" class="footer-link" style="display:block; font-size:13px; color:var(--text-3); text-decoration:none; margin-bottom:8px;">Tất cả sản phẩm</a>
+            <a href="/pages/shop.html?tag=rain" class="footer-link" style="display:block; font-size:13px; color:var(--text-3); text-decoration:none; margin-bottom:8px;">Đồ mưa chuyên dụng</a>
+          </div>
+          <div>
+            <div class="footer-col-title" style="font-weight:700; font-size:14px; margin-bottom:12px; color:var(--text);">Theo dõi</div>
+            <a href="https://instagram.com/khue1362" target="_blank" rel="noopener noreferrer" class="footer-link" style="display:block; font-size:13px; color:var(--text-3); text-decoration:none; margin-bottom:8px;">Instagram</a>
+            <a href="https://zalo.me/0966826531" target="_blank" rel="noopener noreferrer" class="footer-link" style="display:block; font-size:13px; color:var(--text-3); text-decoration:none; margin-bottom:8px;">Zalo (0966.826.531)</a>
+          </div>
+        </div>
+        <div class="footer-bottom" style="padding: 20px 0; font-size: 12px; color: var(--text-4); border-top: 1px solid var(--glass-border); text-align: center;">
+          © 2026 WeatherClear. All rights reserved.
+        </div>
+      </div>
+    </footer>
+
+    <!-- No map scripts needed for Windy embed -->
+    <script>
+      document.addEventListener('DOMContentLoaded', function() {
+        const mapIframe = document.getElementById('weather-map');
+        const btnLocateUser = document.getElementById('btn-locate-user');
+        const btnLocateVn = document.getElementById('btn-locate-vn');
+
+        const defaultSrc = "https://embed.windy.com/embed.html?type=map&location=coordinates&metricRain=default&metricTemp=default&metricWind=default&zoom=5&overlay=wind&product=ecmwf&level=surface&lat=16.0&lon=108.2";
+
+        // Reset map to Vietnam
+        btnLocateVn.addEventListener('click', function() {
+          mapIframe.src = defaultSrc;
+          if (window.WS && window.WS.toast) {
+            window.WS.toast('Đã đưa bản đồ về mặc định Việt Nam 🇻🇳', 'info');
+          }
+        });
+
+        // Locate user's current position using browser Geolocation API
+        btnLocateUser.addEventListener('click', function() {
+          if (!navigator.geolocation) {
+            if (window.WS && window.WS.toast) {
+              window.WS.toast('Trình duyệt của bạn không hỗ trợ định vị.', 'error');
+            }
+            return;
+          }
+
+          if (window.WS && window.WS.toast) {
+            window.WS.toast('Đang xác định vị trí của bạn...', 'info');
+          }
+
+          navigator.geolocation.getCurrentPosition(
+            function(position) {
+              const lat = position.coords.latitude;
+              const lon = position.coords.longitude;
+              // Update iframe source with user coordinates and zoom closer
+              mapIframe.src = `https://embed.windy.com/embed.html?type=map&location=coordinates&metricRain=default&metricTemp=default&metricWind=default&zoom=9&overlay=wind&product=ecmwf&level=surface&lat=${lat}&lon=${lon}`;
+              if (window.WS && window.WS.toast) {
+                window.WS.toast('Đã định vị thành công vị trí của bạn! 📍');
+              }
+            },
+            function(error) {
+              let msg = 'Không thể lấy vị trí của bạn.';
+              if (error.code === error.PERMISSION_DENIED) {
+                msg = 'Vui lòng cho phép quyền truy cập vị trí trên trình duyệt.';
+              }
+              if (window.WS && window.WS.toast) {
+                window.WS.toast(msg, 'error');
+              }
+            }
+          );
+        });
+      });
+    </script>
+  </body>
+</html>

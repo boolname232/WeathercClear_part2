@@ -1,0 +1,1269 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hồ sơ cá nhân — WeatherClear</title>
+  <link rel="stylesheet" href="../assets/css/main.css">
+  <link rel="stylesheet" href="../assets/css/navbar.css">
+  <link rel="stylesheet" href="../assets/css/shop-theme.css">
+  <style>
+    /* ── Profile Page Layout ─────────────────────────── */
+    .profile-page { position:relative; z-index:1; padding-bottom:60px; min-height:100vh; }
+
+    .profile-hero {
+      background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+      border-bottom: 1px solid var(--glass-border);
+      padding: 40px 0 36px;
+    }
+    .profile-hero h1 { font-size:28px; font-weight:800; color:var(--text); margin-bottom:6px; }
+    .profile-hero p  { font-size:14px; color:var(--text-2); }
+
+    .profile-container {
+      max-width: var(--container);
+      margin: 0 auto;
+      padding: 32px 20px 60px;
+      display: flex; gap: 24px;
+    }
+
+    /* ── Sidebar ──────────────────────────────────────── */
+    .sidebar {
+      width: 280px; flex-shrink: 0;
+      background: var(--bg-2);
+      border: 1px solid var(--glass-border);
+      border-radius: 16px;
+      padding: 28px 20px;
+      height: fit-content;
+      position: sticky; top: 100px;
+      transition: all 0.25s ease;
+      box-shadow: 0 4px 20px rgba(15,23,42,0.04);
+    }
+    .sidebar:hover {
+      border-color: var(--primary);
+      box-shadow: 0 8px 30px rgba(14,165,233,0.08);
+    }
+    .sidebar-avatar {
+      width: 80px; height: 80px;
+      border-radius: 50%;
+      background: rgba(14, 165, 233, 0.1);
+      border: 1px solid rgba(14, 165, 233, 0.2);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 28px; font-weight: 800; color: var(--primary);
+      margin: 0 auto 14px;
+    }
+    .sidebar-name {
+      text-align: center; font-size: 16px; font-weight: 700;
+      color: var(--text); margin-bottom: 4px;
+    }
+    .sidebar-email {
+      text-align: center; font-size: 12px; color: var(--text-3);
+      margin-bottom: 20px;
+      word-break: break-all;
+    }
+    .sidebar-divider {
+      border: none; border-top: 1px solid var(--glass-border);
+      margin: 0 0 12px;
+    }
+    .sidebar-nav { display: flex; flex-direction: column; gap: 4px; }
+    .sidebar-link {
+      display: flex; align-items: center; gap: 10px;
+      padding: 11px 14px; border-radius: 10px;
+      font-size: 13px; font-weight: 500; color: var(--text-2);
+      transition: all 0.2s ease; cursor: pointer;
+      text-decoration: none;
+    }
+    .sidebar-link:hover { background: var(--bg-3); color: var(--text); }
+    .sidebar-link.active {
+      background: rgba(14, 165, 233, 0.08);
+      color: var(--primary); font-weight: 600;
+      border-left: 3px solid var(--primary);
+      border-radius: 0 10px 10px 0;
+    }
+    .sidebar-link.logout { color: var(--danger); }
+    .sidebar-link.logout:hover { background: rgba(248,113,113,.08); }
+    .sidebar-link-icon { font-size: 16px; width: 20px; text-align: center; }
+
+    /* ── Profile Content ──────────────────────────────── */
+    .profile-content {
+      flex: 1; min-width: 0;
+      background: var(--bg-2);
+      border: 1px solid var(--glass-border);
+      border-radius: 16px;
+      padding: 32px;
+      transition: all 0.25s ease;
+      box-shadow: 0 4px 20px rgba(15,23,42,0.04);
+    }
+    .profile-content:hover {
+      border-color: var(--primary);
+      box-shadow: 0 8px 30px rgba(14,165,233,0.08);
+    }
+    .profile-content-title {
+      font-size: 22px; font-weight: 700; color: var(--text);
+      margin-bottom: 6px;
+    }
+    .profile-content-desc {
+      font-size: 13px; color: var(--text-3);
+      margin-bottom: 28px;
+    }
+
+    /* ── Form ─────────────────────────────────────────── */
+    .form-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+    .form-group.full-width { grid-column: 1 / -1; }
+    .form-label {
+      font-size: 12px; font-weight: 600; color: var(--text-2);
+      letter-spacing: 0.3px;
+    }
+    .form-input {
+      background: var(--bg-3);
+      border: 1px solid var(--glass-border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      color: var(--text); font-size: 14px;
+      outline: none;
+      transition: all 0.2s ease;
+      font-family: 'Be Vietnam Pro', sans-serif;
+      width: 100%;
+    }
+    .form-input::placeholder { color: var(--text-4); }
+    .form-input:focus {
+      border-color: var(--primary);
+      background: var(--bg-2);
+      box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.12);
+    }
+    .form-input[readonly] {
+      background: var(--bg-4);
+      color: var(--text-2); cursor: not-allowed;
+      border-color: var(--glass-border);
+    }
+
+    .form-actions {
+      margin-top: 28px;
+      display: flex; gap: 12px; align-items: center;
+    }
+    .btn-save {
+      padding: 12px 32px; border-radius: 10px;
+      background: var(--primary);
+      color: #ffffff; font-size: 14px; font-weight: 600;
+      border: none; cursor: pointer;
+      transition: all 0.2s ease;
+      font-family: 'Be Vietnam Pro', sans-serif;
+    }
+    .btn-save:hover {
+      background: var(--primary-dark);
+      box-shadow: 0 4px 14px rgba(14, 165, 233, 0.3);
+    }
+    .btn-save:disabled {
+      background: var(--text-4);
+      color: var(--text-3);
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+    .save-status {
+      font-size: 13px; color: var(--success); font-weight: 600;
+      opacity: 0; transition: opacity 0.3s;
+    }
+    .save-status.show { opacity: 1; }
+
+    /* ── Customer Support ──────────────────────────────── */
+    .support-channels-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-top: 20px;
+    }
+    .support-channel-card {
+      background: var(--bg-3);
+      border: 1px solid var(--glass-border);
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+      transition: all 0.25s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+    .support-channel-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--primary);
+      box-shadow: 0 4px 12px rgba(14, 165, 233, 0.08);
+    }
+    .scc-icon {
+      font-size: 28px;
+      margin-bottom: 4px;
+    }
+    .scc-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .scc-desc {
+      font-size: 12px;
+      color: var(--text-2);
+      line-height: 1.4;
+      flex-grow: 1;
+      margin-bottom: 12px;
+    }
+    .scc-btn {
+      display: inline-block;
+      width: 100%;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #fff;
+      background: var(--primary);
+      border-radius: 8px;
+      text-decoration: none;
+      transition: all 0.2s;
+    }
+    .scc-btn:hover {
+      background: var(--primary-dark);
+      box-shadow: 0 4px 10px rgba(14, 165, 233, 0.2);
+    }
+    .scc-btn.btn-secondary {
+      background: var(--bg-4);
+      color: var(--text);
+      border: 1px solid var(--glass-border);
+    }
+    .scc-btn.btn-secondary:hover {
+      background: var(--bg-3);
+      border-color: var(--text-3);
+    }
+
+    /* ── Responsive ───────────────────────────────────── */
+    @media (max-width: 768px) {
+      .profile-container { flex-direction: column; padding: 20px 16px 40px; }
+      .sidebar { width: 100%; position: static; }
+      .form-grid { grid-template-columns: 1fr; }
+      .profile-content { padding: 24px 20px; }
+    }
+
+    /* ── Live Chat CSS ────────────────────────────────── */
+    .chat-bubble {
+      max-width: 75%;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 13px;
+      line-height: 1.4;
+      word-wrap: break-word;
+      position: relative;
+    }
+    .chat-bubble.user {
+      align-self: flex-end;
+      background: var(--primary);
+      color: #ffffff;
+      border-bottom-right-radius: 2px;
+      box-shadow: 0 2px 6px rgba(14, 165, 233, 0.25);
+    }
+    .chat-bubble.admin {
+      align-self: flex-start;
+      background: #f1f5f9;
+      color: #1e293b;
+      border-bottom-left-radius: 2px;
+      border: 1px solid #e2e8f0;
+    }
+    .chat-bubble.bot {
+      align-self: flex-start;
+      background: #e0f2fe;
+      color: #0369a1;
+      border-bottom-left-radius: 2px;
+      border: 1px solid #bae6fd;
+    }
+    .chat-sender-name {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      margin-bottom: 3px;
+      opacity: 0.8;
+      display: block;
+    }
+    .chat-timestamp {
+      font-size: 9px;
+      opacity: 0.6;
+      margin-top: 4px;
+      text-align: right;
+      display: block;
+    }
+
+    /* ── Mascot Gamification Shop CSS ────────────────── */
+    .mascot-shop-container {
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+    .mascot-status-header {
+      background: var(--bg-3);
+      border: 1px solid var(--glass-border);
+      border-radius: 16px;
+      padding: 24px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+    .msh-avatar {
+      font-size: 54px;
+      background: var(--bg-2);
+      width: 90px;
+      height: 90px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px dashed var(--glass-border-2);
+      animation: float-avatar 3s ease-in-out infinite;
+    }
+    @keyframes float-avatar {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+    .msh-info {
+      flex: 1;
+    }
+    .msh-level {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+    .msh-points {
+      font-size: 13px;
+      color: var(--text-2);
+      font-weight: 600;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .msh-points-val {
+      color: var(--primary);
+      font-size: 15px;
+      font-weight: 700;
+    }
+    .xp-progress-container {
+      background: var(--bg-4);
+      border-radius: 99px;
+      height: 10px;
+      width: 100%;
+      overflow: hidden;
+      border: 1px solid var(--glass-border);
+      position: relative;
+    }
+    .xp-progress-fill {
+      background: linear-gradient(90deg, var(--primary) 0%, #38bdf8 100%);
+      height: 100%;
+      width: 0%;
+      transition: width 0.5s ease;
+    }
+    .xp-progress-text {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-3);
+      margin-top: 4px;
+    }
+    .mascot-items-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+      gap: 16px;
+    }
+    .mascot-item-card {
+      background: var(--bg-3);
+      border: 1px solid var(--glass-border);
+      border-radius: 16px;
+      padding: 16px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      transition: all 0.25s ease;
+      box-shadow: var(--shadow-sm);
+    }
+    .mascot-item-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--primary);
+      box-shadow: var(--shadow-md);
+    }
+    .mic-thumb {
+      font-size: 40px;
+      background: var(--bg-2);
+      width: 70px;
+      height: 70px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--glass-border);
+    }
+    .mic-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.4;
+    }
+    .mic-desc {
+      font-size: 11px;
+      color: var(--text-3);
+      line-height: 1.4;
+      flex-grow: 1;
+    }
+    .mic-price {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 2px;
+    }
+    .mic-btn {
+      width: 100%;
+      padding: 9px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      border-radius: 8px;
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s ease;
+      font-family: 'Be Vietnam Pro', sans-serif;
+    }
+    .mic-btn.btn-buy {
+      background: var(--primary);
+      color: #ffffff;
+    }
+    .mic-btn.btn-buy:hover:not(:disabled) {
+      background: var(--primary-dark);
+      box-shadow: 0 4px 10px rgba(14, 165, 233, 0.2);
+    }
+    .mic-btn.btn-equip {
+      background: var(--success);
+      color: #ffffff;
+    }
+    .mic-btn.btn-equip:hover {
+      background: #15803d;
+      box-shadow: 0 4px 10px rgba(22, 163, 74, 0.2);
+    }
+    .mic-btn.btn-unequip {
+      background: var(--danger);
+      color: #ffffff;
+    }
+    .mic-btn.btn-unequip:hover {
+      background: #b91c1c;
+      box-shadow: 0 4px 10px rgba(220, 38, 38, 0.2);
+    }
+    .mic-btn:disabled {
+      background: var(--text-4);
+      color: var(--text-3);
+      cursor: not-allowed;
+    }
+  </style>
+  <script src="../assets/js/utils/storage.js"></script>
+  <script src="../assets/js/utils/helpers.js"></script>
+  <script src="../assets/js/api/user.js"></script>
+  <script src="../assets/js/api/auth.js"></script>
+  <script src="../assets/js/api/support.js"></script>
+  <script src="../assets/js/components/navbar.js"></script>
+</head>
+<body class="obsidian-shop accent-default">
+<div class="sky-bg"><div class="cloud-layer"></div></div>
+
+<!-- NAVBAR -->
+<nav class="navbar" id="navbar">
+  <a href="/index.html" class="nav-logo"><span class="logo-icon">🌤️</span> WeatherClear</a>
+  <div class="nav-links">
+    <a href="/index.html" class="nav-link" data-page="home">Trang chủ</a>
+    <div class="nav-dropdown">
+      <span class="nav-link" data-page="forecast">Thời tiết <span class="caret">▾</span></span>
+      <div class="dropdown-menu">
+        <a href="/pages/forecast.html" class="dropdown-item"><span class="d-icon">🌡️</span><span class="d-label">Dự báo hôm nay</span></a>
+        <a href="/pages/forecast.html#weekly" class="dropdown-item"><span class="d-icon">📅</span><span class="d-label">7 ngày</span></a>
+      </div>
+    </div>
+    <div class="nav-dropdown">
+      <span class="nav-link" data-page="shop">Cửa hàng <span class="caret">▾</span></span>
+      <div class="dropdown-menu">
+        <a href="/pages/shop.html" class="dropdown-item"><span class="d-icon">🛍️</span><span class="d-label">Tất cả sản phẩm</span></a>
+        <div class="dropdown-divider"></div>
+        <a href="/pages/shop.html?tag=rain" class="dropdown-item"><span class="d-icon">☂️</span><span class="d-label">Đồ mưa</span></a>
+        <a href="/pages/shop.html?tag=sunny" class="dropdown-item"><span class="d-icon">☀️</span><span class="d-label">Nắng nóng</span></a>
+        <a href="/pages/shop.html?tag=cold" class="dropdown-item"><span class="d-icon">🧊</span><span class="d-label">Mùa lạnh</span></a>
+        <a href="/pages/shop.html?tag=all" class="dropdown-item"><span class="d-icon">🌀</span><span class="d-label">Thường ngày</span></a>
+      </div>
+    </div>
+    <a href="/pages/promotions.html" class="nav-link" data-page="deals">🔥 Khuyến mãi</a>
+  </div>
+  <div class="nav-actions">
+    <div class="nav-search" id="navSearchWrapper">
+      <input type="text" id="navSearchInput" class="nav-search-input" placeholder="Tìm thành phố..." autocomplete="off">
+      <span class="nav-search-icon" id="navSearchIcon">🔍</span>
+      <div class="autocomplete" id="navAutocomplete"></div>
+    </div>
+    <a href="/pages/cart.html" class="nav-cart">🛒<span class="nav-cart-badge" id="cartBadge" style="display:none">0</span></a>
+    <div id="navAuthSection" class="flex gap-2">
+      <a href="/pages/login.html" class="nav-login">Đăng nhập</a>
+      <a href="/pages/register.html" class="nav-register">Đăng ký</a>
+    </div>
+    <button class="nav-mobile-toggle" id="mobileToggle" aria-expanded="false">☰</button>
+  </div>
+</nav>
+<div class="nav-mobile-menu" id="mobileMenu">
+  <a href="/index.html" class="mobile-link">🏠 Trang chủ</a>
+  <a href="/pages/forecast.html" class="mobile-link">🌤️ Dự báo</a>
+  <a href="/pages/shop.html" class="mobile-link">🛍️ Cửa hàng</a>
+  <a href="/pages/promotions.html" class="mobile-link">🔥 Khuyến mãi</a>
+  <div class="mobile-divider"></div>
+  <a href="/pages/cart.html" class="mobile-link">🛒 Giỏ hàng</a>
+  <a href="/pages/login.html" class="mobile-link" id="mobileAuthLink">👤 Đăng nhập</a>
+</div>
+
+<!-- PAGE CONTENT -->
+<div class="profile-page">
+  <!-- Hero -->
+  <div class="profile-hero">
+    <div class="container">
+      <h1>👤 Hồ sơ cá nhân</h1>
+      <p>Quản lý thông tin tài khoản của bạn</p>
+    </div>
+  </div>
+
+  <div class="profile-container">
+    <!-- Sidebar -->
+    <aside class="sidebar fade-up">
+      <div class="sidebar-avatar" id="sidebarAvatar">👤</div>
+      <div class="sidebar-name" id="sidebarName">Khách hàng</div>
+      <div class="sidebar-email" id="sidebarEmail">user@example.com</div>
+      <hr class="sidebar-divider">
+      <nav class="sidebar-nav" id="profileSidebarNav">
+        <a href="#" class="sidebar-link active" data-tab="tab-profile">
+          <span class="sidebar-link-icon">👤</span> Thông tin tài khoản
+        </a>
+        <a href="#" class="sidebar-link" data-tab="tab-password">
+          <span class="sidebar-link-icon">🔒</span> Đổi mật khẩu
+        </a>
+        <a href="#" class="sidebar-link" data-tab="tab-support">
+          <span class="sidebar-link-icon">📞</span> Chăm sóc khách hàng
+        </a>
+        <a href="#" class="sidebar-link" data-tab="tab-mascot">
+          <span class="sidebar-link-icon">☁️</span> Góc Nuôi Mây
+        </a>
+        <a href="/pages/orders.html" class="sidebar-link">
+          <span class="sidebar-link-icon">📦</span> Lịch sử đơn hàng
+        </a>
+        <hr class="sidebar-divider" style="margin-top:8px">
+        <a href="#" class="sidebar-link logout" id="logoutLink">
+          <span class="sidebar-link-icon">🚪</span> Đăng xuất
+        </a>
+      </nav>
+    </aside>
+
+    <!-- Content -->
+    <section class="profile-content fade-up fade-up-2">
+      <!-- TAB: PROFILE -->
+      <div id="tab-profile" class="tab-content active-tab">
+        <div class="profile-content-title">Thông tin cá nhân</div>
+        <div class="profile-content-desc">Cập nhật thông tin cá nhân để đảm bảo trải nghiệm mua sắm tốt nhất</div>
+
+        <form id="profileForm">
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label">Họ và tên</label>
+              <input type="text" class="form-input" id="inputName" value="" placeholder="Nhập họ và tên">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Email</label>
+              <input type="email" class="form-input" id="inputEmail" value="" readonly>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Số điện thoại</label>
+              <input type="tel" class="form-input" id="inputPhone" value="" placeholder="Nhập số điện thoại">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Địa chỉ mặc định</label>
+              <input type="text" class="form-input" id="inputAddress" value="" placeholder="Nhập địa chỉ">
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="button" class="btn-save" id="btnSave">💾 Lưu thay đổi</button>
+            <span class="save-status" id="saveStatus">✓ Đã lưu thành công</span>
+          </div>
+        </form>
+      </div>
+
+      <!-- TAB: PASSWORD -->
+      <div id="tab-password" class="tab-content" style="display: none;">
+        <div class="profile-content-title">🔒 Đổi mật khẩu</div>
+        <div class="profile-content-desc">Vui lòng nhập mật khẩu cũ và mật khẩu mới để thay đổi</div>
+
+        <form id="passwordForm">
+          <div class="form-grid">
+            <div class="form-group full-width">
+              <label class="form-label">Mật khẩu hiện tại</label>
+              <input type="password" class="form-input" id="inputCurrentPass" placeholder="Nhập mật khẩu hiện tại" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Mật khẩu mới</label>
+              <input type="password" class="form-input" id="inputNewPass" placeholder="Tối thiểu 6 ký tự" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Xác nhận mật khẩu mới</label>
+              <input type="password" class="form-input" id="inputConfirmPass" placeholder="Nhập lại mật khẩu mới" required>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn-save" id="btnSavePassword">💾 Cập nhật mật khẩu</button>
+            <span class="save-status" id="passwordStatus">✓ Thay đổi thành công</span>
+          </div>
+        </form>
+      </div>
+
+      <!-- TAB: SUPPORT -->
+      <div id="tab-support" class="tab-content" style="display: none;">
+        <div class="profile-content-title">📞 Hỗ trợ khách hàng trực tuyến</div>
+        <div class="profile-content-desc">Kết nối trò chuyện trực tiếp với WeatherBot và ban hỗ trợ của WeatherClear.</div>
+        
+        <!-- Welcome state: start a new conversation -->
+        <div id="supportWelcomeSection">
+          <div class="support-channels-grid">
+            <div class="support-channel-card">
+              <div class="scc-icon">💬</div>
+              <div class="scc-title">Cộng đồng & Diễn đàn</div>
+              <div class="scc-desc">Trao đổi và nhờ trợ giúp trực tiếp từ mọi người.</div>
+              <a href="/pages/community.html" class="scc-btn">Vào diễn đàn cộng đồng</a>
+            </div>
+            
+            <div class="support-channel-card">
+              <div class="scc-icon">📞</div>
+              <div class="scc-title">Tổng đài Hỗ trợ</div>
+              <div class="scc-desc">Hỗ trợ khẩn cấp 24/7 (Miễn phí cuộc gọi).</div>
+              <a href="tel:19001234" class="scc-btn btn-secondary">Gọi 1900 1234</a>
+            </div>
+
+            <div class="support-channel-card">
+              <div class="scc-icon">✉️</div>
+              <div class="scc-title">Email Chăm sóc</div>
+              <div class="scc-desc">Gửi yêu cầu qua hòm thư điện tử của chúng tôi.</div>
+              <a href="mailto:support@weatherclear.vn" class="scc-btn btn-secondary">Email Support</a>
+            </div>
+          </div>
+
+          <div class="support-form-section" style="margin-top: 32px; border-top: 1px solid var(--glass-border); padding-top: 24px;">
+            <div class="profile-content-title" style="font-size: 16px;">💬 Bắt đầu trò chuyện trực tuyến</div>
+            <div class="profile-content-desc">Nhập lời nhắn đầu tiên của bạn để kết nối với bộ phận hỗ trợ.</div>
+            <form id="startChatForm">
+              <div class="form-grid">
+                <div class="form-group">
+                  <label class="form-label">Chủ đề cần hỗ trợ</label>
+                  <select class="form-input" id="chatTopic">
+                    <option value="order">📦 Vấn đề đơn hàng</option>
+                    <option value="account">👤 Vấn đề tài khoản</option>
+                    <option value="product">🛍️ Tư vấn sản phẩm</option>
+                    <option value="other">❓ Vấn đề khác</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Mức độ khẩn cấp</label>
+                  <select class="form-input" id="chatUrgency">
+                    <option value="low">Thường</option>
+                    <option value="medium">Cần thiết</option>
+                    <option value="high">Khẩn cấp 🚨</option>
+                  </select>
+                </div>
+                <div class="form-group full-width">
+                  <label class="form-label">Nội dung tin nhắn đầu tiên</label>
+                  <textarea class="form-input" id="chatMessage" rows="3" placeholder="Nhập vấn đề bạn cần giải đáp..." required></textarea>
+                </div>
+              </div>
+              <div class="form-actions" style="margin-top: 20px;">
+                <button type="submit" class="btn-save" id="btnStartChat">💬 Bắt đầu chat</button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- Chat state: active support conversation -->
+        <div id="supportChatSection" style="display: none; border: 1px solid var(--glass-border); border-radius: 12px; overflow: hidden; background: var(--bg-2); box-shadow: 0 4px 16px rgba(0,0,0,0.03); margin-top: 20px;">
+          <!-- Chat Header -->
+          <div style="background: var(--bg-3); border-bottom: 1px solid var(--glass-border); padding: 12px 16px; display: flex; justify-content: space-between; align-items: center;">
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <span style="font-size: 18px;">🤖</span>
+              <div>
+                <div style="font-weight: 700; font-size: 13.5px; color: var(--text);" id="chatHeaderTitle">Phòng hỗ trợ trực tuyến</div>
+                <div style="font-size: 11px; color: var(--text-3);" id="chatHeaderSubtitle">WeatherBot & Admin đang trực tuyến</div>
+              </div>
+            </div>
+            <button type="button" class="btn-action" id="btnEndChatSession" style="background: rgba(239, 68, 68, 0.1); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.2); border-radius: 6px; padding: 6px 12px; font-size: 11.5px; font-weight: 600; cursor: pointer; font-family: inherit;">Đóng Chat</button>
+          </div>
+          
+          <!-- Chat Messages Area -->
+          <div id="chatMessagesArea" style="height: 320px; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 12px; background: rgba(0,0,0,0.01);">
+            <!-- Messages render dynamically -->
+          </div>
+          
+          <!-- Chat Input Form -->
+          <form id="chatSendForm" style="display: flex; border-top: 1px solid var(--glass-border); background: var(--bg-2); margin-bottom: 0;">
+            <input type="text" id="chatInputMessage" placeholder="Nhập tin nhắn..." autocomplete="off" required style="flex: 1; border: none; padding: 14px 16px; outline: none; background: transparent; color: var(--text); font-size: 13.5px;">
+            <button type="submit" class="btn-save" style="border-radius: 0; padding: 0 24px; margin-top: 0; display: flex; align-items: center; justify-content: center;">Gửi ✉️</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- TAB: MASCOT -->
+      <div id="tab-mascot" class="tab-content" style="display: none;">
+        <div class="profile-content-title">☁️ Góc Nuôi Mây (Mascot Customization)</div>
+        <div class="profile-content-desc">Dùng điểm tích lũy của bạn để mua sắm các phụ kiện 3D đáng yêu cho Cậu bé Mây nhé!</div>
+        
+        <div class="mascot-shop-container">
+          <!-- Mascot Status Header -->
+          <div class="mascot-status-header">
+            <div class="msh-avatar">☁️</div>
+            <div class="msh-info">
+              <div class="msh-level" id="mascotLevel">Cấp độ mây: Cấp 1</div>
+              <div class="msh-points">
+                <span>Điểm mây hiện có:</span>
+                <span class="msh-points-val" id="mascotPoints">0 XP</span>
+              </div>
+              <div class="xp-progress-container">
+                <div class="xp-progress-fill" id="mascotXpFill" style="width: 0%;"></div>
+              </div>
+              <div class="xp-progress-text">
+                <span id="mascotCurrentXp">0 XP</span>
+                <span id="mascotNextLevelXp">100 XP</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Shop Items Grid -->
+          <div class="mascot-items-grid" id="mascotSkinsGrid">
+            <p style="color: var(--text-4); font-style: italic;">Đang tải danh sách phụ kiện...</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  function init() {
+    // Redirect if not logged in
+    if (!WS.isLoggedIn()) {
+      WS.toast('Vui lòng đăng nhập để xem hồ sơ', 'error');
+      setTimeout(function () {
+        window.location.href = WS.toAppPath ? WS.toAppPath('/pages/login.html') : '/pages/login.html';
+      }, 1500);
+      return;
+    }
+
+    // Try loading profile from API
+    WS.getProfile()
+      .then(function (res) {
+        if (res && res.success && res.user) {
+          fillProfile(res.user);
+        }
+      })
+      .catch(function () {
+        // Keep fallback data
+      });
+
+    // Tab Switching
+    var tabs = document.querySelectorAll('.tab-content');
+    var navLinks = document.querySelectorAll('#profileSidebarNav [data-tab]');
+    navLinks.forEach(function (link) {
+      link.addEventListener('click', function (e) {
+        e.preventDefault();
+        var targetTab = link.getAttribute('data-tab');
+
+        // Update active class in navigation links
+        navLinks.forEach(function (lnk) { lnk.classList.remove('active'); });
+        link.classList.add('active');
+
+        // Show/hide corresponding tab content
+        tabs.forEach(function (tab) {
+          if (tab.id === targetTab) {
+            tab.style.display = 'block';
+            if (targetTab === 'tab-support') {
+              checkActiveChatSession();
+            } else {
+              stopChatPolling();
+            }
+            if (targetTab === 'tab-mascot') {
+              loadMascotShop();
+            }
+          } else {
+            tab.style.display = 'none';
+          }
+        });
+      });
+    });
+
+    // Save Profile button
+    document.getElementById('btnSave').addEventListener('click', function () {
+      var data = {
+        name: document.getElementById('inputName').value,
+        phone: document.getElementById('inputPhone').value,
+        address: document.getElementById('inputAddress').value,
+      };
+
+      var btn = document.getElementById('btnSave');
+      btn.textContent = '⏳ Đang lưu...';
+      btn.disabled = true;
+
+      WS.updateProfile(data)
+        .then(function (res) {
+          btn.textContent = '💾 Lưu thay đổi';
+          btn.disabled = false;
+          if (res && res.success) {
+            showStatus('saveStatus');
+            WS.toast('Cập nhật hồ sơ thành công!', 'success');
+            // Refresh sidebar name and initials
+            if (res.user) {
+              fillProfile(res.user);
+            }
+          } else {
+            WS.toast('Lỗi cập nhật hồ sơ: ' + (res.message || 'Lỗi không xác định'), 'error');
+          }
+        })
+        .catch(function (err) {
+          btn.textContent = '💾 Lưu thay đổi';
+          btn.disabled = false;
+          WS.toast('Lỗi kết nối máy chủ', 'error');
+        });
+    });
+
+    // Change Password Form
+    var passwordForm = document.getElementById('passwordForm');
+    passwordForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var currentPassword = document.getElementById('inputCurrentPass').value;
+      var newPassword = document.getElementById('inputNewPass').value;
+      var confirmPassword = document.getElementById('inputConfirmPass').value;
+
+      if (newPassword.length < 6) {
+        WS.toast('Mật khẩu mới phải từ 6 ký tự trở lên!', 'error');
+        return;
+      }
+
+      if (newPassword !== confirmPassword) {
+        WS.toast('Mật khẩu xác nhận không khớp!', 'error');
+        return;
+      }
+
+      var btn = document.getElementById('btnSavePassword');
+      btn.textContent = '⏳ Đang cập nhật...';
+      btn.disabled = true;
+
+      WS.changePassword({ currentPassword: currentPassword, newPassword: newPassword })
+        .then(function (res) {
+          btn.textContent = '💾 Cập nhật mật khẩu';
+          btn.disabled = false;
+          if (res && res.success) {
+            showStatus('passwordStatus');
+            WS.toast('Đổi mật khẩu thành công!', 'success');
+            passwordForm.reset();
+          } else {
+            WS.toast(res.message || 'Đổi mật khẩu thất bại', 'error');
+          }
+        })
+        .catch(function (err) {
+          btn.textContent = '💾 Cập nhật mật khẩu';
+          btn.disabled = false;
+          WS.toast(err.message || 'Lỗi kết nối máy chủ', 'error');
+        });
+    });
+
+    // ── Live Chat Client Logic ───────────────────────────────
+    var activeChatId = null;
+    var chatPollInterval = null;
+    var lastMessageCount = 0;
+
+    function esc(s) {
+      return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function checkActiveChatSession() {
+      WS.getUserActiveTicket()
+        .then(function (res) {
+          if (res && res.success && res.ticket) {
+            showChatRoom(res.ticket);
+          } else {
+            showWelcomeScreen();
+          }
+        })
+        .catch(function (err) {
+          console.error('Lỗi kiểm tra phiên chat:', err);
+          showWelcomeScreen();
+        });
+    }
+
+    function showChatRoom(ticket) {
+      activeChatId = ticket._id;
+      lastMessageCount = ticket.messages.length;
+
+      document.getElementById('supportWelcomeSection').style.display = 'none';
+      document.getElementById('supportChatSection').style.display = 'block';
+
+      var topicText = 'Phòng hỗ trợ trực tuyến';
+      if (ticket.topic === 'order') topicText = '💬 Hỗ trợ Đơn hàng';
+      else if (ticket.topic === 'account') topicText = '💬 Hỗ trợ Tài khoản';
+      else if (ticket.topic === 'product') topicText = '💬 Tư vấn Sản phẩm';
+      else if (ticket.topic === 'other') topicText = '💬 Hỗ trợ khác';
+
+      document.getElementById('chatHeaderTitle').textContent = topicText;
+
+      renderMessages(ticket.messages);
+      startChatPolling();
+    }
+
+    function showWelcomeScreen() {
+      stopChatPolling();
+      activeChatId = null;
+      lastMessageCount = 0;
+      document.getElementById('supportWelcomeSection').style.display = 'block';
+      document.getElementById('supportChatSection').style.display = 'none';
+    }
+
+    function renderMessages(messages) {
+      var area = document.getElementById('chatMessagesArea');
+      if (!area) return;
+      area.innerHTML = messages.map(function (msg) {
+        var senderClass = msg.sender; // 'user', 'admin', 'bot'
+        var displayName = msg.senderName;
+        if (!displayName) {
+          if (senderClass === 'bot') displayName = 'WeatherBot 🤖';
+          else if (senderClass === 'admin') displayName = 'Nhân viên';
+          else displayName = 'Bạn';
+        }
+        var dateStr = new Date(msg.createdAt || Date.now()).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+
+        return '<div class="chat-bubble ' + senderClass + '">' +
+                 '<span class="chat-sender-name">' + esc(displayName) + '</span>' +
+                 '<div>' + esc(msg.text) + '</div>' +
+                 '<span class="chat-timestamp">' + esc(dateStr) + '</span>' +
+               '</div>';
+      }).join('');
+      setTimeout(function () {
+        area.scrollTop = area.scrollHeight;
+      }, 50);
+    }
+
+    function startChatPolling() {
+      stopChatPolling();
+      if (!activeChatId) return;
+      chatPollInterval = setInterval(function () {
+        if (!activeChatId) return;
+        WS.getSupportTicketById(activeChatId)
+          .then(function (res) {
+            if (res && res.success && res.ticket) {
+              if (res.ticket.status === 'resolved') {
+                WS.toast('Phiên hỗ trợ đã được đóng.', 'info');
+                showWelcomeScreen();
+              } else if (res.ticket.messages.length !== lastMessageCount) {
+                lastMessageCount = res.ticket.messages.length;
+                renderMessages(res.ticket.messages);
+              }
+            }
+          })
+          .catch(function (err) {
+            console.error('Lỗi đồng bộ tin nhắn:', err);
+          });
+      }, 3000);
+    }
+
+    function stopChatPolling() {
+      if (chatPollInterval) {
+        clearInterval(chatPollInterval);
+        chatPollInterval = null;
+      }
+    }
+
+    // Event listener: Bắt đầu chat
+    var startChatForm = document.getElementById('startChatForm');
+    if (startChatForm) {
+      startChatForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var topic = document.getElementById('chatTopic').value;
+        var message = document.getElementById('chatMessage').value;
+        var btn = document.getElementById('btnStartChat');
+
+        if (!message || !message.trim()) return;
+
+        btn.textContent = '⏳ Đang khởi tạo...';
+        btn.disabled = true;
+
+        WS.createSupportTicket({ topic: topic, message: message })
+          .then(function (res) {
+            btn.textContent = '💬 Bắt đầu chat';
+            btn.disabled = false;
+            if (res && res.success) {
+              WS.toast('Khởi tạo cuộc trò chuyện thành công!', 'success');
+              startChatForm.reset();
+              checkActiveChatSession();
+            } else {
+              WS.toast(res.message || 'Khởi tạo thất bại', 'error');
+            }
+          })
+          .catch(function (err) {
+            btn.textContent = '💬 Bắt đầu chat';
+            btn.disabled = false;
+            WS.toast(err.message || 'Lỗi kết nối', 'error');
+          });
+      });
+    }
+
+    // Event listener: Gửi tin nhắn trong cuộc trò chuyện
+    var chatSendForm = document.getElementById('chatSendForm');
+    if (chatSendForm) {
+      chatSendForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var input = document.getElementById('chatInputMessage');
+        var message = input.value;
+        if (!message || !message.trim() || !activeChatId) return;
+
+        var cleanMsg = message.trim();
+        input.value = '';
+
+        WS.createSupportTicket({ topic: 'other', message: cleanMsg })
+          .then(function (res) {
+            if (res && res.success && res.ticket) {
+              lastMessageCount = res.ticket.messages.length;
+              renderMessages(res.ticket.messages);
+            } else {
+              WS.toast(res.message || 'Không gửi được tin nhắn', 'error');
+            }
+          })
+          .catch(function (err) {
+            WS.toast(err.message || 'Lỗi kết nối', 'error');
+          });
+      });
+    }
+
+    // Event listener: Đóng cuộc trò chuyện
+    var btnEndChat = document.getElementById('btnEndChatSession');
+    if (btnEndChat) {
+      btnEndChat.addEventListener('click', function () {
+        if (!activeChatId) return;
+        if (!confirm('Bạn có chắc chắn muốn đóng phiên hỗ trợ này không?')) return;
+
+        btnEndChat.disabled = true;
+        WS.updateSupportTicketStatus(activeChatId, 'resolved')
+          .then(function (res) {
+            btnEndChat.disabled = false;
+            if (res && res.success) {
+              WS.toast('Đã đóng phiên hỗ trợ.', 'success');
+              showWelcomeScreen();
+            } else {
+              WS.toast(res.message || 'Không thể đóng phiên hỗ trợ', 'error');
+            }
+          })
+          .catch(function (err) {
+            btnEndChat.disabled = false;
+            WS.toast(err.message || 'Lỗi kết nối', 'error');
+          });
+      });
+    }
+
+    // Logout
+    document.getElementById('logoutLink').addEventListener('click', function (e) {
+      e.preventDefault();
+      WS.clearAuth();
+      window.location.href = WS.toAppPath ? WS.toAppPath('/pages/login.html') : '/pages/login.html';
+    });
+  }
+
+  function fillProfile(user) {
+    if (user.name) {
+      document.getElementById('inputName').value = user.name;
+      document.getElementById('sidebarName').textContent = user.name;
+      // Update avatar initials
+      var initials = user.name.split(' ').map(function(w){ return w[0]; }).slice(0,2).join('').toUpperCase();
+      document.getElementById('sidebarAvatar').textContent = initials;
+    } else {
+      document.getElementById('sidebarName').textContent = 'Khách';
+      document.getElementById('sidebarAvatar').textContent = '👤';
+    }
+    if (user.email) {
+      document.getElementById('inputEmail').value = user.email;
+      document.getElementById('sidebarEmail').textContent = user.email;
+    }
+    if (user.phone) {
+      document.getElementById('inputPhone').value = user.phone;
+    }
+    if (user.address) {
+      document.getElementById('inputAddress').value = user.address;
+    } else if (user.addresses && user.addresses.length) {
+      document.getElementById('inputAddress').value = user.addresses[0];
+    }
+  }
+
+  function showStatus(id) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    el.classList.add('show');
+    setTimeout(function () { el.classList.remove('show'); }, 3000);
+  }
+
+  var MASCOT_SKINS_LIST = [
+    { id: "golden_glasses", name: "Kính mát mạ vàng", cost: 150, emoji: "🕶️", desc: "Mắt kính mạ vàng lấp lánh cho mây vẻ ngoài siêu ngầu." },
+    { id: "santa_hat",      name: "Mũ Noel ấm áp", cost: 250, emoji: "🎅", desc: "Chiếc mũ Giáng Sinh đỏ tươi giúp mây luôn ấm áp." },
+    { id: "royal_crown",    name: "Vương miện hoàng gia", cost: 400, emoji: "👑", desc: "Vương miện lộng lẫy bằng vàng rực rỡ đính đá xanh." },
+    { id: "lucky_balloons", name: "Bóng bay may mắn", cost: 200, emoji: "🎈", desc: "Chùm bóng bay lơ lửng nhiều màu sắc cột bên hông mây." }
+  ];
+
+  function loadMascotShop() {
+    var grid = document.getElementById('mascotSkinsGrid');
+    if (!grid) return;
+    grid.innerHTML = '<p style="color: var(--text-4); font-style: italic; padding: 20px 0; grid-column: 1 / -1; text-align: center;">🔄 Đang tải tủ đồ...</p>';
+
+    WS.getProfile()
+      .then(function (res) {
+        if (res && res.success && res.user) {
+          var user = res.user;
+          
+          // Sync with local storage ws_user
+          var cachedUser = JSON.parse(localStorage.getItem('ws_user') || '{}');
+          Object.assign(cachedUser, {
+            cloudPoints: user.cloudPoints,
+            cloudXP: user.cloudXP,
+            cloudLevel: user.cloudLevel,
+            unlockedSkins: user.unlockedSkins || [],
+            activeSkins: user.activeSkins || []
+          });
+          localStorage.setItem('ws_user', JSON.stringify(cachedUser));
+          
+          // Dispatch storage event to notify other scripts
+          window.dispatchEvent(new Event('storage'));
+          window.dispatchEvent(new Event('mascotSkinUpdate'));
+
+          // Display Mascot Level & points
+          var currentLevel = user.cloudLevel || 1;
+          var currentXp = user.cloudXP || 0;
+          var points = user.cloudPoints || 0;
+          var nextLevelXp = currentLevel * 100;
+          var prevLevelXp = (currentLevel - 1) * 100;
+          
+          var relativeXp = currentXp - prevLevelXp;
+          var relativeMax = 100;
+          var percent = Math.min(Math.max(Math.round((relativeXp / relativeMax) * 100), 0), 100);
+
+          document.getElementById('mascotLevel').textContent = 'Cấp độ mây: Cấp ' + currentLevel;
+          document.getElementById('mascotPoints').textContent = points + ' XP';
+          document.getElementById('mascotCurrentXp').textContent = relativeXp + ' XP';
+          document.getElementById('mascotNextLevelXp').textContent = relativeMax + ' XP';
+          document.getElementById('mascotXpFill').style.width = percent + '%';
+
+          var unlocked = user.unlockedSkins || [];
+          var active = user.activeSkins || [];
+
+          grid.innerHTML = MASCOT_SKINS_LIST.map(function (skin) {
+            var isUnlocked = unlocked.includes(skin.id);
+            var isActive = active.includes(skin.id);
+
+            var actionBtn = '';
+            if (!isUnlocked) {
+              var canBuy = points >= skin.cost;
+              var disabledAttr = canBuy ? '' : 'disabled';
+              actionBtn = '<button class="mic-btn btn-buy" data-action="buy" data-id="' + skin.id + '" ' + disabledAttr + '>🛒 Mua: ' + skin.cost + ' XP</button>';
+            } else if (!isActive) {
+              actionBtn = '<button class="mic-btn btn-equip" data-action="equip" data-id="' + skin.id + '">👕 Trang bị</button>';
+            } else {
+              actionBtn = '<button class="mic-btn btn-unequip" data-action="unequip" data-id="' + skin.id + '">❌ Tháo xuống</button>';
+            }
+
+            return '<div class="mascot-item-card">' +
+              '<div class="mic-thumb">' + skin.emoji + '</div>' +
+              '<div class="mic-name">' + skin.name + '</div>' +
+              '<p class="mic-desc">' + skin.desc + '</p>' +
+              actionBtn +
+            '</div>';
+          }).join('');
+
+          // Bind event listeners
+          grid.querySelectorAll('.mic-btn').forEach(function (btn) {
+            btn.addEventListener('click', function (e) {
+              e.preventDefault();
+              var skinId = btn.getAttribute('data-id');
+              var act = btn.getAttribute('data-action');
+              
+              if (act === 'buy') {
+                var skinCost = MASCOT_SKINS_LIST.find(function(s){return s.id===skinId;}).cost;
+                if (!confirm('Bạn có chắc chắn muốn mua phụ kiện này với giá ' + skinCost + ' XP?')) return;
+                btn.disabled = true;
+                btn.textContent = '⏳ Đang mua...';
+                
+                WS.buyMascotSkin(skinId)
+                  .then(function (buyRes) {
+                    if (buyRes && buyRes.success) {
+                      WS.toast('Mua phụ kiện thành công!', 'success');
+                      loadMascotShop();
+                    } else {
+                      WS.toast(buyRes.message || 'Mua thất bại', 'error');
+                      btn.disabled = false;
+                      btn.textContent = '🛒 Mua';
+                    }
+                  })
+                  .catch(function (err) {
+                    WS.toast(err.message || 'Lỗi kết nối', 'error');
+                    btn.disabled = false;
+                  });
+              } else if (act === 'equip') {
+                btn.disabled = true;
+                WS.equipMascotSkin(skinId, 'equip')
+                  .then(function (eqRes) {
+                    if (eqRes && eqRes.success) {
+                      WS.toast('Đã trang bị phụ kiện lên mây!', 'success');
+                      loadMascotShop();
+                    } else {
+                      WS.toast(eqRes.message || 'Trang bị thất bại', 'error');
+                      btn.disabled = false;
+                    }
+                  })
+                  .catch(function (err) {
+                    WS.toast(err.message || 'Lỗi kết nối', 'error');
+                    btn.disabled = false;
+                  });
+              } else if (act === 'unequip') {
+                btn.disabled = true;
+                WS.equipMascotSkin(skinId, 'unequip')
+                  .then(function (unRes) {
+                    if (unRes && unRes.success) {
+                      WS.toast('Đã tháo phụ kiện xuống!', 'success');
+                      loadMascotShop();
+                    } else {
+                      WS.toast(unRes.message || 'Tháo thất bại', 'error');
+                      btn.disabled = false;
+                    }
+                  })
+                  .catch(function (err) {
+                    WS.toast(err.message || 'Lỗi kết nối', 'error');
+                    btn.disabled = false;
+                  });
+              }
+            });
+          });
+
+        } else {
+          grid.innerHTML = '<p style="color: var(--text-4); font-style: italic; padding: 20px 0; grid-column: 1 / -1; text-align: center;">⚠️ Lỗi tải thông tin cá nhân.</p>';
+        }
+      })
+      .catch(function (err) {
+        console.error(err);
+        grid.innerHTML = '<p style="color: var(--text-4); font-style: italic; padding: 20px 0; grid-column: 1 / -1; text-align: center;">❌ Lỗi kết nối đến máy chủ.</p>';
+      });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else { init(); }
+}());
+</script>
+</body>
+</html>

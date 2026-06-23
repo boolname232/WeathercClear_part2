@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quản lý người dùng — WeatherClear Admin</title>
+  <link rel="stylesheet" href="../assets/css/main.css">
+  <link rel="stylesheet" href="../assets/css/admin-theme.css">
+  <style>
+    /* ── Layout ────────────────────────────────────────── */
+    body { font-family: 'Be Vietnam Pro', sans-serif; margin: 0; }
+    .admin-layout { display: flex; min-height: 100vh; position: relative; z-index: 1; }
+
+    /* ── Sidebar ────────────────────────────────────────── */
+    .admin-sidebar {
+      width: 260px;
+      padding: 30px 20px;
+      display: flex; flex-direction: column; gap: 24px; flex-shrink: 0;
+    }
+    .admin-logo {
+      font-size: 20px; font-weight: 800;
+      display: flex; align-items: center; gap: 8px;
+      padding-bottom: 20px;
+    }
+    .admin-menu { display: flex; flex-direction: column; gap: 8px; list-style: none; padding: 0; margin: 0; }
+    .admin-menu-item a {
+      display: flex; align-items: center; gap: 12px; padding: 12px 16px;
+      border-radius: 10px; font-weight: 600;
+      font-size: 14px; text-decoration: none; transition: all 0.2s;
+    }
+
+    /* ── Main Content ───────────────────────────────────── */
+    .admin-main { flex: 1; padding: 40px; overflow-y: auto; }
+    .admin-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 32px; }
+    .admin-title h1 { font-size: 26px; font-weight: 800; margin: 0 0 4px; }
+    .admin-title p { font-size: 13px; margin: 0; }
+
+    .admin-card {
+      border-radius: 12px; padding: 24px; transition: all 0.2s ease;
+    }
+
+    /* Filters */
+    .filter-row { display: flex; gap: 16px; margin-bottom: 24px; flex-wrap: wrap; }
+    .search-input {
+      flex: 1; min-width: 260px;
+      border-radius: 10px;
+      padding: 10px 16px; font-size: 14px; outline: none;
+      font-family: 'Be Vietnam Pro', sans-serif; transition: border-color 0.2s;
+    }
+
+    /* Tables */
+    .admin-table-wrapper { overflow-x: auto; }
+    .admin-table { width: 100%; border-collapse: collapse; text-align: left; }
+    .admin-table th, .admin-table td { padding: 14px 16px; font-size: 13px; }
+    .admin-table th { font-weight: 700; text-transform: uppercase; font-size: 11px; letter-spacing: 0.5px; }
+    .admin-table td { vertical-align: middle; }
+
+    .btn-action {
+      border-radius: 8px;
+      padding: 6px 12px; font-size: 12px; cursor: pointer;
+      font-family: 'Be Vietnam Pro', sans-serif; transition: all 0.2s;
+    }
+
+    /* ── Modal ──────────────────────────────────────────── */
+    .modal {
+      position: fixed; inset: 0; z-index: 999;
+      display: none; align-items: center; justify-content: center;
+      opacity: 0; pointer-events: none; transition: opacity 0.25s ease;
+    }
+    .modal.open { display: flex; opacity: 1; pointer-events: all; }
+    .modal-content {
+      border-radius: 16px; width: 100%; max-width: 440px; padding: 28px;
+      transform: translateY(-20px);
+      transition: transform 0.25s ease; max-height: 90vh; overflow-y: auto;
+    }
+    .modal.open .modal-content { transform: translateY(0); }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+    .modal-header h3 { font-size: 18px; font-weight: 700; margin: 0; }
+    .modal-close { background: none; border: none; font-size: 20px; cursor: pointer; }
+    
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; margin-bottom: 4px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+    .form-input {
+      width: 100%;
+      border-radius: 8px; padding: 10px 12px; font-size: 13px;
+      outline: none; font-family: 'Be Vietnam Pro', sans-serif; transition: border-color 0.2s;
+    }
+    
+    .sidebar-avatar {
+      width: 50px; height: 50px;
+      border-radius: 50%;
+      background: rgba(14, 165, 233, 0.1);
+      border: 1px solid rgba(14, 165, 233, 0.2);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px; font-weight: 800; color: var(--primary);
+    }
+  </style>
+  <script src="../assets/js/utils/storage.js"></script>
+  <script src="../assets/js/utils/helpers.js"></script>
+  <script src="../assets/js/api/user.js"></script>
+</head>
+<body>
+<div class="sky-bg"><div class="cloud-layer"></div></div>
+
+<div class="admin-layout">
+  <!-- Sidebar -->
+  <aside class="admin-sidebar">
+    <a href="dashboard.html" class="admin-logo" style="text-decoration: none; color: inherit;">
+      <span>🌤️</span> WeatherClear Admin
+    </a>
+    <ul class="admin-menu">
+      <li class="admin-menu-item">
+        <a href="dashboard.html">📊 Dashboard Tổng</a>
+      </li>
+      <li class="admin-menu-item">
+        <a href="product.html">📦 Sản phẩm</a>
+      </li>
+      <li class="admin-menu-item">
+        <a href="orders.html">📋 Đơn hàng</a>
+      </li>
+      <li class="admin-menu-item active">
+        <a href="users.html">👥 Người dùng</a>
+      </li>
+      <li class="admin-menu-item">
+        <a href="payment-settings.html">⚙️ Cấu hình thanh toán</a>
+      </li>
+      <li class="admin-menu-item">
+        <a href="posts.html">💬 Quản lý bài đăng</a>
+      </li>
+      <li class="admin-menu-item">
+        <a href="support.html">📨 Hỗ trợ khách hàng</a>
+      </li>
+      <li class="admin-menu-item" style="margin-top: 40px; border-top: 1px solid var(--glass-border); padding-top: 20px;">
+        <a href="../index.html">🏠 Về Cửa hàng</a>
+      </li>
+      <li class="admin-menu-item" id="themeToggleLi" style="margin-top: 10px;">
+        <a href="#" id="sidebarThemeToggle" style="display: flex; align-items: center; gap: 12px;">
+          <span id="themeToggleIcon">🌙</span> <span id="themeToggleText">Chế độ tối</span>
+        </a>
+      </li>
+    </ul>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="admin-main">
+    <div class="admin-header">
+      <div class="admin-title">
+        <h1>👥 Quản lý người dùng</h1>
+        <p>Xem danh sách tài khoản, chuyển đổi quyền hạn hoặc chặn truy cập</p>
+      </div>
+      <div>
+        <button id="btnOpenAddUserModal" class="btn btn-primary" style="display: flex; align-items: center; gap: 8px; font-weight: 600; padding: 10px 20px; border-radius: 10px; cursor: pointer; font-family: inherit; border: none;">
+          ➕ Thêm người dùng
+        </button>
+      </div>
+    </div>
+
+    <!-- Users Card -->
+    <div class="admin-card">
+      <div class="filter-row">
+        <input type="text" class="search-input" id="searchBox" placeholder="Tìm tên hoặc email...">
+      </div>
+
+      <div class="admin-table-wrapper">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Tên tài khoản</th>
+              <th>Email</th>
+              <th>Số điện thoại</th>
+              <th>Vai trò</th>
+              <th>Trạng thái</th>
+              <th>Ngày đăng ký</th>
+              <th>Thao tác</th>
+            </tr>
+          </thead>
+          <tbody id="usersListContainer">
+            <tr>
+              <td colspan="7" style="text-align:center; color:var(--text-4); padding: 40px 0;">Đang tải danh sách người dùng...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- Add User Modal -->
+<div class="modal" id="addUserModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3>➕ Thêm người dùng mới</h3>
+      <button class="modal-close" id="btnCloseAddUserModal">✕</button>
+    </div>
+    <form id="addUserForm" style="display:flex; flex-direction:column; gap:16px;">
+      <div class="form-group">
+        <label class="form-label" for="addUserName">Họ tên</label>
+        <input type="text" class="form-input" id="addUserName" placeholder="Ví dụ: Nguyễn Văn A" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="addUserEmail">Email</label>
+        <input type="email" class="form-input" id="addUserEmail" placeholder="email@example.com" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="addUserPassword">Mật khẩu</label>
+        <input type="password" class="form-input" id="addUserPassword" placeholder="Mật khẩu tối thiểu 6 ký tự" minlength="6" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="addUserRole">Vai trò</label>
+        <select class="form-control" id="addUserRole" style="width: 100%;" required>
+          <option value="user">Khách hàng (User)</option>
+          <option value="admin">Quản trị viên (Admin)</option>
+        </select>
+      </div>
+      <div class="modal-footer" style="margin-top:20px; border-top:1px solid var(--glass-border); padding-top:16px; display: flex; justify-content: flex-end; gap: 12px;">
+        <button type="button" class="btn-secondary" id="btnCloseAddUserModal2" style="padding: 10px 20px; border-radius: 10px; cursor: pointer; border: 1px solid var(--glass-border); background: none;">Hủy</button>
+        <button type="submit" class="btn btn-primary" style="padding: 10px 20px; border-radius: 10px; cursor: pointer; border: none;">Lưu tài khoản</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- User Details Modal -->
+<div class="modal" id="userDetailModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3>👤 Thông tin khách hàng</h3>
+      <button class="modal-close" id="btnCloseUserModal">✕</button>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:16px;">
+      <div style="display:flex; align-items:center; gap:16px; border-bottom: 1px solid var(--glass-border); padding-bottom:16px;">
+        <div class="sidebar-avatar" id="modalUserAvatar" style="margin:0;">👤</div>
+        <div>
+          <h4 id="modalUserName" style="margin:0; font-size:16px; font-weight:700; color:var(--text);">Nguyễn Văn A</h4>
+          <p id="modalUserRole" style="margin:4px 0 0; font-size:12px; color:var(--text-3);"></p>
+        </div>
+      </div>
+      <div class="form-grid" style="grid-template-columns: 1fr; gap: 12px;">
+        <div class="form-group">
+          <label class="form-label">Email</label>
+          <input type="text" class="form-input" id="modalUserEmail" readonly>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Số điện thoại</label>
+          <input type="text" class="form-input" id="modalUserPhone" readonly>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Địa chỉ mặc định</label>
+          <textarea class="form-input" id="modalUserAddress" readonly rows="2" style="font-family:inherit; resize:none;"></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Ngày đăng ký</label>
+          <input type="text" class="form-input" id="modalUserJoined" readonly>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer" style="margin-top:20px; border-top:1px solid var(--glass-border); padding-top:16px;">
+      <button type="button" class="btn-secondary" id="btnCloseUserModal2" style="padding: 8px 16px;">Đóng</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  // Check admin role
+  if (!WS.isLoggedIn() || !WS.isAdmin()) {
+    WS.toast('Bạn không có quyền truy cập trang quản trị!', 'error');
+    setTimeout(function () { window.location.href = WS.toAppPath ? WS.toAppPath('/index.html') : '/index.html'; }, 1000);
+    return;
+  }
+
+  var users = [];
+
+  function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+  function init() {
+    loadUsersList();
+
+    document.getElementById('searchBox').addEventListener('input', WS.debounce(function(e) {
+      renderUsers(e.target.value.trim());
+    }, 200));
+  }
+
+  function loadUsersList() {
+    WS.getAllUsers()
+      .then(function (res) {
+        if (!res || !res.success) return;
+        users = res.users || [];
+        renderUsers();
+      })
+      .catch(function () {
+        document.getElementById('usersListContainer').innerHTML = '<tr><td colspan="7" style="text-align:center; color:#e74c3c; padding: 40px 0;">Lỗi kết nối server</td></tr>';
+      });
+  }
+
+  function renderUsers(filterQuery) {
+    var container = document.getElementById('usersListContainer');
+    var items = users;
+
+    if (filterQuery) {
+      var q = filterQuery.toLowerCase();
+      items = users.filter(function (u) {
+        return u.name.toLowerCase().indexOf(q) !== -1 || u.email.toLowerCase().indexOf(q) !== -1;
+      });
+    }
+
+    if (!items.length) {
+      container.innerHTML = '<tr><td colspan="7" style="text-align:center; color:var(--text-4); padding: 40px 0;">Không tìm thấy người dùng nào</td></tr>';
+      return;
+    }
+
+    container.innerHTML = items.map(function (u) {
+      var isMe = u.email === (WS.getUser() || {}).email;
+      var roleBadge = u.role === 'admin' ? '<span class="badge badge-admin">Admin</span>' : '<span class="badge badge-user">Khách hàng</span>';
+      
+      // Check status: isActive flag
+      var statusBadge = u.isActive !== false
+        ? '<span class="badge badge-active">Hoạt động</span>'
+        : '<span class="badge badge-blocked">Đang chặn</span>';
+
+      var statusBtnText = u.isActive !== false ? '🔒 Chặn' : '🔓 Bỏ chặn';
+      var statusBtnClass = u.isActive !== false ? 'btn-action btn-danger-action btn-toggle-status' : 'btn-action btn-toggle-status';
+
+      var roleBtnText = u.role === 'admin' ? '👤 Hạ cấp' : '⚙️ Lên Admin';
+
+      var actionsHtml = isMe
+        ? '<div style="display:flex; gap:8px;">' +
+            '<button class="btn-action btn-view-user" data-id="' + u._id + '">👁️ Xem</button>' +
+            '<span style="font-size:12px; color:var(--text-4); font-style:italic; align-self:center;">Tài khoản hiện tại</span>' +
+          '</div>'
+        : '<div style="display:flex; gap:8px;">' +
+            '<button class="btn-action btn-view-user" data-id="' + u._id + '">👁️ Xem</button>' +
+            '<button class="btn-action btn-toggle-role" data-id="' + u._id + '" data-role="' + u.role + '">' + roleBtnText + '</button>' +
+            '<button class="' + statusBtnClass + '" data-id="' + u._id + '">' + statusBtnText + '</button>' +
+            '<button class="btn-action btn-danger-action btn-delete-user" data-id="' + u._id + '">🗑️ Xóa</button>' +
+          '</div>';
+
+      return '<tr data-id="' + u._id + '">' +
+        '<td><strong style="color:var(--text);">' + esc(u.name) + '</strong></td>' +
+        '<td>' + esc(u.email) + '</td>' +
+        '<td>' + esc(u.phone || '—') + '</td>' +
+        '<td>' + roleBadge + '</td>' +
+        '<td>' + statusBadge + '</td>' +
+        '<td>' + (WS.formatDate ? WS.formatDate(u.createdAt) : new Date(u.createdAt).toLocaleDateString('vi-VN')) + '</td>' +
+        '<td>' + actionsHtml + '</td>' +
+      '</tr>';
+    }).join('');
+
+    // Bind actions
+    container.querySelectorAll('.btn-view-user').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var id = btn.getAttribute('data-id');
+        var u = users.find(function (x) { return x._id === id; });
+        if (u) {
+          document.getElementById('modalUserName').textContent = u.name;
+          document.getElementById('modalUserRole').textContent = u.role === 'admin' ? 'Quản trị viên (Admin)' : 'Khách hàng';
+          document.getElementById('modalUserEmail').value = u.email;
+          document.getElementById('modalUserPhone').value = u.phone || 'Chưa cung cấp';
+          
+          var addr = 'Chưa cung cấp';
+          if (u.address) addr = u.address;
+          else if (u.addresses && u.addresses.length) addr = u.addresses[0];
+          document.getElementById('modalUserAddress').value = addr;
+          
+          document.getElementById('modalUserJoined').value = WS.formatDate ? WS.formatDate(u.createdAt) : new Date(u.createdAt).toLocaleDateString('vi-VN');
+          
+          var initials = u.name.split(' ').map(function(w){ return w[0]; }).slice(0,2).join('').toUpperCase();
+          document.getElementById('modalUserAvatar').textContent = initials || '👤';
+
+          document.getElementById('userDetailModal').classList.add('open');
+        }
+      });
+    });
+
+    // Close details modal events
+    var closeUserModalBtns = [
+      document.getElementById('btnCloseUserModal'),
+      document.getElementById('btnCloseUserModal2')
+    ];
+    closeUserModalBtns.forEach(function (btn) {
+      if (btn) {
+        btn.addEventListener('click', function () {
+          document.getElementById('userDetailModal').classList.remove('open');
+        });
+      }
+    });
+
+    // Open Add User Modal
+    var btnOpenAdd = document.getElementById('btnOpenAddUserModal');
+    if (btnOpenAdd) {
+      btnOpenAdd.addEventListener('click', function () {
+        document.getElementById('addUserForm').reset();
+        document.getElementById('addUserModal').classList.add('open');
+      });
+    }
+
+    // Close Add User Modal
+    var closeAddUserModalBtns = [
+      document.getElementById('btnCloseAddUserModal'),
+      document.getElementById('btnCloseAddUserModal2')
+    ];
+    closeAddUserModalBtns.forEach(function (btn) {
+      if (btn) {
+        btn.addEventListener('click', function () {
+          document.getElementById('addUserModal').classList.remove('open');
+        });
+      }
+    });
+
+    // Form Submit
+    var addForm = document.getElementById('addUserForm');
+    if (addForm) {
+      addForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var name = document.getElementById('addUserName').value.trim();
+        var email = document.getElementById('addUserEmail').value.trim();
+        var password = document.getElementById('addUserPassword').value;
+        var role = document.getElementById('addUserRole').value;
+
+        if (!name || !email || !password || !role) {
+          WS.toast('Vui lòng nhập đầy đủ thông tin!', 'warning');
+          return;
+        }
+
+        WS.createUser({
+          name: name,
+          email: email,
+          password: password,
+          role: role
+        })
+        .then(function (res) {
+          if (res && res.success) {
+            WS.toast('Thêm người dùng mới thành công!', 'success');
+            document.getElementById('addUserModal').classList.remove('open');
+            addForm.reset();
+            loadUsersList();
+          } else {
+            WS.toast(res.message || 'Lỗi khi tạo người dùng', 'error');
+          }
+        })
+        .catch(function (err) {
+          WS.toast(err.message || 'Lỗi kết nối máy chủ', 'error');
+        });
+      });
+    }
+
+    container.querySelectorAll('.btn-toggle-role').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var id = btn.getAttribute('data-id');
+        var curRole = btn.getAttribute('data-role');
+        var newRole = curRole === 'admin' ? 'user' : 'admin';
+        
+        var confirmMsg = newRole === 'admin'
+          ? 'Bạn có chắc muốn nâng cấp người dùng này lên quyền Quản trị viên (Admin)?'
+          : 'Bạn có chắc muốn hạ cấp quyền quản trị của người dùng này?';
+
+        if (confirm(confirmMsg)) {
+          WS.updateUserRole(id, newRole)
+            .then(function (res) {
+              if (res && res.success) {
+                WS.toast('Cập nhật vai trò thành công!', 'success');
+                loadUsersList();
+              } else {
+                WS.toast(res.message || 'Lỗi cập nhật vai trò', 'error');
+              }
+            });
+        }
+      });
+    });
+
+    container.querySelectorAll('.btn-toggle-status').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var id = btn.getAttribute('data-id');
+        
+        if (confirm('Bạn có chắc muốn thay đổi trạng thái hoạt động của tài khoản này?')) {
+          WS.updateUserStatus(id)
+            .then(function (res) {
+              if (res && res.success) {
+                WS.toast('Cập nhật trạng thái thành công!', 'success');
+                loadUsersList();
+              } else {
+                WS.toast(res.message || 'Lỗi cập nhật trạng thái', 'error');
+              }
+            });
+        }
+      });
+    });
+
+    container.querySelectorAll('.btn-delete-user').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var id = btn.getAttribute('data-id');
+        if (confirm('Bạn có chắc chắn muốn xóa tài khoản người dùng này? Thao tác này không thể hoàn tác.')) {
+          WS.deleteUser(id)
+            .then(function (res) {
+              if (res && res.success) {
+                WS.toast('Xóa người dùng thành công!', 'success');
+                loadUsersList();
+              } else {
+                WS.toast(res.message || 'Lỗi khi xóa người dùng', 'error');
+              }
+            })
+            .catch(function (err) {
+              WS.toast(err.message || 'Lỗi kết nối máy chủ', 'error');
+            });
+        }
+      });
+    });
+  }
+
+  // Initial load
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else { init(); }
+}());
+</script>
+</body>
+</html>

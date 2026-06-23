@@ -1,0 +1,754 @@
+/* =============================================================
+   forecast.css - WeatherClear Forecast Page
+   Inherits: main.css (font, tokens, .weather-bg, .ws-prod-card)
+   ============================================================= */
+
+/* -- Weather Background overlay (theme gradients are in main.css) */
+.weather-bg {
+  overflow: hidden; /* needed for particle containment */
+}
+
+.weather-bg-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(255, 255, 255, 0.05); /* Phase 4 - light theme */
+  z-index: 1;
+  pointer-events: none;
+}
+
+.weather-particles {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* Thunderstorm - forecast-exclusive theme */
+.theme-thunderstorm {
+  background: #f7f9fc !important; /* Phase 4 - light theme */
+}
+
+/* -- Forecast-specific Particles (rain drops, stars) --------- */
+.particle-rain {
+  position: absolute;
+  top: -10px;
+  width: 1.5px; height: 18px;
+  background: linear-gradient(to bottom, transparent, rgba(14,165,233,0.3)); /* Phase 4 - light theme */
+  border-radius: 1px;
+  animation: rain-fall linear infinite;
+}
+@keyframes rain-fall {
+  from { transform: translateY(-20px); }
+  to   { transform: translateY(110vh); }
+}
+.particle-star {
+  position: absolute;
+  background: var(--text-4); /* Phase 4 - light theme */
+  border-radius: 50%;
+  animation: star-twinkle ease-in-out infinite alternate;
+}
+@keyframes star-twinkle {
+  from { opacity: 0.1; transform: scale(0.8); }
+  to   { opacity: 0.8;   transform: scale(1.2); }
+}
+.particle-sun-glow {
+  position: absolute;
+  top: -120px; right: -80px;
+  width: 300px; height: 300px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(249,115,22,0.08) 0%, transparent 70%); /* Phase 4 - light theme */
+  animation: sun-pulse 4s ease-in-out infinite;
+}
+@keyframes sun-pulse {
+  0%, 100% { transform: scale(1); opacity: 0.7; }
+  50%       { transform: scale(1.08); opacity: 1; }
+}
+
+/* -- Page Layout ---------------------------------------------- */
+.forecast-page {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  padding-top: 80px;
+  padding-bottom: 80px;
+}
+
+.fc-container {
+  max-width: var(--container); /* 1200px - shared with home/shop */
+  margin: 0 auto;
+  padding: 0 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* -- Page Loader ---------------------------------------------- */
+.page-loader {
+  position: fixed;
+  inset: 0; z-index: 1000;
+  background: rgba(255, 255, 255, 0.88); /* Phase 4 - light theme */
+  backdrop-filter: blur(8px);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 16px; transition: opacity 0.4s ease;
+}
+.loader-spinner {
+  width: 48px; height: 48px; border-radius: 50%;
+  border: 3px solid rgba(14,165,233,0.15); /* Phase 4 - light theme */
+  border-top-color: var(--primary); /* Phase 4 - light theme */
+  animation: spin 0.8s linear infinite;
+}
+.loader-text { font-size: 14px; color: var(--text-2); font-weight: 500; } /* Phase 4 - light theme */
+
+/* -- Row 1: Hero + Map ---------------------------------------- */
+.fc-row-1 {
+  display: grid;
+  grid-template-columns: 1fr 380px;
+  gap: 20px;
+  align-items: stretch;
+}
+
+/* -- Hero Weather Card ---------------------------------------- */
+.fc-hero-card {
+  background: linear-gradient(135deg,#e0f2fe,#bae6fd); /* Phase 4 - light theme */
+  border: 1px solid var(--glass-border); /* Phase 4 - light theme */
+  border-radius: 24px;
+  padding: 32px;
+  position: relative;
+  overflow: visible; /* Phase 4 - light theme - changed to visible to avoid clipping child shadow */
+  transition: transform 0.3s ease;
+  box-shadow: 0 2px 8px rgba(15,23,42,0.06), 0 0 0 1px rgba(15,23,42,0.04); /* Depth Tang 2 - Phase 4 - light theme */
+}
+.fc-hero-card::before {
+  display: none !important;
+}
+
+.fhc-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 28px;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.fhc-location {
+  display: flex; align-items: center; gap: 8px;
+}
+.fhc-loc-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--primary); /* Phase 4 - light theme */
+  animation: pulse-dot 2s ease-in-out infinite;
+}
+.fhc-city {
+  font-size: 18px; font-weight: 700;
+  color: var(--text); /* Phase 4 - light theme */
+  letter-spacing: -0.3px;
+}
+.fhc-time {
+  font-size: 12px; color: var(--text-2); /* Phase 4 - light theme */
+  font-weight: 400; margin-left: 4px;
+}
+.fhc-weather-badge {
+  background: rgba(14,165,233,0.08); /* Phase 4 - light theme */
+  border: 1px solid rgba(14,165,233,0.15); /* Phase 4 - light theme */
+  border-radius: 20px;
+  padding: 5px 14px;
+  font-size: 13px; font-weight: 500;
+  color: var(--text-2); /* Phase 4 - light theme */
+  white-space: nowrap;
+}
+
+.fhc-main {
+  margin-bottom: 28px;
+}
+.fhc-icon-temp {
+  display: flex; align-items: flex-start; gap: 20px;
+  margin-bottom: 16px;
+}
+.fhc-big-icon {
+  font-size: 96px;
+  line-height: 1;
+  filter: drop-shadow(0 8px 32px rgba(14,165,233,0.25)); /* Phase 4 - light theme */
+  animation: float 3s ease-in-out infinite;
+}
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50%       { transform: translateY(-8px); }
+}
+
+.fhc-temp-block {
+  display: flex; flex-direction: column; justify-content: center;
+  padding-top: 8px;
+}
+.fhc-temp {
+  font-size: 100px; font-weight: 300; line-height: 0.9;
+  color: var(--text); /* Phase 4 - light theme */
+  letter-spacing: -4px;
+}
+.fhc-temp-unit {
+  font-size: 36px; font-weight: 300;
+  color: var(--text-2); /* Phase 4 - light theme */
+  letter-spacing: 0;
+}
+.fhc-feels {
+  font-size: 15px; color: var(--text-2); /* Phase 4 - light theme */
+  margin-top: 10px; font-weight: 400;
+}
+.fhc-feels strong { color: var(--text); font-weight: 600; } /* Phase 4 - light theme */
+
+.fhc-range-pill {
+  display: inline-flex; align-items: center; gap: 14px;
+  padding: 9px 22px; border-radius: 30px;
+  background: rgba(255,255,255,0.45); /* Phase 4 - light theme */
+  border: 1px solid rgba(15,23,42,0.05); /* Phase 4 - light theme */
+  font-size: 14px; font-weight: 600;
+}
+.fhc-hi { color: var(--orange); /* Phase 4 - light theme */ }
+.fhc-lo { color: var(--primary); /* Phase 4 - light theme */ }
+.fhc-sep { color: var(--glass-border-2); /* Phase 4 - light theme */ }
+
+.fhc-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  padding-top: 24px;
+  border-top: 1px solid var(--glass-border); /* Phase 4 - light theme */
+}
+.fhc-stat {
+  display: flex; flex-direction: column; align-items: flex-start;
+  gap: 3px;
+  padding: 12px;
+  border-radius: 12px;
+  background: rgba(255,255,255,0.45); /* Depth Tang 3 - Phase 4 - light theme */
+  border: 1px solid rgba(15,23,42,0.05); /* Phase 4 - light theme */
+  box-shadow: 0 4px 16px rgba(15,23,42,0.08), 0 1px 4px rgba(15,23,42,0.04); /* Phase 4 - light theme */
+  transition: all 0.2s ease;
+}
+.fhc-stat:hover { 
+  background: rgba(255,255,255,0.7); /* Phase 4 - light theme */
+  border-color: var(--primary); /* Phase 4 - light theme */
+  transform: translateY(-2px); /* Phase 4 */
+}
+.fhcs-icon { font-size: 18px; margin-bottom: 4px; }
+.fhcs-label {
+  font-size: 11px; font-weight: 500; letter-spacing: 0.05em;
+  text-transform: uppercase; color: var(--text-2); /* Phase 4 - light theme */
+}
+.fhcs-val {
+  font-size: 17px; font-weight: 700; color: var(--text); /* Phase 4 - light theme */
+  margin-top: 2px;
+}
+
+/* -- Map Card ------------------------------------------------- */
+.fc-map-card {
+  background: var(--bg-2); /* Phase 4 - light theme */
+  border: 1px solid var(--glass-border); /* Phase 4 - light theme */
+  border-radius: 16px; /* Bo goc - Phase 4 - light theme */
+  padding: 0; /* padding 0 de map tran vien - Phase 4 - light theme */
+  display: flex;
+  flex-direction: column;
+  gap: 0; /* Phase 4 - light theme - changed to 0 for exact padding trick alignment */
+  overflow: hidden; /* Bat buoc de clip Leaflet - Phase 4 - light theme */
+  box-shadow: 0 2px 8px rgba(15,23,42,0.06), 0 0 0 1px rgba(15,23,42,0.04); /* Depth Tang 2 - Phase 4 - light theme */
+}
+.fmc-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 16px 20px; /* Phase 4 - light theme - padding 16px 20px */
+}
+.fmc-title {
+  font-size: 14px; font-weight: 700; color: var(--text); /* Phase 4 - light theme */
+}
+.fmc-badge {
+  background: rgba(74, 222, 128, 0.15);
+  border: 1px solid rgba(74, 222, 128, 0.3);
+  border-radius: 20px; padding: 3px 10px;
+  font-size: 10px; font-weight: 700;
+  color: #16a34a; letter-spacing: 0.5px; /* Phase 4 - light theme */
+  text-transform: uppercase;
+  animation: live-pulse 2s ease-in-out infinite;
+}
+@keyframes live-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.6; }
+}
+.fmc-map-area {
+  flex: 1;
+  border-radius: 0; /* Bo goc reset de fit map - Phase 4 - light theme */
+  overflow: hidden;
+  background: var(--bg-3); /* Phase 4 - light theme */
+  border: none; /* Phase 4 - light theme */
+  min-height: 220px;
+  position: relative;
+}
+.fmc-map-placeholder {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 8px;
+}
+.fmc-map-icon { font-size: 48px; opacity: 0.3; }
+.fmc-map-label {
+  font-size: 13px; color: var(--text-3); /* Phase 4 - light theme */
+  font-weight: 500;
+}
+.fmc-map-sub {
+  font-size: 11px; color: var(--text-4); /* Phase 4 - light theme */
+}
+.fmc-leaflet {
+  position: absolute; inset: 0;
+}
+.leaflet-container {
+  border-radius: 0 !important; /* Reset border radius map - Phase 4 - light theme */
+}
+.fmc-legend {
+  display: flex; gap: 14px; flex-wrap: wrap;
+  padding: 16px 20px; /* Phase 4 - light theme - padding 16px 20px */
+}
+.fmc-leg-item {
+  display: flex; align-items: center; gap: 6px;
+  font-size: 11px; color: var(--text-2); /* Phase 4 - light theme */
+}
+.fmc-leg-item span {
+  display: block;
+  width: 12px; height: 12px; border-radius: 3px;
+}
+
+/* == ROW 2: SHOPPING RECOMMENDATIONS ========================= */
+.fc-recommend-section {
+  background: var(--bg-2); /* Phase 4 - light theme */
+  border: 1px solid var(--glass-border); /* Phase 4 - light theme */
+  border-radius: 24px;
+  padding: 32px;
+  position: relative;
+  overflow: visible; /* Khong hidden de chanh clip shadow - Phase 4 - light theme */
+  box-shadow: 0 2px 8px rgba(15,23,42,0.06), 0 0 0 1px rgba(15,23,42,0.04); /* Depth Tang 2 - Phase 4 - light theme */
+}
+.fc-recommend-section::before {
+  display: none !important;
+}
+.fc-recommend-section::after {
+  content: '🛍️';
+  position: absolute;
+  right: 32px; top: 28px;
+  font-size: 80px;
+  opacity: 0.04; /* Phase 4 - light theme */
+  pointer-events: none;
+  line-height: 1;
+}
+
+.fcr-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+}
+.fcr-header-left {
+  display: flex; flex-direction: column; gap: 6px;
+}
+.fcr-badge-pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: rgba(14,165,233,0.08); /* Phase 4 - light theme */
+  border: 1px solid rgba(14,165,233,0.15); /* Phase 4 - light theme */
+  border-radius: 30px; padding: 4px 14px;
+  font-size: 11px; font-weight: 700;
+  color: var(--primary); /* Phase 4 - light theme */
+  text-transform: uppercase; letter-spacing: 0.5px;
+  width: fit-content;
+}
+.fcr-title {
+  font-size: 26px; font-weight: 800;
+  color: var(--text); /* Phase 4 - light theme */
+  letter-spacing: -0.5px;
+  line-height: 1.2; margin: 0;
+}
+.fcr-subtitle {
+  font-size: 13px; color: var(--text-2); /* Phase 4 - light theme */
+  line-height: 1.5; max-width: 520px;
+  margin: 0;
+}
+.fcr-header-right {
+  display: flex; flex-direction: column; align-items: flex-end; gap: 10px;
+  flex-shrink: 0;
+}
+.fcr-weather-tag {
+  background: rgba(14,165,233,0.08); /* Phase 4 - light theme */
+  border: 1px solid rgba(14,165,233,0.15); /* Phase 4 - light theme */
+  border-radius: 999px; padding: 6px 16px;
+  font-size: 11px; font-weight: 500;
+  color: var(--primary); /* Phase 4 - light theme */
+  white-space: nowrap;
+}
+.fcr-shop-btn {
+  display: inline-flex; align-items: center;
+  padding: 8px 20px;
+  background: var(--bg-2); /* Phase 4 - light theme */
+  border: 1px solid var(--glass-border); /* Phase 4 - light theme */
+  border-radius: 10px;
+  font-size: 13px; font-weight: 600;
+  color: var(--text); /* Phase 4 - light theme */
+  text-decoration: none;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+.fcr-shop-btn:hover {
+  background: var(--bg-3); /* Phase 4 - light theme */
+  border-color: var(--glass-border-2); /* Phase 4 - light theme */
+  transform: translateX(3px);
+}
+
+/* How it works bar */
+.fcr-how-it-works {
+  display: flex; align-items: center; gap: 8px;
+  padding: 12px 20px;
+  background: var(--bg-3); /* Phase 4 - light theme */
+  border: 1px solid var(--glass-border); /* Phase 4 - light theme */
+  border-radius: 12px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+.fcr-step {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 12px; font-weight: 500;
+  color: var(--text-2); /* Phase 4 - light theme */
+}
+.fcr-step-icon { font-size: 16px; }
+.fcr-step-arrow {
+  color: var(--text-3); /* Phase 4 - light theme */
+  font-size: 14px;
+}
+
+/* Product Scroll */
+.product-scroll {
+  display: flex; gap: 14px;
+  overflow-x: auto; padding-bottom: 8px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(14,165,233,0.2) transparent; /* Phase 4 - light theme */
+}
+.product-scroll::-webkit-scrollbar { height: 4px; }
+.product-scroll::-webkit-scrollbar-thumb {
+  background: rgba(14,165,233,0.2); /* Phase 4 - light theme */
+  border-radius: 2px;
+}
+
+.prod-card {
+  flex-shrink: 0;
+  min-width: 160px;
+  max-width: 160px;
+  padding: 14px;
+  border-radius: 12px;
+  background: var(--bg-2); /* Phase 4 - light theme */
+  border: 1px solid var(--glass-border); /* Phase 4 - light theme */
+  box-shadow: var(--shadow-sm); /* Phase 4 */
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-decoration: none;
+  display: block;
+  color: inherit;
+}
+.prod-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--glass-border-2); /* Phase 4 - light theme */
+  box-shadow: var(--shadow-md); /* Phase 4 - light theme */
+}
+.prod-thumb {
+  width: 100%; height: 100px; border-radius: 10px;
+  background: var(--bg-3); /* Phase 4 - light theme */
+  display: flex; align-items: center; justify-content: center;
+  font-size: 36px; margin-bottom: 12px;
+  overflow: hidden;
+}
+.prod-thumb img {
+  width: 100%; height: 100%; object-fit: cover; border-radius: 10px;
+}
+.prod-name {
+  font-size: 12px; font-weight: 600;
+  color: var(--text); /* Phase 4 - light theme */
+  line-height: 1.4; margin-bottom: 8px;
+}
+.prod-bottom {
+  display: flex; align-items: center; justify-content: space-between;
+}
+.prod-price {
+  font-size: 14px; font-weight: 700; color: var(--primary); /* Phase 4 - light theme */
+}
+.prod-sale {
+  color: var(--text-3); /* Phase 4 - light theme */
+  text-decoration: line-through;
+  font-size: 10px; margin-left: 3px; font-weight: 400;
+}
+.prod-add-btn {
+  width: 28px; height: 28px; border-radius: 8px;
+  background: var(--primary); /* Phase 4 - light theme */
+  border: none;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; color: #ffffff; font-weight: 700; /* Phase 4 - light theme */
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+.prod-card:hover .prod-add-btn {
+  background: var(--primary-dark); /* Phase 4 - light theme */
+  color: #ffffff; /* Phase 4 - light theme */
+}
+
+/* Skeleton - uses skeleton-pulse from main.css */
+.prod-card-skeleton { pointer-events: none; animation: skeleton-pulse 1.5s ease-in-out infinite; }
+.prod-thumb-skeleton { background: rgba(15,23,42,0.03) !important; /* Phase 4 - light theme */ }
+.prod-name-skeleton  { height: 12px; background: rgba(15,23,42,0.04); border-radius: 6px; margin-bottom: 8px; /* Phase 4 - light theme */ }
+.prod-price-skeleton { height: 10px; width: 60%; background: rgba(15,23,42,0.04); border-radius: 4px; /* Phase 4 - light theme */ }
+
+/* -- Section Wrapper ------------------------------------------ */
+.fc-section {
+  background: var(--bg-2); /* Phase 4 - light theme */
+  border: 1px solid var(--glass-border); /* Phase 4 - light theme */
+  border-radius: 24px;
+  padding: 24px 28px;
+  overflow: visible; /* Khong hidden de chanh clip shadow con - Phase 4 - light theme */
+  box-shadow: 0 2px 8px rgba(15,23,42,0.06), 0 0 0 1px rgba(15,23,42,0.04); /* Depth Tang 2 - Phase 4 - light theme */
+}
+
+.fc-section-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 18px;
+}
+.fc-section-title {
+  font-size: 16px; font-weight: 700;
+  color: var(--text); /* Phase 4 - light theme */
+  letter-spacing: -0.2px;
+}
+.fc-section-sub {
+  font-size: 12px; color: var(--text-3); font-weight: 400; /* Phase 4 - light theme */
+}
+
+/* -- Hourly Track --------------------------------------------- */
+.hourly-scroll {
+  display: flex; gap: 10px;
+  overflow-x: auto; padding-bottom: 6px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(14,165,233,0.15) transparent; /* Phase 4 - light theme */
+}
+.hourly-scroll::-webkit-scrollbar { height: 4px; }
+.hourly-scroll::-webkit-scrollbar-thumb { background: rgba(14,165,233,0.15); border-radius: 2px; /* Phase 4 - light theme */ }
+
+.hour-card {
+  flex-shrink: 0; min-width: 82px;
+  padding: 14px 12px;
+  border-radius: 14px;
+  text-align: center;
+  background: var(--bg-2); /* Phase 4 - light theme */
+  border: 1px solid var(--glass-border); /* Phase 4 - light theme */
+  box-shadow: 0 4px 16px rgba(15,23,42,0.08), 0 1px 4px rgba(15,23,42,0.04); /* Depth Tang 3 - Phase 4 - light theme */
+  cursor: default;
+  transition: all 0.2s ease;
+}
+.hour-card:hover {
+  transform: translateY(-4px);
+  background: var(--bg-3); /* Phase 4 - light theme */
+  border-color: var(--glass-border-2); /* Phase 4 - light theme */
+  box-shadow: 0 8px 20px rgba(15,23,42,0.12); /* Phase 4 */
+}
+.hour-card.now {
+  background: rgba(14,165,233,0.08) !important; /* Phase 4 - light theme */
+  border-color: rgba(14,165,233,0.3) !important; /* Phase 4 - light theme */
+}
+.hour-card-skeleton { animation: skeleton-pulse 1.5s ease-in-out infinite; pointer-events: none; }
+.hc-time {
+  font-size: 11px; font-weight: 500;
+  color: var(--text-2); margin-bottom: 9px; /* Phase 4 - light theme */
+}
+.hc-time.is-now { color: var(--primary); font-weight: 700; } /* Phase 4 - light theme */
+.hc-icon { font-size: 24px; margin-bottom: 8px; display: block; }
+.hc-temp {
+  font-size: 16px; font-weight: 700; color: var(--text); /* Phase 4 - light theme */
+  margin-bottom: 5px;
+}
+.hc-rain { font-size: 10px; color: var(--primary); font-weight: 500; } /* Phase 4 - light theme */
+
+/* -- Row 4: Weekly + Conditions ------------------------------- */
+.fc-row-4 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  align-items: start;
+}
+
+/* -- 7-Day Forecast ------------------------------------------- */
+.forecast-list {
+  border-radius: 16px;
+  overflow: hidden;
+}
+.forecast-row {
+  display: grid;
+  grid-template-columns: 110px 44px 1fr 110px 50px;
+  align-items: center; gap: 12px;
+  padding: 13px 16px;
+  background: var(--bg-2); /* Phase 4 - light theme */
+  border-bottom: 1px solid var(--glass-border); /* Phase 4 - light theme */
+  transition: background 0.2s ease, transform 0.2s ease; cursor: default;
+  border-radius: 10px;
+  margin-bottom: 2px;
+  box-shadow: 0 2px 8px rgba(15,23,42,0.04), 0 0 0 1px rgba(15,23,42,0.02); /* Depth Tang 2 - Phase 4 - light theme */
+}
+.forecast-row:last-child { border: none; margin-bottom: 0; }
+.forecast-row:hover { 
+  background: var(--bg-3); /* Phase 4 - light theme */
+  transform: translateY(-1px); /* Phase 4 */
+}
+.forecast-row.today { 
+  background: rgba(14,165,233,0.06) !important; /* Phase 4 - light theme */
+  border: 1px solid rgba(14,165,233,0.2) !important; /* Phase 4 */
+}
+
+.fr-day { font-size: 14px; font-weight: 500; color: var(--text); } /* Phase 4 - light theme */
+.fr-day.is-today { color: var(--primary); font-weight: 700; } /* Phase 4 - light theme */
+.fr-icon-cell { font-size: 26px; text-align: center; }
+.fr-desc { font-size: 12px; color: var(--text-2); line-height: 1.4; } /* Phase 4 - light theme */
+.fr-range { display: flex; align-items: center; gap: 7px; }
+.fr-lo-val { font-size: 13px; color: var(--primary); font-weight: 600; min-width: 28px; text-align: right; } /* Phase 4 - light theme */
+.fr-hi-val { font-size: 13px; color: var(--orange); font-weight: 600; min-width: 28px; } /* Phase 4 - light theme */
+.range-track {
+  flex: 1; height: 5px; border-radius: 3px;
+  background: var(--bg-3); overflow: hidden; /* Phase 4 - light theme */
+}
+.range-fill {
+  height: 100%; border-radius: 3px;
+  background: linear-gradient(90deg, var(--primary), var(--orange)); /* Phase 4 - light theme */
+}
+.fr-rain-pct {
+  font-size: 12px; color: var(--primary); /* Phase 4 - light theme */
+  text-align: right; font-weight: 500;
+}
+
+/* -- Condition Detail Grid (Bento Grid) ------------------------- */
+.condition-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+.cond-card {
+  padding: 24px;
+  background: var(--bg-2); /* Phase 4 - light theme */
+  border: 1px solid var(--glass-border); /* Phase 4 - light theme */
+  border-radius: 20px;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 4px 16px rgba(15,23,42,0.10), 0 1px 4px rgba(15,23,42,0.06); /* Depth Tang 3 - Phase 4 - light theme */
+  transition: transform 0.3s cubic-bezier(0.25, 0.8, 0.25, 1),
+              background-color 0.3s ease,
+              border-color 0.3s ease,
+              box-shadow 0.3s ease;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.cond-card:hover {
+  transform: translateY(-5px);
+  background: var(--bg-3); /* Phase 4 - light theme */
+  border-color: var(--glass-border-2); /* Phase 4 - light theme */
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.15), 0 0 20px rgba(14, 165, 233, 0.15); /* Phase 4 - light theme */
+}
+.cond-card.span-2 {
+  grid-column: span 2;
+}
+.cond-card.span-1 {
+  grid-column: span 1;
+}
+.cc-label {
+  font-size: 11px; font-weight: 500; letter-spacing: 0.05em;
+  text-transform: uppercase; color: var(--text-2); /* Phase 4 - light theme */
+  margin-bottom: 12px;
+  display: flex; align-items: center; gap: 6px;
+}
+.cc-val {
+  font-size: 28px; font-weight: 800; color: var(--text); /* Phase 4 - light theme */
+  line-height: 1; margin-bottom: 4px;
+}
+.cc-unit { font-size: 13px; color: var(--text-3); font-weight: 400; } /* Phase 4 - light theme */
+.cc-sub { font-size: 11px; color: var(--text-3); margin-top: 8px; line-height: 1.5; } /* Phase 4 - light theme */
+
+.fsc-bar {
+  height: 3px; background: var(--bg-3); /* Phase 4 - light theme */
+  border-radius: 2px; margin-top: 8px; overflow: hidden;
+}
+.fsc-fill {
+  height: 100%; border-radius: 2px;
+  background: linear-gradient(90deg, var(--primary), var(--purple)); /* Phase 4 - light theme */
+  transition: width 1s ease;
+}
+
+/* UV Gauge */
+.uv-gauge {
+  height: 6px; border-radius: 3px;
+  background: linear-gradient(90deg, #4ade80 0%, #facc15 40%, #fb923c 65%, #ef4444 85%, #a855f7 100%); /* Phase 4 - light theme */
+  position: relative; margin-top: 10px;
+}
+.uv-cursor {
+  position: absolute; top: -4px;
+  width: 13px; height: 13px; border-radius: 50%;
+  background: #fff; border: 2px solid var(--bg-2); /* Phase 4 - light theme */
+  transform: translateX(-50%);
+  transition: left 1s ease;
+  box-shadow: 0 2px 6px rgba(15,23,42,0.15); /* Phase 4 */
+}
+.uv-scale { display: flex; justify-content: space-between; margin-top: 5px; }
+.uv-scale span { font-size: 9px; color: var(--text); } /* Phase 4 - light theme */
+
+/* Wind Compass */
+.wind-compass {
+  width: 54px; height: 54px; border-radius: 50%;
+  border: 1px solid var(--glass-border); /* Phase 4 - light theme */
+  position: relative;
+  display: flex; align-items: center; justify-content: center;
+  margin-top: 10px;
+}
+.wind-compass::before {
+  content: 'N'; position: absolute; top: 5px;
+  font-size: 9px; color: var(--text-3); font-weight: 700; /* Phase 4 - light theme */
+}
+.wind-arrow {
+  width: 3px; height: 18px; border-radius: 2px;
+  background: linear-gradient(to top, transparent 0%, var(--primary) 100%); /* Phase 4 - light theme */
+  transform-origin: bottom center;
+  transition: transform 1s ease;
+}
+
+/* -- Responsive ----------------------------------------------- */
+@media (max-width: 1100px) {
+  .fc-row-1 {
+    grid-template-columns: 1fr;
+  }
+  .fc-map-card { min-height: 260px; }
+  .fhc-stats { grid-template-columns: repeat(3, 1fr); }
+}
+
+@media (max-width: 900px) {
+  .fc-row-4 { grid-template-columns: 1fr; }
+  .fcr-header { flex-direction: column; }
+  .fcr-header-right { flex-direction: row; align-items: center; }
+  .fhc-temp { font-size: 80px; }
+  .fhc-big-icon { font-size: 72px; }
+}
+
+@media (max-width: 640px) {
+  .fc-container { padding: 0 16px; gap: 16px; }
+  .fc-hero-card, .fc-section, .fc-recommend-section { padding: 20px 16px; }
+  .fhc-temp { font-size: 64px; letter-spacing: -3px; }
+  .fhc-big-icon { font-size: 56px; }
+  .fhc-stats { grid-template-columns: repeat(2, 1fr); }
+  .forecast-row { grid-template-columns: 80px 36px 1fr 90px; }
+  .fr-rain-pct { display: none; }
+  .condition-grid { grid-template-columns: 1fr; }
+  .cond-card.span-2 { grid-column: span 1; }
+  .fcr-title { font-size: 20px; }
+  .fc-recommend-section::after { display: none; }
+  .fcr-how-it-works { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cond-card:hover {
+    transform: none !important;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25) !important;
+  }
+}

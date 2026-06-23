@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quản lý bài đăng — WeatherClear Admin</title>
+  <link rel="stylesheet" href="../assets/css/main.css">
+  <link rel="stylesheet" href="../assets/css/admin-theme.css">
+  
+  <style>
+    /* ── Layout & Sidebar base styles (Missing in original posts.html style) ── */
+    body { font-family: 'Be Vietnam Pro', sans-serif; margin: 0; }
+    .admin-layout { display: flex; min-height: 100vh; position: relative; z-index: 1; }
+    .admin-sidebar {
+      width: 260px;
+      padding: 30px 20px;
+      display: flex; flex-direction: column; gap: 24px; flex-shrink: 0;
+    }
+    .admin-logo {
+      font-size: 20px; font-weight: 800;
+      display: flex; align-items: center; gap: 8px;
+      padding-bottom: 20px;
+    }
+    .admin-menu { display: flex; flex-direction: column; gap: 8px; list-style: none; padding: 0; margin: 0; }
+    .admin-menu-item a {
+      display: flex; align-items: center; gap: 12px; padding: 12px 16px;
+      border-radius: 10px; font-weight: 600;
+      font-size: 14px; text-decoration: none; transition: all 0.2s;
+    }
+    .admin-main { flex: 1; padding: 40px; overflow-y: auto; }
+    .admin-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 32px; }
+    .admin-title h1 { font-size: 26px; font-weight: 800; margin: 0 0 4px; }
+    .admin-title p { font-size: 13px; margin: 0; }
+    .admin-card {
+      border-radius: 12px; padding: 24px; transition: all 0.2s ease;
+    }
+
+    /* Custom admin layout styles */
+    .admin-grid-posts {
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-3);
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    .form-input, .form-textarea {
+      width: 100%;
+      background: rgba(9, 9, 11, 0.6);
+      border: 1px solid var(--glass-border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      color: #ffffff;
+      font-size: 13px;
+      outline: none;
+      font-family: inherit;
+    }
+
+    .form-input:focus, .form-textarea:focus {
+      border-color: #38bdf8;
+    }
+
+    .form-textarea {
+      min-height: 120px;
+      resize: vertical;
+    }
+
+    .btn-submit-news {
+      background: #38bdf8;
+      color: #09090b;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 20px;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: inherit;
+    }
+
+    .btn-submit-news:hover {
+      background: #7dd3fc;
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.25);
+    }
+
+    /* Tabs filtering */
+    .status-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--glass-border);
+      padding-bottom: 12px;
+    }
+
+    .status-tab {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--glass-border);
+      color: var(--text-3);
+      padding: 6px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .status-tab:hover {
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .status-tab.active {
+      background: #38bdf8;
+      color: #09090b;
+      border-color: #38bdf8;
+    }
+
+    /* Table styles */
+    .admin-table-wrapper {
+      overflow-x: auto;
+    }
+
+    .admin-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    .admin-table th, .admin-table td {
+      padding: 14px 16px;
+      font-size: 13px;
+      border-bottom: 1px solid var(--glass-border);
+    }
+
+    .admin-table th {
+      font-weight: 700;
+      text-transform: uppercase;
+      font-size: 11px;
+      letter-spacing: 0.5px;
+      color: var(--text-3);
+    }
+
+    .admin-table td {
+      vertical-align: middle;
+      color: var(--text-2);
+    }
+
+    /* Badges */
+    .status-badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .status-badge.pending {
+      background: rgba(251, 191, 36, 0.15);
+      color: #fbbf24;
+      border: 1px solid rgba(251, 191, 36, 0.25);
+    }
+
+    .status-badge.approved {
+      background: rgba(74, 222, 128, 0.15);
+      color: #4ade80;
+      border: 1px solid rgba(74, 222, 128, 0.25);
+    }
+
+    .status-badge.rejected {
+      background: rgba(248, 113, 113, 0.15);
+      color: #f87171;
+      border: 1px solid rgba(248, 113, 113, 0.25);
+    }
+
+    /* Actions */
+    .btn-action {
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 12px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.2s;
+      border: 1px solid transparent;
+    }
+
+    .btn-approve {
+      background: rgba(74, 222, 128, 0.1);
+      color: #4ade80;
+      border-color: rgba(74, 222, 128, 0.2);
+    }
+
+    .btn-approve:hover {
+      background: #4ade80;
+      color: #09090b;
+    }
+
+    .btn-reject {
+      background: rgba(251, 191, 36, 0.1);
+      color: #fbbf24;
+      border-color: rgba(251, 191, 36, 0.2);
+    }
+
+    .btn-reject:hover {
+      background: #fbbf24;
+      color: #09090b;
+    }
+
+    .btn-delete {
+      background: rgba(248, 113, 113, 0.1);
+      color: #f87171;
+      border-color: rgba(248, 113, 113, 0.2);
+    }
+
+    .btn-delete:hover {
+      background: #f87171;
+      color: #09090b;
+    }
+  </style>
+
+  <script src="../assets/js/utils/storage.js"></script>
+  <script src="../assets/js/utils/helpers.js"></script>
+  <script src="../assets/js/api/post.js"></script>
+</head>
+<body>
+<div class="sky-bg"><div class="cloud-layer"></div></div>
+
+<div class="admin-layout">
+  <!-- Sidebar -->
+  <aside class="admin-sidebar">
+    <a href="dashboard.html" class="admin-logo" style="text-decoration: none; color: inherit;">
+      <span>🌤️</span> WeatherClear Admin
+    </a>
+    <ul class="admin-menu">
+      <li class="admin-menu-item">
+        <a href="dashboard.html">📊 Dashboard Tổng</a>
+      </li>
+      <li class="admin-menu-item">
+        <a href="product.html">📦 Sản phẩm</a>
+      </li>
+      <li class="admin-menu-item">
+        <a href="orders.html">📋 Đơn hàng</a>
+      </li>
+      <li class="admin-menu-item">
+        <a href="users.html">👥 Người dùng</a>
+      </li>
+      <li class="admin-menu-item">
+        <a href="payment-settings.html">⚙️ Cấu hình thanh toán</a>
+      </li>
+      <li class="admin-menu-item active">
+        <a href="posts.html">💬 Quản lý bài đăng</a>
+      </li>
+      <li class="admin-menu-item">
+        <a href="support.html">📨 Hỗ trợ khách hàng</a>
+      </li>
+      <li class="admin-menu-item" style="margin-top: 40px; border-top: 1px solid var(--glass-border); padding-top: 20px;">
+        <a href="../index.html">🏠 Về Cửa hàng</a>
+      </li>
+      <li class="admin-menu-item" id="themeToggleLi" style="margin-top: 10px;">
+        <a href="#" id="sidebarThemeToggle" style="display: flex; align-items: center; gap: 12px;">
+          <span id="themeToggleIcon">🌙</span> <span id="themeToggleText">Chế độ tối</span>
+        </a>
+      </li>
+    </ul>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="admin-main">
+    <div class="admin-header">
+      <div class="admin-title">
+        <h1>💬 Quản lý bài đăng & Kiểm duyệt</h1>
+        <p>Đăng tin tức bài báo chính thức hoặc phê duyệt bài tán gẫu của người dùng</p>
+      </div>
+    </div>
+
+    <div class="admin-grid-posts">
+      
+      <!-- CỘT 1: ĐĂNG TIN TỨC -->
+      <div class="admin-card">
+        <h2 style="font-size:16px; font-weight:700; margin:0 0 16px; color:var(--text);">📰 Đăng tin tức thời tiết</h2>
+        
+        <form id="newsForm">
+          <div class="form-group">
+            <label class="form-label">Tiêu đề bài báo</label>
+            <input type="text" id="newsTitle" class="form-input" placeholder="Ví dụ: Nắng nóng gay gắt 40 độ tại Hà Nội..." required>
+          </div>
+          
+          <div class="form-group">
+            <label class="form-label">Tóm tắt ngắn</label>
+            <input type="text" id="newsSummary" class="form-input" placeholder="Ví dụ: Đợt nắng nóng kỷ lục dự báo kéo dài trong 5 ngày tới..." required>
+          </div>
+          
+          <div class="form-group">
+            <label class="form-label">Nội dung chi tiết</label>
+            <textarea id="newsContent" class="form-textarea" placeholder="Nhập nội dung bài viết tại đây..." required></textarea>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Hình ảnh đính kèm (Tùy chọn)</label>
+            <input type="file" id="newsImage" class="form-input" accept="image/*" style="padding: 8px;">
+          </div>
+          
+          <button type="submit" class="btn-submit-news" id="btnSubmitNews">📰 Xuất bản tin tức</button>
+        </form>
+      </div>
+
+      <!-- CỘT 2: KIỂM DUYỆT BÀI ĐĂNG CỦA USER -->
+      <div class="admin-card">
+        <h2 style="font-size:16px; font-weight:700; margin:0 0 16px; color:var(--text);">👥 Kiểm duyệt bài tán gẫu</h2>
+        
+        <div class="status-tabs">
+          <button class="status-tab active" data-status="">Tất cả</button>
+          <button class="status-tab" data-status="pending">⏳ Chờ duyệt</button>
+          <button class="status-tab" data-status="approved">✅ Đã duyệt</button>
+          <button class="status-tab" data-status="rejected">❌ Từ chối</button>
+        </div>
+
+        <div class="admin-table-wrapper">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th style="width: 120px;">Người đăng</th>
+                <th>Nội dung</th>
+                <th style="width: 110px;">Ngày gửi</th>
+                <th style="width: 90px;">Trạng thái</th>
+                <th style="width: 140px; text-align: center;">Hành động</th>
+              </tr>
+            </thead>
+            <tbody id="postsTableBody">
+              <tr>
+                <td colspan="5" style="text-align: center; color: var(--text-4); font-style: italic; padding: 30px 0;">
+                  Đang tải danh sách bài viết...
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<script>
+  (function() {
+    'use strict';
+
+    // Bảo vệ trang: Chỉ cho phép Admin truy cập
+    if (!WS.isAdmin()) {
+      alert('Bạn không có quyền truy cập trang quản trị!');
+      window.location.href = '/index.html';
+      return;
+    }
+
+    var currentStatusFilter = ''; // Mặc định hiển thị tất cả status
+    var postsList = [];
+
+    function init() {
+      loadPostsList();
+      initFormSubmit();
+      initFilterTabs();
+    }
+
+    // ── Load Posts list from API ───────────────────────────────
+    function loadPostsList() {
+      var tbody = document.getElementById('postsTableBody');
+      if (!tbody) return;
+
+      var params = { type: 'chat' };
+      if (currentStatusFilter) params.status = currentStatusFilter;
+
+      WS.getAdminPosts(params)
+        .then(function(res) {
+          if (res && res.success) {
+            postsList = res.posts || [];
+            renderPostsTable(postsList, tbody);
+          } else {
+            tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:#f87171;">Lỗi tải bài đăng.</td></tr>';
+          }
+        })
+        .catch(function(err) {
+          tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:#f87171;">Lỗi kết nối: ' + esc(err.message) + '</td></tr>';
+        });
+    }
+
+    // ── Render Posts Table ─────────────────────────────────────
+    function renderPostsTable(posts, tbody) {
+      if (!posts || posts.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:var(--text-4); font-style:italic; padding:30px 0;">Không tìm thấy bài viết nào.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = posts.map(function(p) {
+        var statusBadge = '';
+        if (p.status === 'pending') statusBadge = '<span class="status-badge pending">Chờ duyệt</span>';
+        else if (p.status === 'approved') statusBadge = '<span class="status-badge approved">Đã duyệt</span>';
+        else if (p.status === 'rejected') statusBadge = '<span class="status-badge rejected">Từ chối</span>';
+
+        // Tạo hành động tương ứng với status
+        var actions = [];
+        if (p.status === 'pending' || p.status === 'rejected') {
+          actions.push('<button class="btn-action btn-approve" data-id="' + p._id + '">✅ Duyệt</button>');
+        }
+        if (p.status === 'pending' || p.status === 'approved') {
+          actions.push('<button class="btn-action btn-reject" data-id="' + p._id + '">❌ Từ chối</button>');
+        }
+        actions.push('<button class="btn-action btn-delete" data-id="' + p._id + '">🗑️ Xóa</button>');
+
+        var authorName = p.authorName || (p.author && p.author.name) || 'N/A';
+        var dateStr = WS.formatDate ? WS.formatDate(p.createdAt) : new Date(p.createdAt).toLocaleDateString('vi-VN');
+
+        return '<tr data-id="' + p._id + '">' +
+          '<td><strong style="color:var(--text);">' + esc(authorName) + '</strong></td>' +
+          '<td style="white-space: pre-wrap; max-width: 250px; font-size: 12px; line-height: 1.4;">' + esc(p.content) + '</td>' +
+          '<td>' + esc(dateStr) + '</td>' +
+          '<td>' + statusBadge + '</td>' +
+          '<td>' +
+            '<div style="display:flex; gap:6px; justify-content:center;">' +
+              actions.join('') +
+            '</div>' +
+          '</td>' +
+        '</tr>';
+      }).join('');
+
+      attachTableEvents(tbody);
+    }
+
+    // ── Table Actions Event Bindings ───────────────────────────
+    function attachTableEvents(tbody) {
+      tbody.querySelectorAll('.btn-approve').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+          var id = btn.getAttribute('data-id');
+          btn.disabled = true;
+          WS.approvePost(id)
+            .then(function(res) {
+              btn.disabled = false;
+              if (res && res.success) {
+                WS.toast('Duyệt bài viết thành công!', 'success');
+                loadPostsList();
+              } else {
+                WS.toast(res.message || 'Lỗi duyệt bài viết', 'error');
+              }
+            })
+            .catch(function(err) {
+              btn.disabled = false;
+              WS.toast(err.message || 'Lỗi kết nối', 'error');
+            });
+        });
+      });
+
+      tbody.querySelectorAll('.btn-reject').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+          var id = btn.getAttribute('data-id');
+          btn.disabled = true;
+          WS.rejectPost(id)
+            .then(function(res) {
+              btn.disabled = false;
+              if (res && res.success) {
+                WS.toast('Từ chối bài viết thành công!', 'info');
+                loadPostsList();
+              } else {
+                WS.toast(res.message || 'Lỗi từ chối bài viết', 'error');
+              }
+            })
+            .catch(function(err) {
+              btn.disabled = false;
+              WS.toast(err.message || 'Lỗi kết nối', 'error');
+            });
+        });
+      });
+
+      tbody.querySelectorAll('.btn-delete').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+          var id = btn.getAttribute('data-id');
+          if (confirm('Bạn có chắc chắn muốn xóa vĩnh viễn bài đăng này không?')) {
+            btn.disabled = true;
+            WS.deletePost(id)
+              .then(function(res) {
+                btn.disabled = false;
+                if (res && res.success) {
+                  WS.toast('Đã xóa bài đăng vĩnh viễn!', 'success');
+                  loadPostsList();
+                } else {
+                  WS.toast(res.message || 'Lỗi xóa bài đăng', 'error');
+                }
+              })
+              .catch(function(err) {
+                btn.disabled = false;
+                WS.toast(err.message || 'Lỗi kết nối', 'error');
+              });
+          }
+        });
+      });
+    }
+
+    // ── Form News Submit ───────────────────────────────────────
+    function initFormSubmit() {
+      var form = document.getElementById('newsForm');
+      var btnSubmit = document.getElementById('btnSubmitNews');
+
+      if (!form) return;
+
+      form.addEventListener('submit', function(e) {
+        e.preventDefault();
+
+        var title = document.getElementById('newsTitle').value.trim();
+        var summary = document.getElementById('newsSummary').value.trim();
+        var content = document.getElementById('newsContent').value.trim();
+        var imageInput = document.getElementById('newsImage');
+        var imageFile = imageInput ? imageInput.files[0] : null;
+
+        if (!title || !summary || !content) return;
+
+        btnSubmit.disabled = true;
+
+        var payload = new FormData();
+        payload.append('type', 'news');
+        payload.append('title', title);
+        payload.append('summary', summary);
+        payload.append('content', content);
+        if (imageFile) {
+          payload.append('image', imageFile);
+        }
+
+        WS.createPost(payload)
+        .then(function(res) {
+          btnSubmit.disabled = false;
+          if (res && res.success) {
+            WS.toast('📰 Xuất bản bài báo tin tức thành công!', 'success');
+            form.reset();
+          } else {
+            WS.toast(res.message || 'Lỗi xuất bản bài viết', 'error');
+          }
+        })
+        .catch(function(err) {
+          btnSubmit.disabled = false;
+          WS.toast(err.message || 'Lỗi kết nối', 'error');
+        });
+      });
+    }
+
+    // ── Tab Filters ────────────────────────────────────────────
+    function initFilterTabs() {
+      var tabs = document.querySelectorAll('.status-tab');
+      tabs.forEach(function(tab) {
+        tab.addEventListener('click', function() {
+          tabs.forEach(function(t) { t.classList.remove('active'); });
+          tab.classList.add('active');
+          currentStatusFilter = tab.getAttribute('data-status');
+          loadPostsList();
+        });
+      });
+    }
+
+    // Helper escape html
+    function esc(s) {
+      return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    document.addEventListener('DOMContentLoaded', init);
+  })();
+</script>
+</body>
+</html>

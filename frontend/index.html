@@ -1,0 +1,951 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>WeatherClear — Mua sắm thông minh theo thời tiết</title>
+    <link rel="stylesheet" href="assets/css/main.css" />
+    <link rel="stylesheet" href="assets/css/navbar.css" />
+    <link rel="stylesheet" href="assets/css/home.css" />
+    <link rel="stylesheet" href="assets/css/forecast.css" />
+    <link rel="stylesheet" href="assets/css/weather-theme.css" />
+    <!--
+    SCRIPT LOAD ORDER — BẮT BUỘC:
+    1. storage.js  → WS.getToken, WS.setAuth, WS.getLastCity
+    2. helpers.js  → WS.API_BASE, WS.fetchJSON, WS.formatPrice, WS.toast
+    3. api/*.js    → WS.getCurrentWeather, WS.getProducts, etc.
+    4. navbar.js   → đọc WS.getToken() → render auth UI
+    5. home.js     → đọc WS.getLastCity() → fetch thời tiết
+  -->
+    <script src="assets/js/utils/security.js"></script>
+    <script src="assets/js/utils/storage.js"></script>
+    <script src="assets/js/utils/helpers.js"></script>
+    <script src="assets/js/utils/weatherScore.js"></script>
+    <script src="assets/js/api/weather.js"></script>
+    <script src="assets/js/api/product.js"></script>
+    <script src="assets/js/api/post.js"></script>
+    <script src="assets/js/api/user.js"></script>
+    <script src="assets/js/components/navbar.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="assets/js/components/mascot.js"></script>
+    <script src="assets/js/pages/home.js"></script>
+    <style>
+      /* -- Weather Insights Center (Phase 8) -- */
+      .insight-widget-card {
+        background: #ffffff !important;
+        color: #1e293b !important;
+        border: 1px solid #e2e8f0;
+        border-radius: 16px;
+        padding: 20px;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        text-align: left;
+        transition: all 0.2s ease;
+      }
+      .insight-widget-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.08);
+      }
+      .iw-card-header {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .iw-icon {
+        font-size: 20px;
+      }
+      .iw-title {
+        font-size: 11.5px;
+        font-weight: 700;
+        color: #64748b;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+      .iw-card-value-row {
+        display: flex;
+        align-items: baseline;
+        gap: 4px;
+      }
+      .iw-value {
+        font-size: 28px;
+        font-weight: 800;
+        color: #0f172a;
+      }
+      .iw-unit {
+        font-size: 14px;
+        color: #64748b;
+        font-weight: 600;
+      }
+      .iw-badge {
+        font-size: 10px;
+        font-weight: 800;
+        padding: 3px 8px;
+        border-radius: 6px;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+        margin-left: 8px;
+        display: inline-flex;
+        align-items: center;
+      }
+      .iw-progress-track {
+        height: 6px;
+        background: #f1f5f9;
+        border-radius: 3px;
+        overflow: hidden;
+      }
+      .iw-progress-fill {
+        height: 100%;
+        border-radius: 3px;
+        width: 0%;
+        transition: width 0.6s ease;
+      }
+      .iw-desc {
+        font-size: 12.5px;
+        line-height: 1.5;
+        color: #475569;
+        margin: 0;
+      }
+
+      /* Badges and Progress colors */
+      .bg-low { background-color: #dcfce7 !important; color: #15803d !important; border: 1px solid #bbf7d0; }
+      .bg-mod { background-color: #fef9c3 !important; color: #a16207 !important; border: 1px solid #fef08a; }
+      .bg-high { background-color: #ffedd5 !important; color: #c2410c !important; border: 1px solid #fed7aa; }
+      .bg-veryhigh { background-color: #fee2e2 !important; color: #b91c1c !important; border: 1px solid #fecaca; }
+      .bg-extreme { background-color: #f3e8ff !important; color: #6b21a8 !important; border: 1px solid #e9d5ff; }
+
+      .bg-success { background-color: #10b981 !important; }
+      .bg-warning { background-color: #f59e0b !important; }
+      .bg-info { background-color: #0ea5e9 !important; }
+      .bg-danger { background-color: #ef4444 !important; }
+
+      /* -- 24H Weather Timeline CSS (Phase 8 - Enhanced) -- */
+      .timeline-scroll-container::-webkit-scrollbar {
+        height: 6px;
+      }
+      .timeline-scroll-container::-webkit-scrollbar-thumb {
+        background: #cbd5e1;
+        border-radius: 3px;
+      }
+      .timeline-card {
+        background: #ffffff !important;
+        color: #1e293b !important;
+        border: 1px solid #e2e8f0;
+        border-radius: 16px;
+        padding: 16px;
+        min-width: 140px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.03);
+        transition: all 0.25s ease;
+        position: relative;
+        text-align: center;
+      }
+      .timeline-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.06);
+        border-color: #cbd5e1;
+      }
+      .timeline-card.current-hour {
+        border: 2px solid #0ea5e9;
+        box-shadow: 0 4px 12px rgba(14, 165, 233, 0.15);
+      }
+      .timeline-badge-now {
+        position: absolute;
+        top: -10px;
+        background: #0ea5e9;
+        color: #ffffff;
+        font-size: 9px;
+        font-weight: 800;
+        padding: 2px 6px;
+        border-radius: 4px;
+        text-transform: uppercase;
+        box-shadow: 0 2px 4px rgba(14, 165, 233, 0.2);
+        z-index: 2;
+      }
+      .tl-time {
+        font-size: 13px;
+        font-weight: 700;
+        color: #475569;
+      }
+      .tl-time.is-now {
+        color: #0ea5e9;
+      }
+      .tl-icon {
+        font-size: 32px;
+        line-height: 1;
+        margin: 4px 0;
+      }
+      .tl-temp {
+        font-size: 18px;
+        font-weight: 800;
+        color: #0f172a;
+      }
+      .tl-desc {
+        font-size: 11px;
+        color: #64748b;
+        font-weight: 600;
+        text-transform: capitalize;
+        max-width: 110px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .tl-extra {
+        display: flex;
+        justify-content: center;
+        gap: 8px;
+        font-size: 10px;
+        color: #94a3b8;
+        border-top: 1px solid #f1f5f9;
+        padding-top: 8px;
+        width: 100%;
+      }
+      .tl-extra-item {
+        display: flex;
+        align-items: center;
+        gap: 2px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="weather-bg theme-default" id="weatherBg">
+      <div class="weather-bg-overlay"></div>
+    </div>
+
+    <!-- ══════════════════════════════════════════
+     NAVBAR — all hrefs are ABSOLUTE paths
+══════════════════════════════════════════ -->
+    <nav class="navbar" id="navbar">
+      <a href="/index.html" class="nav-logo">
+        <span class="logo-icon">🌤️</span> WeatherClear
+      </a>
+
+      <div class="nav-links">
+        <a href="/index.html" class="nav-link" data-page="home">Trang chủ</a>
+
+        <div class="nav-dropdown">
+          <span class="nav-link" data-page="forecast"
+            >Thời tiết <span class="caret">▾</span></span
+          >
+          <div class="dropdown-menu">
+            <a href="/pages/forecast.html" class="dropdown-item"
+              ><span class="d-icon">🌡️</span
+              ><span class="d-label">Dự báo hôm nay</span></a
+            >
+            <a href="/pages/forecast.html#hourly" class="dropdown-item"
+              ><span class="d-icon">⏱️</span
+              ><span class="d-label">Theo giờ</span></a
+            >
+            <a href="/pages/forecast.html#weekly" class="dropdown-item"
+              ><span class="d-icon">📅</span
+              ><span class="d-label">7 ngày</span></a
+            >
+            <a href="/pages/vietnam-weather-map.html" class="dropdown-item"
+              ><span class="d-icon">🗺️</span
+              ><span class="d-label">Bản đồ thời tiết VN</span></a
+            >
+            <div class="dropdown-divider"></div>
+            <a href="/pages/forecast.html#aqi" class="dropdown-item"
+              ><span class="d-icon">🌿</span
+              ><span class="d-label">Chất lượng không khí</span
+              ><span class="d-badge">AQI</span></a
+            >
+          </div>
+        </div>
+
+        <div class="nav-dropdown">
+          <span class="nav-link" data-page="shop"
+            >Cửa hàng <span class="caret">▾</span></span
+          >
+          <div class="dropdown-menu">
+            <a href="/pages/shop.html" class="dropdown-item"
+              ><span class="d-icon">🛍️</span
+              ><span class="d-label">Tất cả sản phẩm</span></a
+            >
+            <div class="dropdown-divider"></div>
+            <a href="/pages/shop.html?tag=rain" class="dropdown-item"
+              ><span class="d-icon">☂️</span
+              ><span class="d-label">Đồ mưa</span></a
+            >
+            <a href="/pages/shop.html?tag=sunny" class="dropdown-item"
+              ><span class="d-icon">☀️</span
+              ><span class="d-label">Nắng nóng</span></a
+            >
+            <a href="/pages/shop.html?tag=cold" class="dropdown-item"
+              ><span class="d-icon">🧊</span
+              ><span class="d-label">Mùa lạnh</span></a
+            >
+            <a href="/pages/shop.html?tag=all" class="dropdown-item"
+              ><span class="d-icon">🌀</span
+              ><span class="d-label">Thường ngày</span></a
+            >
+          </div>
+        </div>
+
+        <a href="/pages/promotions.html" class="nav-link" data-page="deals"
+          >🔥 Khuyến mãi</a
+        >
+        <a href="/pages/community.html" class="nav-link" data-page="community"
+          >💬 Cộng đồng</a
+        >
+      </div>
+
+      <div class="nav-actions">
+        <div class="nav-search" id="navSearchWrapper">
+          <input
+            type="text"
+            id="navSearchInput"
+            class="nav-search-input"
+            placeholder="Tìm thành phố..."
+            autocomplete="off"
+            spellcheck="false"
+          />
+          <span class="nav-search-icon" id="navSearchIcon">🔍</span>
+          <div class="autocomplete" id="navAutocomplete" role="listbox"></div>
+        </div>
+
+        <a href="/pages/cart.html" class="nav-cart" aria-label="Giỏ hàng">
+          🛒
+          <span class="nav-cart-badge" id="cartBadge" style="display: none"
+            >0</span
+          >
+        </a>
+
+        <div id="navAuthSection" class="flex gap-2">
+          <a href="/pages/login.html" class="nav-login">Đăng nhập</a>
+          <a href="/pages/register.html" class="nav-register">Đăng ký</a>
+        </div>
+
+        <button
+          class="nav-mobile-toggle"
+          id="mobileToggle"
+          aria-label="Menu"
+          aria-expanded="false"
+        >
+          ☰
+        </button>
+      </div>
+    </nav>
+
+    <div class="nav-mobile-menu" id="mobileMenu">
+      <a href="/index.html" class="mobile-link" data-page="home"
+        >🏠 Trang chủ</a
+      >
+      <a href="/pages/forecast.html" class="mobile-link" data-page="forecast"
+        >🌤️ Dự báo thời tiết</a
+      >
+      <a href="/pages/vietnam-weather-map.html" class="mobile-link">🗺️ Bản đồ thời tiết VN</a>
+      <div class="mobile-divider"></div>
+      <a href="/pages/shop.html" class="mobile-link" data-page="shop"
+        >🛍️ Tất cả sản phẩm</a
+      >
+      <a href="/pages/shop.html?tag=rain" class="mobile-link">☂️ Đồ mưa</a>
+      <a href="/pages/shop.html?tag=sunny" class="mobile-link">☀️ Nắng nóng</a>
+      <a href="/pages/shop.html?tag=cold" class="mobile-link">🧊 Mùa lạnh</a>
+      <div class="mobile-divider"></div>
+      <a href="/pages/promotions.html" class="mobile-link" data-page="deals"
+        >🔥 Khuyến mãi</a
+      >
+      <a href="/pages/community.html" class="mobile-link" data-page="community"
+        >💬 Diễn đàn cộng đồng</a
+      >
+      <a href="/pages/cart.html" class="mobile-link" data-page="cart"
+        >🛒 Giỏ hàng</a
+      >
+      <a href="/pages/orders.html" class="mobile-link">📋 Đơn hàng</a>
+      <div class="mobile-divider"></div>
+      <a href="/pages/login.html" class="mobile-link" id="mobileAuthLink"
+        >👤 Đăng nhập</a
+      >
+    </div>
+
+    <!-- ══════════════════════════════════════════
+     HOMEPAGE CONTENT
+══════════════════════════════════════════ -->
+    <div class="home-page">
+
+      <!-- ── 1. HERO WEATHER ───────────────────────────────── -->
+      <section class="home-hero">
+        <div class="container">
+          <div class="hero-flex-wrapper">
+            <div class="hero-weather-card fade-up fade-up-1">
+            <div class="hwc-top-row">
+              <div class="hwc-location">
+                <span class="hwc-dot"></span>
+                <span id="heroCity">Đang xác định vị trí...</span>
+                <span class="hwc-time" id="heroTime"></span>
+              </div>
+              <a href="/pages/forecast.html" class="hwc-detail-btn">Xem dự báo chi tiết →</a>
+            </div>
+
+            <div class="hwc-body">
+              <div class="hwc-main">
+                <span class="hwc-icon" id="heroIcon">⛅</span>
+                <div class="hwc-temp-wrap">
+                  <div class="hwc-temp"><span id="heroTemp">--</span><span class="hwc-unit">°C</span></div>
+                  <div class="hwc-desc" id="heroDesc">Đang tải dữ liệu thời tiết...</div>
+                </div>
+              </div>
+
+              <div class="hwc-stats">
+                <div class="hwc-stat">
+                  <span class="hwc-stat-icon">💧</span>
+                  <span class="hwc-stat-label">Độ ẩm</span>
+                  <strong id="heroHumidity">--%</strong>
+                </div>
+                <div class="hwc-stat">
+                  <span class="hwc-stat-icon">💨</span>
+                  <span class="hwc-stat-label">Gió</span>
+                  <strong id="heroWind">-- km/h</strong>
+                </div>
+                <div class="hwc-stat">
+                  <span class="hwc-stat-icon">🌡️</span>
+                  <span class="hwc-stat-label">Cảm giác</span>
+                  <strong id="heroFeels">--°C</strong>
+                </div>
+                <div class="hwc-stat">
+                  <span class="hwc-stat-icon">☀️</span>
+                  <span class="hwc-stat-label">UV Index</span>
+                  <strong id="heroUV">--</strong>
+                </div>
+                <div class="hwc-stat">
+                  <span class="hwc-stat-icon">📊</span>
+                  <span class="hwc-stat-label">Áp suất</span>
+                  <strong id="heroPressure">-- hPa</strong>
+                </div>
+                <div class="hwc-stat">
+                  <span class="hwc-stat-icon">👁️</span>
+                  <span class="hwc-stat-label">Tầm nhìn</span>
+                  <strong id="heroVis">-- km</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mascot-container fade-up fade-up-1" id="mascotContainer">
+            <canvas id="mascotCanvas"></canvas>
+            <div class="mascot-thought-bubble" id="mascotBubble">
+              <div class="bubble-content" id="bubbleContent">Tớ nghĩ bạn nên chọn một chiếc áo thun mát mẻ hôm nay! 👕</div>
+              <div class="bubble-pointer"></div>
+            </div>
+            <div style="position: absolute; bottom: 14px; left: 18px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-3); pointer-events: none; display: flex; align-items: center; gap: 6px;">
+              <span>☁️</span> Cậu bé Mây (Interactive)
+            </div>
+            <button class="mascot-wardrobe-toggle" id="mascotWardrobeToggle" title="Tủ đồ của Mây">👕</button>
+            <div class="mascot-wardrobe-panel" id="mascotWardrobePanel">
+              <div class="mwp-header">
+                <span>👕 Tủ đồ của Mây</span>
+                <button class="mwp-close" id="mascotWardrobeClose">✕</button>
+              </div>
+              <div class="mwp-content" id="mascotWardrobeContent">
+                <!-- Loaded dynamically by home.js -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+      <!-- Weather Alert Banner (Phase 3) -->
+      <div class="container" id="homeAlertContainer"></div>
+
+      <!-- ── WEATHER INSIGHTS CENTER (Phase 8) ──────────────── -->
+      <section class="weather-insights-section" style="padding: 24px 0 16px 0;">
+        <div class="container">
+          <div class="insights-container-box" style="background: rgba(255, 255, 255, 0.01); border: 1px solid var(--glass-border); border-radius: 20px; padding: 24px; box-shadow: var(--shadow-sm);">
+            <div class="insights-header" style="text-align: left; margin-bottom: 20px; display: flex; align-items: center; gap: 8px;">
+              <span style="font-size: 22px;">📊</span>
+              <h3 style="font-size: 18px; font-weight: 800; color: var(--text); margin: 0;">Chỉ số phân tích thời tiết hôm nay (Weather Insights)</h3>
+            </div>
+            
+            <div class="insights-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px;">
+              <!-- Widget 1: UV Index -->
+              <div class="insight-widget-card">
+                <div class="iw-card-header">
+                  <span class="iw-icon">☀️</span>
+                  <span class="iw-title">UV Index Advisor</span>
+                </div>
+                <div class="iw-card-value-row">
+                  <span id="iwUVVal" class="iw-value">--</span>
+                  <span id="iwUVBadge" class="iw-badge bg-low">Low</span>
+                </div>
+                <p id="iwUVDesc" class="iw-desc">Đang phân tích...</p>
+              </div>
+
+              <!-- Widget 2: Outdoor Score -->
+              <div class="insight-widget-card">
+                <div class="iw-card-header">
+                  <span class="iw-icon">🏃‍♂️</span>
+                  <span class="iw-title">Outdoor Score</span>
+                </div>
+                <div class="iw-card-value-row">
+                  <span id="iwOutdoorVal" class="iw-value">--</span>
+                  <span class="iw-unit">/100</span>
+                </div>
+                <div class="iw-progress-track">
+                  <div id="iwOutdoorProgress" class="iw-progress-fill bg-success" style="width: 0%;"></div>
+                </div>
+                <p id="iwOutdoorDesc" class="iw-desc">Đang phân tích...</p>
+              </div>
+
+              <!-- Widget 3: Laundry Score -->
+              <div class="insight-widget-card">
+                <div class="iw-card-header">
+                  <span class="iw-icon">👕</span>
+                  <span class="iw-title">Laundry Score</span>
+                </div>
+                <div class="iw-card-value-row">
+                  <span id="iwLaundryVal" class="iw-value">--</span>
+                  <span class="iw-unit">/100</span>
+                </div>
+                <div class="iw-progress-track">
+                  <div id="iwLaundryProgress" class="iw-progress-fill bg-info" style="width: 0%;"></div>
+                </div>
+                <p id="iwLaundryDesc" class="iw-desc">Đang phân tích...</p>
+              </div>
+
+              <!-- Widget 4: Comfort Index -->
+              <div class="insight-widget-card">
+                <div class="iw-card-header">
+                  <span class="iw-icon">🌡️</span>
+                  <span class="iw-title">Comfort Index</span>
+                </div>
+                <div class="iw-card-value-row">
+                  <span id="iwComfortVal" class="iw-value">--</span>
+                  <span class="iw-unit">/100</span>
+                </div>
+                <div class="iw-progress-track">
+                  <div id="iwComfortProgress" class="iw-progress-fill bg-warning" style="width: 0%;"></div>
+                </div>
+                <p id="iwComfortDesc" class="iw-desc">Đang phân tích...</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── 24H WEATHER TIMELINE (Phase 8 - Enhanced) ──────── -->
+      <section class="weather-timeline-24h-section" style="padding: 16px 0 24px 0; background: transparent;">
+        <div class="container">
+          <div class="timeline-header" style="text-align: left; margin-bottom: 20px;">
+            <h3 style="font-size: 18px; font-weight: 800; color: var(--text); margin: 0; display: flex; align-items: center; gap: 8px;">
+              ⏱️ Dự báo 24 giờ tới (24-Hour Forecast)
+            </h3>
+            <p style="color: var(--text-3); font-size: 13.5px; margin: 4px 0 0 0;">Diễn biến thời tiết chi tiết trong 24 giờ tới tại vị trí của bạn</p>
+          </div>
+          
+          <div class="timeline-scroll-container" id="timelineScrollContainer" style="display: flex; gap: 16px; overflow-x: auto; padding: 12px 4px; scrollbar-width: thin; scrollbar-color: var(--primary) transparent; -webkit-overflow-scrolling: touch;">
+            <!-- Sẽ được render động từ home.js -->
+            <p style="color: var(--text-4); font-style: italic;">Đang tải dự báo 24 giờ tới...</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Weekly Forecast Section (Phase 3) -->
+      <section class="home-weekly">
+        <div class="container">
+          <div class="home-section-label">📅 Dự báo thời tiết tuần này</div>
+          <div class="home-weekly-card" id="homeWeeklyList"></div>
+        </div>
+      </section>
+
+      <!-- Detailed Forecast Section (Integrated from forecast page) (Phase 7) -->
+      <section class="home-detailed-forecast" id="detailed-forecast" style="padding: 48px 0; background: rgba(255, 255, 255, 0.02); border-bottom: 1px solid var(--glass-border);">
+        <div class="container">
+
+          <!-- Bento Grid + Map -->
+          <div class="fc-row-1">
+            <!-- Bento grid of conditions -->
+            <div class="condition-grid" id="homeInsightsGrid">
+              <!-- Card 1: Gió -->
+              <div class="cond-card span-1">
+                <div class="cc-label"><span>💨</span> Gió</div>
+                <div class="cc-val"><span id="condWind">--</span><span class="cc-unit"> km/h</span></div>
+                <div class="cc-sub">Giật: <span id="condWindGust">--</span></div>
+                <div class="wind-compass">
+                  <div class="wind-arrow" id="windArrow"></div>
+                </div>
+              </div>
+
+              <!-- Card 2: UV Index -->
+              <div class="cond-card span-1">
+                <div class="cc-label"><span>☀️</span> UV Index</div>
+                <div class="cc-val" style="color:var(--orange)">
+                  <span id="condUVVal">--</span>
+                  <span class="cc-unit" id="condUVLabel" style="color:var(--orange)"></span>
+                </div>
+                <div class="cc-sub">Dùng kem chống nắng SPF 50+</div>
+                <div class="uv-gauge">
+                  <div class="uv-cursor" id="uvCursor" style="left:0%"></div>
+                </div>
+                <div class="uv-scale">
+                  <span>Thấp</span><span>TB</span><span>Cao</span><span>Rất cao</span>
+                </div>
+              </div>
+
+              <!-- Card 3: Độ ẩm -->
+              <div class="cond-card span-1">
+                <div class="cc-label"><span>💧</span> Độ ẩm</div>
+                <div class="cc-val"><span id="condHumidity">--</span></div>
+                <div class="cc-sub">Điểm sương: <span id="condDewPoint">--</span></div>
+                <div class="fsc-bar" style="margin-top:12px;height:5px">
+                  <div class="fsc-fill" id="fcHumidityBar2" style="width:0%"></div>
+                </div>
+              </div>
+
+              <!-- Card 4: Tầm nhìn -->
+              <div class="cond-card span-1">
+                <div class="cc-label"><span>👁️</span> Tầm nhìn</div>
+                <div class="cc-val"><span id="condVis">--</span><span class="cc-unit"> km</span></div>
+                <div class="cc-sub">Tầm nhìn thực tế</div>
+                <div class="fsc-bar" style="margin-top:12px;height:5px">
+                  <div class="fsc-fill" style="width:100%"></div>
+                </div>
+              </div>
+
+              <!-- Card 5: Áp suất -->
+              <div class="cond-card span-1">
+                <div class="cc-label"><span>🌡️</span> Áp suất</div>
+                <div class="cc-val"><span id="condPressure">--</span><span class="cc-unit"> hPa</span></div>
+                <div class="cc-sub">Áp suất khí quyển trung bình</div>
+              </div>
+
+              <!-- Card 6: AQI -->
+              <div class="cond-card span-1">
+                <div class="cc-label"><span>🌿</span> Không khí (AQI)</div>
+                <div class="cc-val" style="color: var(--accent);"><span id="condAQIVal">--</span> <span class="cc-unit" id="condAQILabel" style="color: var(--accent);"></span></div>
+                <div class="cc-sub" id="condAQIDesc">Đang tải chỉ số chất lượng...</div>
+              </div>
+            </div>
+            
+            <!-- Map card -->
+            <div class="fc-map-card" id="conditions">
+              <div class="fmc-header">
+                <div class="fmc-title">🗺️ Bản đồ thời tiết</div>
+                <div class="fmc-badge">Live</div>
+              </div>
+              <div class="fmc-map-area" style="position: relative; min-height: 220px; flex: 1;">
+                <div class="fmc-map-placeholder" style="background-image: url('assets/images/weather_radar.png'); background-size: cover; background-position: center; height: 100%; width: 100%; min-height: 220px; position: absolute; inset: 0;">
+                  <div class="fmc-map-overlay" style="background: rgba(15, 23, 42, 0.4); position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; color: white;">
+                    <div class="fmc-map-icon" style="font-size: 36px;">🌍</div>
+                    <div class="fmc-map-label" style="font-weight: 700; font-size: 14px;">Bản đồ radar thời tiết</div>
+                    <div class="fmc-map-sub" style="font-size: 11px; margin-top: 4px; opacity: 0.85;">Khu vực: Việt Nam</div>
+                  </div>
+                </div>
+              </div>
+              <div class="fmc-legend">
+                <span class="fmc-leg-item"><span style="background:#38bdf8"></span>Mưa nhẹ</span>
+                <span class="fmc-leg-item"><span style="background:#818cf8"></span>Mưa vừa</span>
+                <span class="fmc-leg-item"><span style="background:#ef4444"></span>Dông</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Carry Today Section (Phase 3) - Moved here -->
+          <div class="carry-today-section" style="margin-top: 32px; margin-bottom: 12px;">
+            <h3 class="section-title" style="font-size: 18px; font-weight: 800; color: var(--text); margin-bottom: 16px;">🎒 Hôm nay nên mang gì?</h3>
+            <div class="carry-checklist">
+              <div class="carry-item">
+                <span class="carry-icon">☂️</span>
+                <span class="carry-label">Ô / dù</span>
+              </div>
+              <div class="carry-item">
+                <span class="carry-icon">🕶️</span>
+                <span class="carry-label">Kính râm</span>
+              </div>
+              <div class="carry-item">
+                <span class="carry-icon">🧴</span>
+                <span class="carry-label">Kem chống nắng</span>
+              </div>
+              <div class="carry-item">
+                <span class="carry-icon">🧥</span>
+                <span class="carry-label">Áo mưa</span>
+              </div>
+              <div class="carry-item">
+                <span class="carry-icon">🥤</span>
+                <span class="carry-label">Nước uống</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Weather Advice Panel (Khuyến nghị theo thời tiết - Phase 8) -->
+          <div class="fc-section" id="weather-recommendation-panel" style="margin-top: 32px;">
+            <div class="fc-section-header" style="margin-bottom: 16px;">
+              <div class="fc-section-title">💡 Khuyến nghị theo thời tiết hôm nay</div>
+            </div>
+            <div class="weather-advice-container" id="weatherAdviceContainer" style="background: #ffffff; color: #1e293b; border-radius: 16px; padding: 24px; box-shadow: var(--shadow-sm); display: grid; grid-template-columns: 1.2fr 1fr; gap: 28px; border: 1px solid #e2e8f0;">
+              <div class="wa-text-section" style="display: flex; flex-direction: column; gap: 12px; text-align: left;">
+                <h4 style="font-size: 16px; font-weight: 700; margin: 0; color: #0f172a; display: flex; align-items: center; gap: 8px;">
+                  <span id="waIcon">☔</span> Đề xuất trang phục & hoạt động
+                </h4>
+                <p id="waDescription" style="font-size: 14px; line-height: 1.6; color: #334155; margin: 0;">Đang xác định thời tiết để đưa ra khuyến nghị phù hợp...</p>
+                <div style="font-size: 11px; font-weight: 700; color: #64748b; text-transform: uppercase; margin-top: 8px; letter-spacing: 0.5px;">Vật dụng khuyên dùng:</div>
+                <ul id="waItemsList" style="margin: 0; padding-left: 20px; font-size: 13.5px; color: #475569; display: flex; flex-direction: column; gap: 6px;">
+                  <!-- Render động -->
+                </ul>
+              </div>
+              <div class="wa-products-section" style="display: flex; flex-direction: column; gap: 12px; text-align: left;">
+                <div style="font-size: 11px; font-weight: 700; color: #0f172a; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px;">Sản phẩm phù hợp khuyên dùng:</div>
+                <div id="waProductsGrid" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;">
+                  <!-- Sẽ hiển thị Top 3 sản phẩm thực tế phù hợp nhất -->
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── WEATHER INTELLIGENCE ──────────────────────────── -->
+      <section class="home-intelligence">
+        <div class="container">
+          <div class="intelligence-grid">
+            <div id="homeChecklistContainer"></div>
+            <div id="homeAssistantContainer"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── 5. WEATHER-BASED SHOPPING ─────────────────────── -->
+      <section class="home-suggest">
+        <div class="container">
+          <div class="suggest-context-bar">
+            <span class="suggest-ctx-icon">🛍️</span>
+            <div class="suggest-ctx-text">
+              <div class="suggest-ctx-title">Gợi ý theo thời tiết hôm nay</div>
+              <div class="suggest-ctx-desc" id="suggestSubtitle">Sản phẩm phù hợp với thời tiết hiện tại</div>
+            </div>
+            <span class="suggest-weather-tag" id="suggestWeatherTag">⛅ Đang tải...</span>
+          </div>
+          <div class="suggest-products-scroll" id="suggestProductsRow">
+            <div class="spr-skeleton"></div>
+            <div class="spr-skeleton"></div>
+            <div class="spr-skeleton"></div>
+            <div class="spr-skeleton"></div>
+            <div class="spr-skeleton"></div>
+          </div>
+          <div class="suggest-see-all-row">
+            <a href="/pages/shop.html" class="btn btn-outline btn-sm">Xem tất cả sản phẩm phù hợp →</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── WEATHER SMART RECOMMENDATION ENGINE (Hôm nay nên mua gì?) ── -->
+      <section class="home-smart-recommendation" style="padding: 60px 0; border-top: 1px dashed var(--glass-border-2); background: rgba(255, 255, 255, 0.01);">
+        <div class="container">
+          <div class="section-header" style="text-align: left; margin-bottom: 28px;">
+            <h2 style="font-size: 24px; font-weight: 800; color: var(--text); margin: 0 0 8px; display: flex; align-items: center; gap: 8px;">
+              🎯 Hôm nay nên mua gì?
+            </h2>
+            <p style="color: var(--text-3); font-size: 14px; margin: 0;">Top 5 sản phẩm được cá nhân hóa hoàn hảo dựa trên điểm thời tiết hiện tại của bạn</p>
+          </div>
+          <div class="smart-products-grid" id="smartProductsGrid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 24px;">
+            <!-- Sẽ được điền động bằng home.js -->
+            <p style="color: var(--text-4); font-style: italic;">Đang tính toán sản phẩm phù hợp...</p>
+          </div>
+        </div>
+      </section>
+
+
+
+
+      <!-- ── 6. NEWS & ARTICLES ───────────────────────────── -->
+      <section class="home-news" id="home-news-section">
+        <style>
+          .home-news {
+            padding: 60px 0;
+            border-top: 1px dashed var(--glass-border-2);
+          }
+          .news-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 24px;
+            margin-top: 24px;
+          }
+          .news-card {
+            background: var(--bg-2);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            text-decoration: none;
+            transition: all 0.25s ease;
+            box-shadow: var(--shadow-sm);
+          }
+          .news-card:hover {
+            border-color: var(--primary);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+          }
+          .news-card-thumb {
+            width: 100%;
+            height: 160px;
+            border-radius: 12px;
+            overflow: hidden;
+            margin-bottom: 16px;
+            border: 1px solid var(--glass-border);
+            background: var(--bg-3);
+          }
+          .news-card-thumb img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+          }
+          .news-card:hover .news-card-thumb img {
+            transform: scale(1.04);
+          }
+          .news-title {
+            font-size: 17px;
+            font-weight: 700;
+            color: var(--text);
+            margin: 0 0 10px;
+            line-height: 1.4;
+          }
+          .news-summary {
+            font-size: 13px;
+            color: var(--text-2);
+            line-height: 1.5;
+            margin-bottom: 20px;
+            flex-grow: 1;
+          }
+          .news-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 11px;
+            color: var(--text-3);
+            border-top: 1px solid var(--glass-border);
+            padding-top: 12px;
+          }
+          .news-author {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+          }
+          .news-readmore {
+            color: var(--primary);
+            font-weight: 600;
+          }
+          .news-pagination {
+            margin-top: 32px;
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            align-items: center;
+          }
+          .pag-btn {
+            background: var(--bg-2);
+            border: 1px solid var(--glass-border);
+            border-radius: 8px;
+            padding: 8px 14px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-2);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: var(--shadow-sm);
+          }
+          .pag-btn:hover:not(:disabled) {
+            border-color: var(--primary);
+            color: var(--primary);
+            transform: translateY(-1px);
+          }
+          .pag-btn.active {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: #ffffff;
+            cursor: default;
+          }
+          .pag-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+          }
+        </style>
+        <div class="container">
+          <div class="section-header" style="text-align: left; margin-bottom: 28px;">
+            <h2 style="font-size: 24px; font-weight: 800; color: var(--text); margin: 0 0 8px; display: flex; align-items: center; gap: 8px;">
+              📰 Tin tức thời tiết & Dự báo
+            </h2>
+            <p style="color: var(--text-3); font-size: 14px; margin: 0;">Thông tin và nhận định chuyên sâu từ ban quản trị cửa hàng</p>
+          </div>
+          <div class="news-grid" id="homeNewsContainer">
+            <!-- Render động bằng JS -->
+            <p style="color: var(--text-4); font-style: italic;">Đang tải tin tức thời tiết...</p>
+          </div>
+          <div class="news-pagination" id="newsPagination"></div>
+        </div>
+      </section>
+
+      <!-- Footer -->
+      <footer class="home-footer">
+        <div class="container">
+          <div class="footer-grid">
+            <div class="footer-brand">
+              <div class="footer-logo">🌤️ WeatherClear</div>
+              <p class="footer-desc">
+                Dự báo thời tiết chính xác. Mua sắm thông minh dựa trên thời tiết thực tế.
+              </p>
+            </div>
+            <div>
+              <div class="footer-col-title">Thời tiết</div>
+              <a href="/pages/forecast.html" class="footer-link">Dự báo hôm nay</a>
+              <a href="/pages/forecast.html#weekly" class="footer-link">Dự báo 7 ngày</a>
+              <a href="/pages/forecast.html#aqi" class="footer-link">Chất lượng không khí</a>
+            </div>
+            <div>
+              <div class="footer-col-title">Cửa hàng</div>
+              <a href="/pages/shop.html?tag=rain" class="footer-link">Đồ mưa</a>
+              <a href="#" class="footer-link">Chính sách đổi trả</a>
+              <a href="#" class="footer-link">Vận chuyển</a>
+            </div>
+            <div>
+              <div class="footer-col-title">Theo dõi</div>
+              <a href="#" class="footer-link">Facebook</a>
+              <a href="https://instagram.com/khue1362" target="_blank" rel="noopener noreferrer" class="footer-link">Instagram</a>
+              <a href="https://zalo.me/0966826531" target="_blank" rel="noopener noreferrer" class="footer-link">Zalo (0966.826.531)</a>
+            </div>
+          </div>
+          <div class="footer-bottom">
+            © 2026 WeatherClear. All rights reserved.
+          </div>
+        </div>
+      </footer>
+    </div>
+  </body>
+  <script>
+  /* Shared weather background theme switcher (Phase 4) */
+  (function() {
+    function getTheme(id, icon) {
+      if (icon) {
+        if (icon.endsWith('n')) return 'theme-night';
+      } else {
+        var h = new Date().getHours();
+        if (h < 6 || h >= 19) return 'theme-night';
+      }
+      if (!id) return 'theme-default';
+      if (id >= 200 && id < 300) return 'theme-rain';
+      if (id >= 300 && id < 600) return 'theme-rain';
+      if (id >= 700 && id < 800) return 'theme-cloudy';
+      if (id === 800)             return 'theme-sunny';
+      if (id > 800)               return 'theme-cloudy';
+      return 'theme-default';
+    }
+    window.addEventListener('weatherThemeUpdate', function(e) {
+      var bg = document.getElementById('weatherBg');
+      if (!bg || !e.detail) return;
+      bg.className = 'weather-bg ' + getTheme(e.detail.weatherId, e.detail.icon);
+    });
+    /* Apply night/default immediately on load */
+    var h = new Date().getHours();
+    var bg = document.getElementById('weatherBg');
+    if (bg) bg.className = 'weather-bg ' + (h < 6 || h >= 19 ? 'theme-night' : 'theme-default');
+  })();
+  </script>
+</html>

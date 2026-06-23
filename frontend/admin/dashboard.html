@@ -1,0 +1,1162 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bảng điều khiển quản trị — WeatherClear</title>
+  <link rel="stylesheet" href="../assets/css/main.css">
+  <link rel="stylesheet" href="../assets/css/admin-theme.css">
+  <style>
+    /* ── Admin Page Layout ──────────────────────────────── */
+    body {
+      margin: 0;
+    }
+    .admin-layout {
+      display: flex;
+      min-height: 100vh;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ── Sidebar ────────────────────────────────────────── */
+    .admin-sidebar {
+      width: 260px;
+      padding: 30px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      flex-shrink: 0;
+    }
+    .admin-logo {
+      font-size: 20px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding-bottom: 20px;
+    }
+    .admin-menu {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+    .admin-menu-item a {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 14px;
+      text-decoration: none;
+      transition: all 0.2s;
+    }
+
+    /* ── Main Content ───────────────────────────────────── */
+    .admin-main {
+      flex: 1;
+      padding: 40px;
+      overflow-y: auto;
+    }
+    .admin-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 32px;
+    }
+    .admin-title h1 {
+      font-size: 26px;
+      font-weight: 800;
+      margin: 0 0 4px;
+    }
+    .admin-title p {
+      font-size: 13px;
+      margin: 0;
+    }
+
+    /* ── Stat Cards ─────────────────────────────────────── */
+    .admin-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 20px;
+      margin-bottom: 32px;
+    }
+    .period-btn.active {
+      background: #38bdf8 !important;
+      color: #ffffff !important;
+      border-color: #38bdf8 !important;
+    }
+    .stat-card {
+      border-radius: 16px;
+      padding: 24px;
+      transition: all 0.2s;
+    }
+    .stat-card:hover {
+      transform: translateY(-2px);
+    }
+    .stat-label {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 8px;
+    }
+    .stat-value {
+      font-size: 24px;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+    .stat-desc {
+      font-size: 12px;
+    }
+
+    /* ── Charts & Tables ────────────────────────────────── */
+    .admin-grid {
+      display: grid;
+      grid-template-columns: 1.6fr 1fr;
+      gap: 24px;
+      margin-bottom: 32px;
+    }
+    .admin-card {
+      border-radius: 16px;
+      padding: 24px;
+    }
+    .admin-card h3 {
+      font-size: 16px;
+      font-weight: 700;
+      margin: 0 0 20px;
+      padding-bottom: 12px;
+    }
+
+    /* SVG Chart */
+    .chart-container {
+      height: 340px;
+      position: relative;
+    }
+    .chart-tooltip {
+      display: none;
+      position: absolute;
+      pointer-events: none;
+      background: rgba(15, 23, 42, 0.85);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 8px;
+      color: #fff;
+      padding: 8px 12px;
+      font-size: 11px;
+      z-index: 100;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+      transform: translate(-50%, -100%);
+      margin-top: -10px;
+      pointer-events: none;
+    }
+    .chart-type-btn.active {
+      background: #38bdf8 !important;
+      color: #ffffff !important;
+      border-color: #38bdf8 !important;
+    }
+
+    /* Table Styles */
+    .admin-table-wrapper {
+      overflow-x: auto;
+    }
+    .admin-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+    .admin-table th, .admin-table td {
+      padding: 14px 16px;
+      font-size: 13px;
+    }
+    .admin-table th {
+      font-weight: 700;
+      text-transform: uppercase;
+      font-size: 11px;
+      letter-spacing: 0.5px;
+    }
+
+    @media (max-width: 1024px) {
+      .admin-stats { grid-template-columns: repeat(2, 1fr); }
+      .admin-grid { grid-template-columns: 1fr; }
+    }
+
+    /* ── Flash Sale CSS ──────────────────────────────────── */
+    .fs-active-card {
+      border-radius: 10px;
+      padding: 14px;
+      position: relative;
+      transition: all 0.2s;
+    }
+    .fs-active-card.category-rain { border-left: 3px solid #00e5ff; }
+    .fs-active-card.category-sunny { border-left: 3px solid #ffaa00; }
+    .fs-active-card.category-cold { border-left: 3px solid #7df9ff; }
+    .fs-active-card.category-all { border-left: 3px solid #80d8ff; }
+
+    .fs-badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .fs-badge.rain { background: rgba(0, 229, 255, 0.15); color: #00e5ff; }
+    .fs-badge.sunny { background: rgba(255, 170, 0, 0.15); color: #ffaa00; }
+    .fs-badge.cold { background: rgba(125, 249, 255, 0.15); color: #7df9ff; }
+    .fs-badge.all { background: rgba(128, 216, 255, 0.15); color: #80d8ff; }
+
+    .fs-countdown {
+      font-family: monospace;
+      font-size: 15px;
+      font-weight: 700;
+      color: #f87171;
+      background: rgba(248, 113, 113, 0.08);
+      border: 1px solid rgba(248, 113, 113, 0.15);
+      border-radius: 6px;
+      padding: 4px 8px;
+      width: fit-content;
+      margin-top: 8px;
+    }
+  </style>
+  <script src="../assets/js/utils/storage.js"></script>
+  <script src="../assets/js/utils/helpers.js"></script>
+  <script src="../assets/js/api/product.js"></script>
+  <script src="../assets/js/api/admin.js"></script>
+  <script src="../assets/js/api/order.js"></script>
+  <script src="../assets/js/api/flashSale.js"></script>
+</head>
+<body>
+<div class="sky-bg"><div class="cloud-layer"></div></div>
+
+<div class="admin-layout">
+  <!-- Sidebar -->
+  <aside class="admin-sidebar">
+    <a href="dashboard.html" class="admin-logo" style="text-decoration: none; color: inherit;">
+      <span>🌤️</span> WeatherClear Admin
+    </a>
+    <ul class="admin-menu">
+      <li class="admin-menu-item active">
+        <a href="dashboard.html">📊 Dashboard Tổng</a>
+      </li>
+      <li class="admin-menu-item">
+        <a href="product.html">📦 Sản phẩm</a>
+      </li>
+      <li class="admin-menu-item">
+        <a href="orders.html">📋 Đơn hàng</a>
+      </li>
+      <li class="admin-menu-item">
+        <a href="users.html">👥 Người dùng</a>
+      </li>
+      <li class="admin-menu-item">
+        <a href="payment-settings.html">⚙️ Cấu hình thanh toán</a>
+      </li>
+      <li class="admin-menu-item">
+        <a href="posts.html">💬 Quản lý bài đăng</a>
+      </li>
+      <li class="admin-menu-item">
+        <a href="support.html">📨 Hỗ trợ khách hàng</a>
+      </li>
+      <li class="admin-menu-item" style="margin-top: 40px; border-top: 1px solid var(--glass-border); padding-top: 20px;">
+        <a href="../index.html">🏠 Về Cửa hàng</a>
+      </li>
+      <li class="admin-menu-item" id="themeToggleLi" style="margin-top: 10px;">
+        <a href="#" id="sidebarThemeToggle" style="display: flex; align-items: center; gap: 12px;">
+          <span id="themeToggleIcon">🌙</span> <span id="themeToggleText">Chế độ tối</span>
+        </a>
+      </li>
+    </ul>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="admin-main">
+    <div class="admin-header">
+      <div class="admin-title">
+        <h1>📊 Bảng điều khiển</h1>
+        <p>Tổng quan hoạt động và doanh thu cửa hàng</p>
+      </div>
+      <div>
+        <button id="btnRefresh" class="btn btn-primary btn-sm" style="display: flex; align-items: center; gap: 8px; font-weight: 600;">
+          🔄 Làm mới dữ liệu
+        </button>
+      </div>
+    </div>
+
+    <!-- Stat cards -->
+    <div class="admin-stats" id="adminStatsContainer">
+      <div class="stat-card"><div class="stat-label">Doanh thu</div><div class="stat-value">--</div></div>
+      <div class="stat-card"><div class="stat-label">Đơn hàng mới</div><div class="stat-value">--</div></div>
+      <div class="stat-card"><div class="stat-label">Sản phẩm</div><div class="stat-value">--</div></div>
+      <div class="stat-card"><div class="stat-label">Người dùng</div><div class="stat-value">--</div></div>
+      <div class="stat-card"><div class="stat-label">Flash Sale</div><div class="stat-value">--</div></div>
+      <div class="stat-card"><div class="stat-label">Đơn lớn nhất</div><div class="stat-value">--</div></div>
+      <div class="stat-card"><div class="stat-label">Đơn nhỏ nhất</div><div class="stat-value">--</div></div>
+      <div class="stat-card"><div class="stat-label">Đơn trung bình</div><div class="stat-value">--</div></div>
+    </div>
+
+    <!-- Charts & Lists -->
+    <div class="admin-grid">
+      <!-- Revenue Chart -->
+      <div class="admin-card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 12px;">
+          <h3 style="margin: 0; padding-bottom: 0;" id="revenueChartTitle">📈 Biểu đồ doanh thu (7 ngày qua)</h3>
+          <div style="display: flex; gap: 16px; align-items: center; flex-wrap: wrap;">
+            <div class="chart-type-selectors" style="display: flex; background: var(--bg-3); border: 1px solid var(--glass-border); border-radius: 8px; padding: 2px;">
+              <button type="button" class="btn btn-ghost btn-sm chart-type-btn active" data-type="bar" style="padding: 4px 10px; font-size: 11px; border-radius: 6px;">📊 Cột</button>
+              <button type="button" class="btn btn-ghost btn-sm chart-type-btn" data-type="area" style="padding: 4px 10px; font-size: 11px; border-radius: 6px;">📈 Vùng</button>
+            </div>
+            <div class="period-selectors" style="display: flex; gap: 8px;">
+              <button type="button" class="btn btn-ghost btn-sm period-btn active" data-period="7d">7 Ngày</button>
+              <button type="button" class="btn btn-ghost btn-sm period-btn" data-period="30d">30 Ngày</button>
+              <button type="button" class="btn btn-ghost btn-sm period-btn" data-period="12m">Tháng</button>
+              <button type="button" class="btn btn-ghost btn-sm period-btn" data-period="year">Năm</button>
+            </div>
+          </div>
+        </div>
+        <div class="chart-container" id="chartContainer" style="position: relative;">
+          <p style="text-align:center; color:var(--text-3); padding-top:100px;">Đang tải dữ liệu biểu đồ...</p>
+        </div>
+        <div id="chartTooltip" class="chart-tooltip"></div>
+      </div>
+
+      <!-- Right Column: Warnings & Top Selling -->
+      <div style="display: flex; flex-direction: column; gap: 24px;">
+        <!-- Out of Stock Warnings -->
+        <div class="admin-card" style="margin: 0; flex: 1;">
+          <h3>⚠️ Cảnh báo hết hàng</h3>
+          <div class="admin-table-wrapper">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Sản phẩm</th>
+                  <th>Kho</th>
+                </tr>
+              </thead>
+              <tbody id="outOfStockContainer">
+                <tr>
+                  <td colspan="2" style="text-align:center; color:var(--text-4);">Đang kiểm tra kho...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Top 5 Best Sellers -->
+        <div class="admin-card" style="margin: 0; flex: 1;">
+          <h3>🏆 Top 5 Sản phẩm bán chạy</h3>
+          <div class="admin-table-wrapper">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Sản phẩm</th>
+                  <th>Đã bán</th>
+                  <th>Kho</th>
+                </tr>
+              </thead>
+              <tbody id="topProductsContainer">
+                <tr>
+                  <td colspan="3" style="text-align:center; color:var(--text-4);">Đang tải dữ liệu...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Flash Sale Management Section -->
+    <div class="admin-card" style="margin-bottom: 24px;">
+      <h3>⚡ Quản lý Flash Sale</h3>
+      <div style="display: grid; grid-template-columns: 1.2fr 1fr; gap: 32px; align-items: start;">
+        
+        <!-- Left: Form -->
+        <form id="flashSaleForm" style="display: flex; flex-direction: column; gap: 16px;">
+          <div class="form-group" style="margin-bottom: 0;">
+            <label class="form-label" for="fsTitle">Tiêu đề Flash Sale</label>
+            <input class="form-input" type="text" id="fsTitle" placeholder="Ví dụ: SĂN DEAL NGÀY MƯA, KHUYẾN MÃI MÙA LẠNH..." required>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+            <div class="form-group" style="margin-bottom: 0;">
+              <label class="form-label" for="fsCategory">Danh mục áp dụng</label>
+              <select class="form-select" id="fsCategory" required>
+                <option value="rain">☔ Rain (Đồ mưa)</option>
+                <option value="sunny">☀️ Sunny (Nắng nóng)</option>
+                <option value="cold">❄️ Cold (Mùa lạnh)</option>
+                <option value="all">🌀 All (Tất cả sản phẩm)</option>
+              </select>
+            </div>
+            
+            <div class="form-group" style="margin-bottom: 0;">
+              <label class="form-label" for="fsDiscount">Giảm giá (%)</label>
+              <input class="form-input" type="number" id="fsDiscount" min="1" max="99" placeholder="10" required>
+            </div>
+          </div>
+
+          <div class="form-group" style="margin-bottom: 0;">
+            <label class="form-label" for="fsEndTime">Thời gian kết thúc</label>
+            <input class="form-input" type="datetime-local" id="fsEndTime" required>
+            
+            <!-- Presets -->
+            <div style="display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap;">
+              <button type="button" class="btn btn-ghost btn-sm preset-btn" data-hours="1">1 giờ</button>
+              <button type="button" class="btn btn-ghost btn-sm preset-btn" data-hours="3">3 giờ</button>
+              <button type="button" class="btn btn-ghost btn-sm preset-btn" data-hours="6">6 giờ</button>
+              <button type="button" class="btn btn-ghost btn-sm preset-btn" data-hours="12">12 giờ</button>
+              <button type="button" class="btn btn-ghost btn-sm preset-btn" data-hours="24">24 giờ</button>
+            </div>
+          </div>
+
+          <div class="form-group" style="margin-bottom: 0; display: flex; align-items: center; gap: 12px;">
+            <label class="form-label" style="margin-bottom: 0; cursor: pointer;" for="fsActive">Kích hoạt ngay</label>
+            <input type="checkbox" id="fsActive" checked style="width: 18px; height: 18px; cursor: pointer; accent-color: var(--primary);">
+          </div>
+
+          <button type="submit" class="btn btn-primary" id="btnSaveFlashSale" style="width: fit-content; padding: 10px 24px;">
+            💾 Lưu cấu hình
+          </button>
+        </form>
+
+        <!-- Right: Current Active Flash Sales & Countdown Preview -->
+        <div style="background: var(--bg-3); border: 1px solid var(--glass-border); border-radius: 12px; padding: 20px; min-height: 100%;">
+          <h4 style="color: var(--text); font-size: 14px; font-weight: 700; margin-top: 0; margin-bottom: 16px; display: flex; align-items: center; gap: 8px;">
+            📋 Chiến dịch đang chạy
+          </h4>
+          <div id="activeFlashSalesList" style="display: flex; flex-direction: column; gap: 16px;">
+            <!-- Rendered by JS -->
+            <div style="text-align: center; color: var(--text-3); font-size: 13px; padding: 20px 0;">
+              Chương trình đang hoạt động sẽ xuất hiện ở đây.
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Recent Orders -->
+    <div class="admin-card">
+      <h3>📋 Đơn hàng gần đây</h3>
+      <div class="admin-table-wrapper">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Mã Đơn</th>
+              <th>Khách hàng</th>
+              <th>Phương thức</th>
+              <th>Tổng tiền</th>
+              <th>Trạng thái</th>
+              <th>Ngày đặt</th>
+            </tr>
+          </thead>
+          <tbody id="recentOrdersContainer">
+            <tr>
+              <td colspan="6" style="text-align:center; color:var(--text-4);">Đang tải danh sách đơn hàng...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  // Check admin role
+  if (!WS.isLoggedIn() || !WS.isAdmin()) {
+    WS.toast('Bạn không có quyền truy cập trang quản trị!', 'error');
+    setTimeout(function () { window.location.href = WS.toAppPath ? WS.toAppPath('/index.html') : '/index.html'; }, 1000);
+    return;
+  }
+
+  function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+  var currentPeriod = '7d';
+  var currentChartType = 'bar';
+
+  function initDashboard() {
+    loadStats();
+    loadChartData('7d');
+    loadRecentOrders();
+    loadOutOfStockProducts();
+    loadTopProducts();
+    initFlashSalePanel();
+    initPeriodSelectors();
+    initChartTypeSelectors();
+  }
+
+  function initPeriodSelectors() {
+    var btns = document.querySelectorAll('.period-btn');
+    btns.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        btns.forEach(function (b) { b.classList.remove('active'); });
+        btn.classList.add('active');
+        var period = btn.getAttribute('data-period');
+        loadChartData(period);
+      });
+    });
+  }
+
+  function initChartTypeSelectors() {
+    var btns = document.querySelectorAll('.chart-type-btn');
+    btns.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        btns.forEach(function (b) { b.classList.remove('active'); });
+        btn.classList.add('active');
+        currentChartType = btn.getAttribute('data-type');
+        loadChartData(currentPeriod);
+      });
+    });
+  }
+
+  var countdownTimers = [];
+
+  function initFlashSalePanel() {
+    // Preset buttons
+    document.querySelectorAll('.preset-btn').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        var hours = parseInt(btn.getAttribute('data-hours'), 10);
+        var now = new Date();
+        now.setHours(now.getHours() + hours);
+        
+        var localTime = now.getFullYear() + '-' +
+          String(now.getMonth() + 1).padStart(2, '0') + '-' +
+          String(now.getDate()).padStart(2, '0') + 'T' +
+          String(now.getHours()).padStart(2, '0') + ':' +
+          String(now.getMinutes()).padStart(2, '0');
+        document.getElementById('fsEndTime').value = localTime;
+      });
+    });
+
+    // Form submit
+    var fsForm = document.getElementById('flashSaleForm');
+    if (fsForm) {
+      fsForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        var title = document.getElementById('fsTitle').value.trim();
+        var category = document.getElementById('fsCategory').value;
+        var discount = parseInt(document.getElementById('fsDiscount').value, 10);
+        var endTime = document.getElementById('fsEndTime').value;
+        var active = document.getElementById('fsActive').checked;
+
+        if (!title || !category || isNaN(discount) || !endTime) {
+          WS.toast('Vui lòng điền đầy đủ các thông tin bắt buộc!', 'warning');
+          return;
+        }
+
+        var btnSubmit = document.getElementById('btnSaveFlashSale');
+        btnSubmit.disabled = true;
+        btnSubmit.textContent = 'Đang xử lý...';
+
+        WS.upsertFlashSale({
+          title: title,
+          category: category,
+          discount: discount,
+          endTime: new Date(endTime).toISOString(),
+          active: active
+        })
+        .then(function(res) {
+          if (res && res.success) {
+            WS.toast('Cập nhật Flash Sale thành công! ⚡');
+            fsForm.reset();
+            loadActiveFlashSales();
+          } else {
+            WS.toast(res.message || 'Lỗi lưu dữ liệu', 'error');
+          }
+          btnSubmit.disabled = false;
+          btnSubmit.textContent = '💾 Lưu cấu hình';
+        })
+        .catch(function(err) {
+          WS.toast(err.message || 'Lỗi kết nối máy chủ', 'error');
+          btnSubmit.disabled = false;
+          btnSubmit.textContent = '💾 Lưu cấu hình';
+        });
+      });
+    }
+
+    loadActiveFlashSales();
+  }
+
+  function loadActiveFlashSales() {
+    countdownTimers.forEach(clearInterval);
+    countdownTimers = [];
+
+    WS.getActiveFlashSales()
+      .then(function(res) {
+        var container = document.getElementById('activeFlashSalesList');
+        if (!container) return;
+
+        if (!res || !res.success || !res.sales || !res.sales.length) {
+          container.innerHTML = 
+            '<div style="text-align: center; color: var(--text-3); font-size: 13px; padding: 20px 0;">' +
+              'Chưa có chương trình Flash Sale nào hoạt động.' +
+            '</div>';
+          return;
+        }
+
+        container.innerHTML = res.sales.map(function(s) {
+          var catLabel = s.category === 'rain' ? '☔ Đồ mưa' :
+                         s.category === 'sunny' ? '☀️ Nắng nóng' :
+                         s.category === 'cold' ? '❄️ Mùa lạnh' : '🌀 Tất cả';
+          
+          return '<div class="fs-active-card category-' + s.category + '" id="sale-' + s._id + '">' +
+            '<div style="display: flex; justify-content: space-between; align-items: flex-start;">' +
+              '<div>' +
+                '<span class="fs-badge ' + s.category + '">' + catLabel + '</span>' +
+                '<div style="font-weight: 700; color: var(--text); font-size: 14px; margin-bottom: 4px;">' + esc(s.title) + '</div>' +
+                '<div style="font-size: 12px; color: var(--text-2);">Giảm giá: <strong style="color: var(--primary); font-size: 13px;">' + s.discount + '%</strong></div>' +
+              '</div>' +
+              '<button type="button" class="btn btn-ghost btn-sm deactivate-fs-btn" data-id="' + s._id + '" style="padding: 4px 8px; font-size: 11px; border-color: rgba(248,113,113,0.2); color: #f87171;">Tắt</button>' +
+            '</div>' +
+            '<div class="fs-countdown" id="countdown-' + s._id + '" data-end="' + s.endTime + '">--:--:--</div>' +
+          '</div>';
+        }).join('');
+
+        // Bind click on turn off buttons
+        container.querySelectorAll('.deactivate-fs-btn').forEach(function(btn) {
+          btn.addEventListener('click', function() {
+            var id = btn.getAttribute('data-id');
+            btn.disabled = true;
+            btn.textContent = '...';
+
+            WS.deactivateFlashSale(id)
+              .then(function(res) {
+                if (res && res.success) {
+                  WS.toast('Đã tắt chương trình Flash Sale! ⚡');
+                  loadActiveFlashSales();
+                } else {
+                  WS.toast(res.message || 'Lỗi khi deactive', 'error');
+                  btn.disabled = false;
+                  btn.textContent = 'Tắt';
+                }
+              })
+              .catch(function(err) {
+                WS.toast(err.message || 'Lỗi máy chủ', 'error');
+                btn.disabled = false;
+                btn.textContent = 'Tắt';
+              });
+          });
+        });
+
+        // Setup ticking countdowns
+        res.sales.forEach(function(s) {
+          var el = document.getElementById('countdown-' + s._id);
+          if (!el) return;
+          var endTime = new Date(s.endTime).getTime();
+
+          var timer = setInterval(function() {
+            var now = new Date().getTime();
+            var diff = endTime - now;
+
+            if (diff <= 0) {
+              clearInterval(timer);
+              el.textContent = 'Đã kết thúc';
+              el.style.color = 'var(--text-4)';
+              return;
+            }
+
+            var hrs = Math.floor(diff / (1000 * 60 * 60));
+            var mins = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+            var secs = Math.floor((diff % (1000 * 60)) / 1000);
+
+            el.textContent = 
+              String(hrs).padStart(2, '0') + ':' + 
+              String(mins).padStart(2, '0') + ':' + 
+              String(secs).padStart(2, '0');
+          }, 1000);
+
+          countdownTimers.push(timer);
+        });
+      })
+      .catch(function(err) {
+        console.error('Error loading active flash sales:', err);
+      });
+  }
+
+  function loadStats() {
+    WS.getAdminStats()
+      .then(function (res) {
+        if (!res || !res.success) return;
+        var stats = res.stats;
+        var container = document.getElementById('adminStatsContainer');
+        if (!container) return;
+        container.innerHTML =
+          '<div class="stat-card">' +
+            '<div class="stat-label">Doanh thu</div>' +
+            '<div class="stat-value" style="color:var(--success);">' + WS.formatPrice(stats.totalRevenue || 0) + '</div>' +
+            '<div class="stat-desc">Tổng doanh thu hệ thống</div>' +
+          '</div>' +
+          '<div class="stat-card">' +
+            '<div class="stat-label">Đơn hàng mới</div>' +
+            '<div class="stat-value">' + (stats.todayOrders || 0) + '</div>' +
+            '<div class="stat-desc">Hôm nay (Tổng: ' + (stats.totalOrders || 0) + ')</div>' +
+          '</div>' +
+          '<div class="stat-card">' +
+            '<div class="stat-label">Sản phẩm</div>' +
+            '<div class="stat-value">' + (stats.totalProducts || 0) + '</div>' +
+            '<div class="stat-desc">Sản phẩm hoạt động</div>' +
+          '</div>' +
+          '<div class="stat-card">' +
+            '<div class="stat-label">Người dùng</div>' +
+            '<div class="stat-value">' + (stats.totalUsers || 0) + '</div>' +
+            '<div class="stat-desc">Hôm nay: ' + (stats.todayUsers || 0) + '</div>' +
+          '</div>' +
+          '<div class="stat-card">' +
+            '<div class="stat-label">Flash Sale</div>' +
+            '<div class="stat-value" style="color:var(--warning);">' + (stats.activeFlashSales || 0) + '</div>' +
+            '<div class="stat-desc">Chiến dịch đang hoạt động</div>' +
+          '</div>' +
+          '<div class="stat-card">' +
+            '<div class="stat-label">Đơn lớn nhất</div>' +
+            '<div class="stat-value" style="color:var(--primary);">' + WS.formatPrice(stats.maxOrderValue || 0) + '</div>' +
+            '<div class="stat-desc">Giá trị đơn hàng lớn nhất</div>' +
+          '</div>' +
+          '<div class="stat-card">' +
+            '<div class="stat-label">Đơn nhỏ nhất</div>' +
+            '<div class="stat-value" style="color:var(--primary);">' + WS.formatPrice(stats.minOrderValue || 0) + '</div>' +
+            '<div class="stat-desc">Giá trị đơn hàng nhỏ nhất</div>' +
+          '</div>' +
+          '<div class="stat-card">' +
+            '<div class="stat-label">Đơn trung bình</div>' +
+            '<div class="stat-value" style="color:var(--primary);">' + WS.formatPrice(stats.avgOrderValue || 0) + '</div>' +
+            '<div class="stat-desc">Giá trị đơn hàng trung bình</div>' +
+          '</div>';
+      })
+      .catch(function (err) {
+        console.error('Error loading stats:', err);
+      });
+  }
+
+  function loadChartData(period) {
+    period = period || currentPeriod;
+    currentPeriod = period;
+
+    var titles = {
+      '7d': '📈 Biểu đồ doanh thu (7 ngày qua)',
+      '30d': '📈 Biểu đồ doanh thu (30 ngày qua)',
+      '12m': '📈 Biểu đồ doanh thu (12 tháng qua)',
+      'year': '📈 Biểu đồ doanh thu (Theo năm)'
+    };
+    var titleEl = document.getElementById('revenueChartTitle');
+    if (titleEl) titleEl.textContent = titles[period] || titles['7d'];
+
+    WS.getAdminRevenue(period)
+      .then(function (res) {
+        var chartContainer = document.getElementById('chartContainer');
+        if (!chartContainer) return;
+
+        if (!res || !res.success || !res.data) {
+          chartContainer.innerHTML =
+            '<p style="text-align:center; color:var(--text-4); padding-top:100px;">Chưa có dữ liệu doanh thu</p>';
+          return;
+        }
+
+        // Padding data client-side
+        var chartData = [];
+        if (period === '7d' || period === '30d') {
+          var daysCount = period === '7d' ? 7 : 30;
+          var dates = [];
+          for (var i = daysCount - 1; i >= 0; i--) {
+            var d = new Date();
+            d.setDate(d.getDate() - i);
+            var yyyy = d.getFullYear();
+            var mm = String(d.getMonth() + 1).padStart(2, '0');
+            var dd = String(d.getDate()).padStart(2, '0');
+            dates.push(yyyy + '-' + mm + '-' + dd);
+          }
+          
+          var apiMap = {};
+          res.data.forEach(function(item) {
+            apiMap[item._id] = item;
+          });
+          
+          chartData = dates.map(function(dateStr) {
+            return {
+              _id: dateStr,
+              revenue: apiMap[dateStr] ? apiMap[dateStr].revenue : 0,
+              orders: apiMap[dateStr] ? apiMap[dateStr].orders : 0
+            };
+          });
+        } else if (period === '12m') {
+          var months = [];
+          var currentMonth = new Date().getMonth();
+          var currentYear = new Date().getFullYear();
+          for (var m = 0; m <= currentMonth; m++) {
+            var mm = String(m + 1).padStart(2, '0');
+            months.push(currentYear + '-' + mm);
+          }
+          
+          var apiMap = {};
+          res.data.forEach(function(item) {
+            apiMap[item._id] = item;
+          });
+          
+          chartData = months.map(function(monthStr) {
+            return {
+              _id: monthStr,
+              revenue: apiMap[monthStr] ? apiMap[monthStr].revenue : 0,
+              orders: apiMap[monthStr] ? apiMap[monthStr].orders : 0
+            };
+          });
+        } else {
+          // year
+          chartData = res.data;
+        }
+
+        if (!chartData.length) {
+          chartContainer.innerHTML =
+            '<p style="text-align:center; color:var(--text-4); padding-top:100px;">Chưa có dữ liệu doanh thu</p>';
+          return;
+        }
+
+        var maxRevenue = Math.max.apply(Math, chartData.map(function(d){ return d.revenue; })) || 1;
+        
+        var svgWidth = 800;
+        var svgHeight = 320;
+        var paddingLeft = 75;
+        var paddingRight = 25;
+        var paddingTop = 40;
+        var paddingBottom = 50;
+        
+        var chartWidth = svgWidth - paddingLeft - paddingRight;
+        var chartHeight = svgHeight - paddingTop - paddingBottom;
+
+        var slotWidth = chartWidth / chartData.length;
+        var barWidth = slotWidth - 12;
+        if (barWidth > 36) barWidth = 36;
+        if (barWidth < 6) barWidth = 6;
+
+        // Draw horizontal grid lines and Y axis levels
+        var gridHtml = '';
+        var levels = [0, 0.25, 0.5, 0.75, 1];
+        levels.forEach(function(lvl) {
+          var y = paddingTop + chartHeight * (1 - lvl);
+          var val = maxRevenue * lvl;
+          var formattedVal = '0';
+          if (val >= 1000000) {
+            formattedVal = (val / 1000000).toFixed(1) + 'M';
+          } else if (val >= 1000) {
+            formattedVal = (val / 1000).toFixed(0) + 'K';
+          } else if (val > 0) {
+            formattedVal = Math.round(val).toString();
+          }
+          
+          gridHtml += '<line x1="' + paddingLeft + '" y1="' + y + '" x2="' + (svgWidth - paddingRight) + '" y2="' + y + '" stroke="var(--glass-border)" stroke-dasharray="4,4" stroke-width="1"></line>';
+          gridHtml += '<text x="' + (paddingLeft - 10) + '" y="' + (y + 4) + '" fill="var(--text-3)" font-size="10" text-anchor="end">' + formattedVal + '</text>';
+        });
+
+        // Draw vertical grid lines to divide chart into column slots
+        chartData.forEach(function(d, i) {
+          if (i > 0) {
+            var lineX = paddingLeft + i * slotWidth;
+            gridHtml += '<line x1="' + lineX + '" y1="' + paddingTop + '" x2="' + lineX + '" y2="' + (svgHeight - paddingBottom) + '" stroke="var(--glass-border)" stroke-dasharray="3,3" stroke-width="1"></line>';
+          }
+        });
+        
+        // Draw chart content
+        var mainChartHtml = '';
+        var highlightsHtml = '';
+        var interactionHtml = '';
+        var labelsHtml = '';
+
+        var points = [];
+
+        chartData.forEach(function (d, i) {
+          var slotCenter = paddingLeft + i * slotWidth + (slotWidth / 2);
+          var x = slotCenter - (barWidth / 2);
+          var pct = d.revenue / maxRevenue;
+          var h = pct * chartHeight;
+          var y = svgHeight - paddingBottom - h;
+          
+          var labelDate = d._id;
+          if (period === '7d' || period === '30d') {
+            if (d._id.length === 10) {
+              var parts = d._id.split('-');
+              labelDate = parts[2] + '-' + parts[1]; // DD-MM
+            }
+          } else if (period === '12m') {
+            if (d._id.length === 7) {
+              var parts = d._id.split('-');
+              labelDate = parts[1] + '/' + parts[0]; // MM/YYYY
+            }
+          }
+          
+          var showLabel = true;
+          if (period === '30d' && i % 3 !== 0) showLabel = false;
+          
+          if (showLabel) {
+            labelsHtml += '<text x="' + slotCenter + '" y="' + (svgHeight - paddingBottom + 22) + '" fill="var(--text-3)" font-size="9" text-anchor="middle">' + labelDate + '</text>';
+          }
+
+          // Build highlight bands
+          highlightsHtml += '<rect id="chart-highlight-' + i + '" x="' + (paddingLeft + i * slotWidth) + '" y="' + paddingTop + '" width="' + slotWidth + '" height="' + chartHeight + '" fill="#38bdf8" opacity="0" pointer-events="none" style="transition: opacity 0.15s ease;"></rect>';
+
+          // Build interaction zones
+          interactionHtml += '<rect class="chart-interaction-zone" data-index="' + i + '" data-date="' + d._id + '" data-revenue="' + d.revenue + '" data-orders="' + d.orders + '" x="' + (paddingLeft + i * slotWidth) + '" y="' + paddingTop + '" width="' + slotWidth + '" height="' + chartHeight + '" fill="transparent" style="cursor: pointer;"></rect>';
+
+          if (currentChartType === 'bar') {
+            // Color based on performance relative to max
+            var fillGrad = 'url(#gradLow)';
+            if (pct >= 0.75) {
+              fillGrad = 'url(#gradHigh)';
+            } else if (pct >= 0.4) {
+              fillGrad = 'url(#gradMid)';
+            }
+            
+            mainChartHtml += '<g class="bar-group">' +
+              '<rect id="chart-bar-' + i + '" x="' + x + '" y="' + y + '" width="' + barWidth + '" height="' + h + '" fill="' + fillGrad + '" rx="8" ry="8" stroke="rgba(255, 255, 255, 0.4)" stroke-width="1" style="transition: stroke 0.15s ease, stroke-width 0.15s ease;"></rect>' +
+              '</g>';
+          } else {
+            // Store coordinates for Area Chart
+            points.push({ x: slotCenter, y: y });
+          }
+        });
+
+        if (currentChartType === 'area') {
+          var areaPathHtml = '';
+          var linePathHtml = '';
+          var markersHtml = '';
+          
+          if (points.length > 0) {
+            if (points.length === 1) {
+              markersHtml += '<circle id="chart-point-0" cx="' + points[0].x + '" cy="' + points[0].y + '" r="6" fill="#fff" stroke="#38bdf8" stroke-width="3" class="chart-point"></circle>';
+            } else {
+              var lineD = 'M ' + points[0].x + ' ' + points[0].y;
+              for (var i = 1; i < points.length; i++) {
+                lineD += ' L ' + points[i].x + ' ' + points[i].y;
+              }
+              var areaD = lineD + ' L ' + points[points.length - 1].x + ' ' + (svgHeight - paddingBottom) + 
+                                   ' L ' + points[0].x + ' ' + (svgHeight - paddingBottom) + ' Z';
+              
+              areaPathHtml = '<path d="' + areaD + '" fill="url(#areaGrad)"></path>';
+              linePathHtml = '<path d="' + lineD + '" fill="none" stroke="#38bdf8" stroke-width="3"></path>';
+              
+              points.forEach(function(pt, i) {
+                markersHtml += '<circle id="chart-point-' + i + '" cx="' + pt.x + '" cy="' + pt.y + '" r="5" fill="#fff" stroke="#38bdf8" stroke-width="2" class="chart-point" style="transition: r 0.15s ease, stroke-width 0.15s ease;"></circle>';
+              });
+            }
+          }
+          mainChartHtml = areaPathHtml + linePathHtml + markersHtml;
+        }
+
+        var svgHtml =
+          '<svg viewBox="0 0 ' + svgWidth + ' ' + svgHeight + '" style="width:100%; height:100%;">' +
+            '<defs>' +
+              '<linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">' +
+                '<stop offset="0%" stop-color="#38bdf8" stop-opacity="0.4"></stop>' +
+                '<stop offset="100%" stop-color="#38bdf8" stop-opacity="0"></stop>' +
+              '</linearGradient>' +
+              '<linearGradient id="gradHigh" x1="0" y1="0" x2="0" y2="1">' +
+                '<stop offset="0%" stop-color="#10B981"></stop>' +
+                '<stop offset="100%" stop-color="#059669" stop-opacity="0.4"></stop>' +
+              '</linearGradient>' +
+              '<linearGradient id="gradMid" x1="0" y1="0" x2="0" y2="1">' +
+                '<stop offset="0%" stop-color="#3b82f6"></stop>' +
+                '<stop offset="100%" stop-color="#1d4ed8" stop-opacity="0.4"></stop>' +
+              '</linearGradient>' +
+              '<linearGradient id="gradLow" x1="0" y1="0" x2="0" y2="1">' +
+                '<stop offset="0%" stop-color="#fb7185"></stop>' +
+                '<stop offset="100%" stop-color="#e11d48" stop-opacity="0.4"></stop>' +
+              '</linearGradient>' +
+            '</defs>' +
+            gridHtml +
+            highlightsHtml +
+            mainChartHtml +
+            labelsHtml +
+            interactionHtml +
+          '</svg>';
+
+        chartContainer.innerHTML = svgHtml;
+        
+        // Attach Tooltip event listeners
+        var tooltipEl = document.getElementById('chartTooltip');
+        var zones = chartContainer.querySelectorAll('.chart-interaction-zone');
+        zones.forEach(function(zone) {
+          zone.addEventListener('mouseenter', function(e) {
+            var idx = zone.getAttribute('data-index');
+            var date = zone.getAttribute('data-date');
+            var revenue = parseFloat(zone.getAttribute('data-revenue') || 0);
+            var orders = zone.getAttribute('data-orders') || 0;
+            
+            // Highlight band
+            var highlight = document.getElementById('chart-highlight-' + idx);
+            if (highlight) highlight.setAttribute('opacity', '0.08');
+            
+            // Highlight point
+            var point = document.getElementById('chart-point-' + idx);
+            if (point) {
+              point.setAttribute('r', '8');
+              point.setAttribute('stroke-width', '4');
+            }
+            
+            // Highlight bar
+            var bar = document.getElementById('chart-bar-' + idx);
+            if (bar) {
+              bar.setAttribute('stroke', '#38bdf8');
+              bar.setAttribute('stroke-width', '2');
+            }
+            
+            tooltipEl.innerHTML = 
+              '<div style="font-weight:700; margin-bottom:4px; color:rgba(255,255,255,0.7);">' + date + '</div>' +
+              '<div style="font-size:14px; font-weight:800; color:#10B981;">' + WS.formatPrice(revenue) + '</div>' +
+              '<div style="font-size:11px; margin-top:2px; color:rgba(255,255,255,0.6);">Đơn hàng: ' + orders + '</div>';
+            tooltipEl.style.display = 'block';
+          });
+          
+          zone.addEventListener('mousemove', function(e) {
+            var rect = chartContainer.getBoundingClientRect();
+            var x = e.clientX - rect.left;
+            var y = e.clientY - rect.top;
+            tooltipEl.style.left = x + 'px';
+            tooltipEl.style.top = y + 'px';
+          });
+          
+          zone.addEventListener('mouseleave', function() {
+            var idx = zone.getAttribute('data-index');
+            var highlight = document.getElementById('chart-highlight-' + idx);
+            if (highlight) highlight.setAttribute('opacity', '0');
+            
+            var point = document.getElementById('chart-point-' + idx);
+            if (point) {
+              point.setAttribute('r', '5');
+              point.setAttribute('stroke-width', '2');
+            }
+            
+            var bar = document.getElementById('chart-bar-' + idx);
+            if (bar) {
+              bar.setAttribute('stroke', 'rgba(255, 255, 255, 0.4)');
+              bar.setAttribute('stroke-width', '1');
+            }
+            
+            tooltipEl.style.display = 'none';
+          });
+        });
+      })
+      .catch(function (err) {
+        console.error('Error loading chart:', err);
+      });
+  }
+
+  function loadRecentOrders() {
+    WS.getAllOrders({ limit: 5 })
+      .then(function (res) {
+        var container = document.getElementById('recentOrdersContainer');
+        if (!res || !res.success || !res.orders || !res.orders.length) {
+          container.innerHTML = '<tr><td colspan="6" style="text-align:center; color:var(--text-4);">Chưa có đơn hàng nào</td></tr>';
+          return;
+        }
+
+        container.innerHTML = res.orders.map(function (o) {
+          var statusClass = 'badge badge-' + o.status;
+          var statusMap = { pending: 'Chờ xử lý', processing: 'Đang xử lý', shipped: 'Đang giao', delivered: 'Đã giao', cancelled: 'Đã hủy' };
+          var pMethodMap = { cod: '💵 COD', banking: '🏦 CK', momo: '🔮 MoMo' };
+
+          return '<tr>' +
+            '<td><strong style="color:var(--text);">' + o.orderCode + '</strong></td>' +
+            '<td>' + esc(o.shippingAddress.fullName) + '</td>' +
+            '<td>' + (pMethodMap[o.paymentMethod] || o.paymentMethod) + '</td>' +
+            '<td><strong style="color:var(--primary);">' + WS.formatPrice(o.totalPrice) + '</strong></td>' +
+            '<td><span class="' + statusClass + '">' + (statusMap[o.status] || o.status) + '</span></td>' +
+            '<td>' + WS.formatDate(o.createdAt) + '</td>' +
+          '</tr>';
+        }).join('');
+      })
+      .catch(function () {
+        document.getElementById('recentOrdersContainer').innerHTML = '<tr><td colspan="6" style="text-align:center; color:#e74c3c;">Lỗi tải đơn hàng</td></tr>';
+      });
+  }
+
+  function loadOutOfStockProducts() {
+    WS.getProducts({ limit: 100 })
+      .then(function (res) {
+        var container = document.getElementById('outOfStockContainer');
+        if (!res || !res.success || !res.products) return;
+
+        var lowStock = res.products.filter(function (p) { return p.stock < 10; });
+        if (!lowStock.length) {
+          container.innerHTML = '<tr><td colspan="2" style="text-align:center; color:var(--success); font-weight:600;">✅ Tất cả sản phẩm đều còn hàng</td></tr>';
+          return;
+        }
+
+        container.innerHTML = lowStock.slice(0, 8).map(function (p) {
+          var stockText = p.stock === 0 
+            ? '<span style="color:#e74c3c; font-weight:700;">Hết hàng</span>' 
+            : '<span style="color:#f39c12; font-weight:700;">Chỉ còn ' + p.stock + '</span>';
+          return '<tr>' +
+            '<td>' + esc(p.name) + '</td>' +
+            '<td>' + stockText + '</td>' +
+          '</tr>';
+        }).join('');
+      })
+      .catch(function () {
+        document.getElementById('outOfStockContainer').innerHTML = '<tr><td colspan="2" style="text-align:center; color:#e74c3c;">Lỗi tải kho hàng</td></tr>';
+      });
+  }
+
+  function loadTopProducts() {
+    WS.getTopProducts()
+      .then(function (res) {
+        var container = document.getElementById('topProductsContainer');
+        if (!container) return;
+        if (!res || !res.success || !res.products || !res.products.length) {
+          container.innerHTML = '<tr><td colspan="3" style="text-align:center; color:var(--text-4);">Chưa có dữ liệu sản phẩm</td></tr>';
+          return;
+        }
+
+        container.innerHTML = res.products.map(function (p) {
+          return '<tr>' +
+            '<td style="display:flex; align-items:center; gap:8px;">' +
+              '<img src="' + (p.images && p.images[0] ? p.images[0] : '../assets/images/placeholder.png') + '" style="width:32px; height:32px; border-radius:4px; object-fit:cover; margin-right:8px;">' +
+              '<div style="font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:140px;">' + esc(p.name) + '</div>' +
+            '</td>' +
+            '<td><strong style="color:var(--success);">' + p.sold + '</strong></td>' +
+            '<td>' + p.stock + '</td>' +
+          '</tr>';
+        }).join('');
+      })
+      .catch(function () {
+        var container = document.getElementById('topProductsContainer');
+        if (container) {
+          container.innerHTML = '<tr><td colspan="3" style="text-align:center; color:#e74c3c;">Lỗi tải sản phẩm bán chạy</td></tr>';
+        }
+      });
+  }
+
+  // Bind Refresh Button
+  var btnRefresh = document.getElementById('btnRefresh');
+  if (btnRefresh) {
+    btnRefresh.addEventListener('click', function() {
+      btnRefresh.disabled = true;
+      var originalText = btnRefresh.innerHTML;
+      btnRefresh.innerHTML = '🔄 Đang làm mới...';
+      
+      // Load everything
+      loadStats();
+      loadChartData(currentPeriod);
+      loadRecentOrders();
+      loadOutOfStockProducts();
+      loadTopProducts();
+      loadActiveFlashSales();
+      
+      setTimeout(function() {
+        btnRefresh.disabled = false;
+        btnRefresh.innerHTML = originalText;
+        WS.toast('Đã làm mới dữ liệu thành công! ⚡');
+      }, 800);
+    });
+  }
+
+  // Initial load
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initDashboard);
+  } else { initDashboard(); }
+}());
+</script>
+</body>
+</html>

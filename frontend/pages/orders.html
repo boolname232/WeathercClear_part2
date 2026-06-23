@@ -1,0 +1,726 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lịch sử đơn hàng — WeatherClear</title>
+  <link rel="stylesheet" href="../assets/css/main.css">
+  <link rel="stylesheet" href="../assets/css/navbar.css">
+  <link rel="stylesheet" href="../assets/css/shop-theme.css">
+  <style>
+    /* ── Orders Page Layout ───────────────────────────── */
+    .orders-page { position:relative; z-index:1; padding-bottom:60px; min-height:100vh; }
+
+    .orders-hero {
+      background: #111113;
+      border-bottom: 1px solid #27272a;
+      padding: 32px 0 28px;
+    }
+    .orders-hero h1 { font-size:26px; font-weight:800; color:#fff; margin-bottom:6px; }
+    .orders-hero p  { font-size:13px; color:var(--text-3); }
+
+    /* ── Filter Tabs ─────────────────────────────────── */
+    .orders-filter {
+      background: rgba(9, 9, 11, 0.85);
+      backdrop-filter: blur(12px) saturate(180%);
+      border-bottom: 1px solid #27272a;
+      padding: 14px 0;
+      position: sticky; top: 60px; z-index: 90;
+    }
+    .filter-chips { display: flex; gap: 8px; flex-wrap: wrap; }
+    .chip {
+      padding: 7px 16px; border-radius: 20px; font-size: 12px; font-weight: 600;
+      border: 1px solid #27272a; background: transparent;
+      color: var(--text-2); cursor: pointer; transition: all .2s;
+      font-family: 'Be Vietnam Pro', sans-serif; white-space: nowrap;
+    }
+    .chip:hover { background: #1c1c1e; border-color: #52525b; color: var(--text); }
+    .chip.active {
+      background: rgba(56, 189, 248, 0.1);
+      border-color: #38bdf8;
+      color: #7dd3fc;
+    }
+
+    /* ── Orders Container ─────────────────────────────── */
+    .orders-container {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 28px 20px 60px;
+    }
+
+    /* ── Order Card ───────────────────────────────────── */
+    .order-card {
+      background: #111113;
+      border: 1px solid #27272a;
+      border-radius: 12px;
+      padding: 0;
+      margin-bottom: 16px;
+      overflow: hidden;
+      transition: all 0.2s ease;
+      animation: fadeUp 0.45s ease forwards;
+      opacity: 0;
+    }
+    .order-card:hover {
+      border-color: #3f3f46;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+    }
+
+    .order-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 16px 20px;
+      border-bottom: 1px solid #27272a;
+      flex-wrap: wrap; gap: 8px;
+    }
+    .order-header-left {
+      display: flex; align-items: center; gap: 12px;
+    }
+    .order-id {
+      font-size: 14px; font-weight: 700; color: var(--text);
+    }
+    .order-date {
+      font-size: 11px; color: var(--text-3);
+    }
+
+    /* Status badges */
+    .status-badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 4px 12px; border-radius: 999px;
+      font-size: 11px; font-weight: 500;
+      letter-spacing: 0.3px;
+    }
+    .status-pending {
+      background: rgba(251, 146, 60, 0.1); color: #fb923c;
+      border: 1px solid rgba(251, 146, 60, 0.2);
+    }
+    .status-shipped, .status-shipping {
+      background: rgba(56, 189, 248, 0.1); color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.2);
+    }
+    .status-delivered {
+      background: rgba(74, 222, 128, 0.1); color: #4ade80;
+      border: 1px solid rgba(74, 222, 128, 0.2);
+    }
+    .status-cancelled {
+      background: rgba(248, 113, 113, 0.1); color: #f87171;
+      border: 1px solid rgba(248, 113, 113, 0.2);
+    }
+
+    .order-body { padding: 14px 20px; }
+    .order-item {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(255,255,255,.04);
+    }
+    .order-item:last-child { border-bottom: none; }
+    .order-item-name {
+      font-size: 13px; color: var(--text-2); font-weight: 500;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .order-item-name .item-icon {
+      width: 32px; height: 32px; border-radius: 8px;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid #27272a;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px; flex-shrink: 0;
+    }
+    .order-item-price {
+      font-size: 13px; color: var(--text-2); font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .order-footer {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 20px;
+      border-top: 1px solid #27272a;
+      background: rgba(255,255,255,.02);
+    }
+    .order-total-label {
+      font-size: 12px; color: var(--text-3); font-weight: 500;
+    }
+    .order-total {
+      font-size: 18px; font-weight: 800; color: #38bdf8;
+    }
+
+    /* ── Empty State ──────────────────────────────────── */
+    .orders-empty {
+      text-align: center; padding: 60px 20px;
+      color: var(--text-3); font-size: 15px;
+    }
+    .orders-empty .empty-icon { font-size: 56px; margin-bottom: 16px; }
+    .orders-empty p { margin-bottom: 20px; }
+    .orders-empty a {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 10px 24px; border-radius: 10px;
+      background: #38bdf8;
+      color: #09090b; font-size: 13px; font-weight: 600;
+      transition: all 0.2s ease;
+    }
+    .orders-empty a:hover { background: #7dd3fc; box-shadow: 0 0 20px rgba(56, 189, 248, 0.25); }
+
+    /* ── Stats Row ────────────────────────────────────── */
+    .orders-stats {
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      gap: 12px; margin-bottom: 24px;
+    }
+    .stat-card {
+      background: #111113;
+      border: 1px solid #27272a;
+      border-radius: 12px;
+      padding: 16px; text-align: center;
+      transition: all 0.2s ease;
+    }
+    .stat-card:hover {
+      border-color: #3f3f46;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+    }
+    .stat-value {
+      font-size: 24px; font-weight: 300; color: #fafafa;
+      margin-bottom: 2px;
+    }
+    .stat-label {
+      font-size: 11px; color: var(--text-3); font-weight: 600;
+      text-transform: uppercase; letter-spacing: 0.5px;
+    }
+
+    @media (max-width: 640px) {
+      .orders-container { padding: 20px 16px 40px; }
+      .orders-stats { grid-template-columns: repeat(2, 1fr); }
+      .order-header { padding: 12px 16px; }
+      .order-body { padding: 10px 16px; }
+      .order-footer { padding: 12px 16px; }
+    }
+
+    /* ── Weather Alert Bar ──────────────────────────── */
+    .weather-alert-bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 20px;
+      background: rgba(56, 189, 248, 0.08) !important;
+      border: 1px solid rgba(56, 189, 248, 0.15) !important;
+      border-radius: 14px;
+      margin-bottom: 20px;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    .wab-icon {
+      font-size: 20px;
+      flex-shrink: 0;
+      line-height: 1;
+    }
+    .wab-text {
+      font-size: 13.5px;
+      color: #fff;
+      line-height: 1.5;
+    }
+    /* ── Modal Chi tiết Đơn hàng ────────────────────────── */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      background: rgba(9, 9, 11, 0.7) !important;
+      backdrop-filter: blur(4px);
+    }
+    .modal-content {
+      background: var(--bg-2, #FFFFFF) !important;
+      border: 1px solid var(--glass-border, #E5E7EB) !important;
+      border-radius: 16px !important;
+      width: 90%;
+      max-width: 600px;
+      padding: 24px !important;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.15) !important;
+      position: relative;
+      color: var(--text, #1E293B) !important;
+      max-height: 90vh;
+      overflow-y: auto;
+      animation: modalFadeIn 0.3s ease;
+    }
+    .close-btn {
+      position: absolute;
+      top: 16px; right: 20px;
+      font-size: 24px;
+      cursor: pointer;
+      color: var(--text-3, #6B7280) !important;
+      font-weight: bold;
+      transition: color 0.2s;
+    }
+    .close-btn:hover {
+      color: var(--primary) !important;
+    }
+    @keyframes modalFadeIn {
+      from { opacity: 0; transform: translateY(-20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+  <script src="../assets/js/utils/storage.js"></script>
+  <script src="../assets/js/utils/helpers.js"></script>
+  <script src="../assets/js/api/weather.js"></script>
+  <script src="../assets/js/api/order.js"></script>
+  <script src="../assets/js/components/navbar.js"></script>
+</head>
+<body class="obsidian-shop accent-default">
+<div class="sky-bg"><div class="cloud-layer"></div></div>
+
+<!-- NAVBAR -->
+<nav class="navbar" id="navbar">
+  <a href="/index.html" class="nav-logo"><span class="logo-icon">🌤️</span> WeatherClear</a>
+  <div class="nav-links">
+    <a href="/index.html" class="nav-link" data-page="home">Trang chủ</a>
+    <div class="nav-dropdown">
+      <span class="nav-link" data-page="forecast">Thời tiết <span class="caret">▾</span></span>
+      <div class="dropdown-menu">
+        <a href="/pages/forecast.html" class="dropdown-item"><span class="d-icon">🌡️</span><span class="d-label">Dự báo hôm nay</span></a>
+        <a href="/pages/forecast.html#weekly" class="dropdown-item"><span class="d-icon">📅</span><span class="d-label">7 ngày</span></a>
+      </div>
+    </div>
+    <div class="nav-dropdown">
+      <span class="nav-link" data-page="shop">Cửa hàng <span class="caret">▾</span></span>
+      <div class="dropdown-menu">
+        <a href="/pages/shop.html" class="dropdown-item"><span class="d-icon">🛍️</span><span class="d-label">Tất cả sản phẩm</span></a>
+        <div class="dropdown-divider"></div>
+        <a href="/pages/shop.html?tag=rain" class="dropdown-item"><span class="d-icon">☂️</span><span class="d-label">Đồ mưa</span></a>
+        <a href="/pages/shop.html?tag=sunny" class="dropdown-item"><span class="d-icon">☀️</span><span class="d-label">Nắng nóng</span></a>
+        <a href="/pages/shop.html?tag=cold" class="dropdown-item"><span class="d-icon">🧊</span><span class="d-label">Mùa lạnh</span></a>
+        <a href="/pages/shop.html?tag=all" class="dropdown-item"><span class="d-icon">🌀</span><span class="d-label">Thường ngày</span></a>
+      </div>
+    </div>
+    <a href="/pages/promotions.html" class="nav-link" data-page="deals">🔥 Khuyến mãi</a>
+  </div>
+  <div class="nav-actions">
+    <div class="nav-search" id="navSearchWrapper">
+      <input type="text" id="navSearchInput" class="nav-search-input" placeholder="Tìm thành phố..." autocomplete="off">
+      <span class="nav-search-icon" id="navSearchIcon">🔍</span>
+      <div class="autocomplete" id="navAutocomplete"></div>
+    </div>
+    <a href="/pages/cart.html" class="nav-cart">🛒<span class="nav-cart-badge" id="cartBadge" style="display:none">0</span></a>
+    <div id="navAuthSection" class="flex gap-2">
+      <a href="/pages/login.html" class="nav-login">Đăng nhập</a>
+      <a href="/pages/register.html" class="nav-register">Đăng ký</a>
+    </div>
+    <button class="nav-mobile-toggle" id="mobileToggle" aria-expanded="false">☰</button>
+  </div>
+</nav>
+<div class="nav-mobile-menu" id="mobileMenu">
+  <a href="/index.html" class="mobile-link">🏠 Trang chủ</a>
+  <a href="/pages/forecast.html" class="mobile-link">🌤️ Dự báo</a>
+  <a href="/pages/shop.html" class="mobile-link">🛍️ Cửa hàng</a>
+  <a href="/pages/promotions.html" class="mobile-link">🔥 Khuyến mãi</a>
+  <div class="mobile-divider"></div>
+  <a href="/pages/cart.html" class="mobile-link">🛒 Giỏ hàng</a>
+  <a href="/pages/login.html" class="mobile-link" id="mobileAuthLink">👤 Đăng nhập</a>
+</div>
+
+<!-- PAGE CONTENT -->
+<div class="orders-page">
+  <!-- Hero -->
+  <div class="orders-hero">
+    <div class="container">
+      <h1>📦 Lịch sử đơn hàng</h1>
+      <p>Theo dõi và quản lý tất cả đơn hàng của bạn</p>
+    </div>
+  </div>
+
+  <!-- Filter Tabs -->
+  <div class="orders-filter">
+    <div class="container">
+      <div class="filter-chips">
+        <button class="chip active" data-status="">Tất cả</button>
+        <button class="chip" data-status="pending">⏳ Chờ xác nhận</button>
+        <button class="chip" data-status="shipping">🚚 Đang giao</button>
+        <button class="chip" data-status="delivered">✅ Đã giao</button>
+        <button class="chip" data-status="cancelled">❌ Đã hủy</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Orders -->
+  <div class="orders-container">
+    <div id="ordersWeatherBanner" style="display: none; margin-bottom: 20px;"></div>
+    <!-- Stats -->
+    <div class="orders-stats fade-up" id="orderStats">
+      <div class="stat-card">
+        <div class="stat-value" id="statTotal">2</div>
+        <div class="stat-label">Tổng đơn</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="statPending" style="color:var(--warning)">0</div>
+        <div class="stat-label">Chờ xác nhận</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="statShipping" style="color:var(--primary)">1</div>
+        <div class="stat-label">Đang giao</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="statDelivered" style="color:var(--success)">1</div>
+        <div class="stat-label">Đã giao</div>
+      </div>
+    </div>
+
+    <!-- Order Cards -->
+    <div id="ordersList"></div>
+  </div>
+</div>
+
+<!-- Order Details Modal -->
+<div id="orderDetailModal" class="modal">
+  <div class="modal-content">
+    <span class="close-btn" id="closeDetailModalBtn">&times;</span>
+    <h2 style="margin-top: 0; margin-bottom: 20px; font-size: 18px; font-weight: 800; border-bottom: 1px solid var(--obsidian-divider); padding-bottom: 12px; display: flex; align-items: center; gap: 8px; color: var(--text);">🔍 Chi tiết đơn hàng</h2>
+    <div id="orderDetailContent">
+      <p style="text-align:center; color:var(--text-3); padding: 20px 0;">Đang tải chi tiết đơn hàng...</p>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var currentFilter = '';
+  var allOrders = [];
+
+  function loadOrdersWeather() {
+    var city = WS.getLastCity();
+    if (!city) return;
+
+    Promise.all([
+      WS.getCurrentWeather({ city: city }).catch(function (err) {
+        console.error('[orders.html] getCurrentWeather error:', err);
+        return null;
+      }),
+      WS.getWeatherSuggestions({ city: city }).catch(function (err) {
+        console.error('[orders.html] getWeatherSuggestions error:', err);
+        return null;
+      })
+    ])
+    .then(function (results) {
+      var wRes = results[0];
+      var sRes = results[1];
+
+      var bannerEl = document.getElementById('ordersWeatherBanner');
+      if (!bannerEl) return;
+
+      if (wRes && wRes.success && wRes.weather) {
+        var w = wRes.weather;
+        var emoji = WS.getWeatherEmoji ? WS.getWeatherEmoji(w.weatherId) : '🌤️';
+        var desc = w.description || '';
+        var temp = w.temp != null ? Math.round(w.temp) : '--';
+        var cityName = w.city || city;
+
+        var weatherText = cityName + ' hôm nay: ' + emoji + ' ' + desc + ', ' + temp + '°C';
+
+        var hasSuggestions = sRes && sRes.success && sRes.suggestedProducts && sRes.suggestedProducts.length > 0;
+        var ctaHtml = hasSuggestions 
+          ? ' <a href="' + WS.toAppPath('/pages/shop.html') + '" class="weather-cta" style="margin-left: 12px; color: #38bdf8; font-weight: 700; text-decoration: none;">Khám phá sản phẩm phù hợp →</a>'
+          : '';
+
+        bannerEl.innerHTML = 
+          '<div class="weather-alert-bar" style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">' +
+            '<div style="display: flex; align-items: center; gap: 12px;">' +
+              '<span class="wab-icon">' + emoji + '</span>' +
+              '<span class="wab-text" style="color: #fff; font-weight: 600;">' + esc(weatherText) + '</span>' +
+            '</div>' +
+            ctaHtml +
+          '</div>';
+
+        bannerEl.style.display = 'block';
+      } else {
+        bannerEl.style.display = 'none';
+      }
+    })
+    .catch(function (err) {
+      console.error('[orders.html] loadOrdersWeather critical error:', err);
+      var bannerEl = document.getElementById('ordersWeatherBanner');
+      if (bannerEl) bannerEl.style.display = 'none';
+    });
+  }
+
+  function init() {
+    loadOrdersWeather();
+    // Bind filter chips
+    document.querySelectorAll('.chip[data-status]').forEach(function (c) {
+      c.addEventListener('click', function () {
+        document.querySelectorAll('.chip[data-status]').forEach(function (x) { x.classList.remove('active'); });
+        c.classList.add('active');
+        currentFilter = c.getAttribute('data-status');
+        renderOrders();
+      });
+    });
+
+    // Bind modal close events
+    var detailModal = document.getElementById('orderDetailModal');
+    var closeDetailBtn = document.getElementById('closeDetailModalBtn');
+    if (closeDetailBtn && detailModal) {
+      closeDetailBtn.addEventListener('click', function () {
+        detailModal.style.display = 'none';
+      });
+    }
+    window.addEventListener('click', function (e) {
+      if (detailModal && e.target === detailModal) {
+        detailModal.style.display = 'none';
+      }
+    });
+
+    // Try loading real orders if logged in
+    if (WS.isLoggedIn()) {
+      WS.getMyOrders()
+        .then(function (res) {
+          if (res && res.success && res.orders) {
+            allOrders = res.orders.map(normalizeOrder);
+          } else {
+            allOrders = [];
+          }
+          updateStats();
+          renderOrders();
+        })
+        .catch(function () {
+          allOrders = [];
+          updateStats();
+          renderOrders();
+        });
+    } else {
+      allOrders = [];
+      updateStats();
+      renderOrders();
+    }
+  }
+
+  function normalizeOrder(o) {
+    return {
+      _id: o._id,
+      orderCode: o.orderCode || ('#' + (o._id || '').slice(-6).toUpperCase()),
+      status: o.status || 'pending',
+      createdAt: o.createdAt || new Date().toISOString(),
+      paymentMethod: o.paymentMethod || 'cod',
+      items: (o.items || []).map(function (it) {
+        return {
+          name: it.product && it.product.name ? it.product.name : (it.name || 'Sản phẩm'),
+          quantity: it.quantity || 1,
+          price: it.price || 0
+        };
+      }),
+      totalPrice: o.totalPrice || 0
+    };
+  }
+
+  function updateStats() {
+    var total = allOrders.length;
+    var pending = allOrders.filter(function(o){ return o.status === 'pending'; }).length;
+    var shipping = allOrders.filter(function(o){ return o.status === 'shipping' || o.status === 'shipped'; }).length;
+    var delivered = allOrders.filter(function(o){ return o.status === 'delivered'; }).length;
+
+    document.getElementById('statTotal').textContent = total;
+    document.getElementById('statPending').textContent = pending;
+    document.getElementById('statShipping').textContent = shipping;
+    document.getElementById('statDelivered').textContent = delivered;
+  }
+
+  function renderOrders() {
+    var list = document.getElementById('ordersList');
+    var filtered = allOrders;
+    if (currentFilter) {
+      filtered = allOrders.filter(function (o) {
+        if (currentFilter === 'shipping') return o.status === 'shipping' || o.status === 'shipped';
+        return o.status === currentFilter;
+      });
+    }
+
+    if (filtered.length === 0) {
+      list.innerHTML = '<div class="orders-empty">'
+        + '<div class="empty-icon">📭</div>'
+        + '<p>Không có đơn hàng nào' + (currentFilter ? ' với trạng thái này' : '') + '</p>'
+        + '<a href="' + WS.toAppPath('/pages/shop.html') + '">🛍️ Mua sắm ngay</a>'
+        + '</div>';
+      return;
+    }
+
+    list.innerHTML = filtered.map(function (order, idx) {
+      var statusInfo = getStatusInfo(order.status);
+      var dateStr = '';
+      try { dateStr = WS.formatDate(order.createdAt); } catch(e) { dateStr = ''; }
+
+      var payLinkHtml = (order.status === 'pending' && order.paymentMethod !== 'cod')
+        ? '<a href="' + (WS.toAppPath ? WS.toAppPath('/pages/payment.html?id=' + order._id) : '/pages/payment.html?id=' + order._id) + '" class="chip" style="background:rgba(56,189,248,0.1); border-color:rgba(56,189,248,0.3); color:var(--primary); text-decoration:none; display:inline-flex; align-items:center; gap:4px; font-family:\'Be Vietnam Pro\', sans-serif;">💳 Thanh toán</a>'
+        : '';
+
+      var cancelBtnHtml = (order.status === 'pending')
+        ? '<button class="chip btn-cancel-order" data-id="' + order._id + '" style="background:rgba(239,68,68,0.1); border-color:rgba(239,68,68,0.3); color:#f87171; cursor:pointer; font-family:\'Be Vietnam Pro\', sans-serif;">❌ Hủy Đơn</button>'
+        : '';
+
+      return '<div class="order-card" style="animation-delay:' + (idx * 0.08) + 's">'
+        + '<div class="order-header">'
+          + '<div class="order-header-left">'
+            + '<span class="order-id">Mã ĐH: ' + esc(order.orderCode) + '</span>'
+            + (dateStr ? '<span class="order-date">' + dateStr + '</span>' : '')
+          + '</div>'
+          + '<span class="status-badge status-' + order.status + '">' + statusInfo.icon + ' ' + statusInfo.label + '</span>'
+        + '</div>'
+        + '<div class="order-body">'
+          + order.items.map(function (item) {
+              return '<div class="order-item">'
+                + '<span class="order-item-name">'
+                  + '<span class="item-icon">🛍️</span>'
+                  + esc(item.quantity + 'x ' + item.name)
+                + '</span>'
+                + '<span class="order-item-price">' + WS.formatPrice(item.price * item.quantity) + '</span>'
+              + '</div>';
+            }).join('')
+        + '</div>'
+        + '<div class="order-footer">'
+          + '<span class="order-total-label">Tổng cộng: <strong class="order-total">' + WS.formatPrice(order.totalPrice) + '</strong></span>'
+          + '<div style="display:flex; gap:8px;">'
+            + '<button class="chip btn-view-detail" data-id="' + order._id + '" style="background:rgba(56,189,248,0.05); border-color:rgba(255,255,255,0.05); color:var(--text-2); cursor:pointer; font-family:\'Be Vietnam Pro\', sans-serif;">👁️ Chi tiết</button>'
+            + payLinkHtml
+            + cancelBtnHtml
+          + '</div>'
+        + '</div>'
+      + '</div>';
+    }).join('');
+
+    // Bind view detail event listeners
+    list.querySelectorAll('.btn-view-detail').forEach(function (btn) {
+      btn.addEventListener('click', function (e) {
+        e.preventDefault();
+        var id = btn.getAttribute('data-id');
+        showOrderDetail(id);
+      });
+    });
+
+    // Bind cancel order event listeners
+    list.querySelectorAll('.btn-cancel-order').forEach(function (btn) {
+      btn.addEventListener('click', function (e) {
+        e.preventDefault();
+        var id = btn.getAttribute('data-id');
+        if (confirm('Bạn có chắc chắn muốn hủy đơn hàng này không?')) {
+          btn.disabled = true;
+          btn.textContent = 'Đang hủy...';
+          WS.cancelOrder(id)
+            .then(function (res) {
+              if (res && res.success) {
+                WS.toast('Hủy đơn hàng thành công!', 'success');
+                init(); // Reload orders
+              } else {
+                WS.toast(res.message || 'Lỗi khi hủy đơn hàng', 'error');
+                btn.disabled = false;
+                btn.textContent = '❌ Hủy Đơn';
+              }
+            })
+            .catch(function (err) {
+              WS.toast(err.message || 'Lỗi kết nối server', 'error');
+              btn.disabled = false;
+              btn.textContent = '❌ Hủy Đơn';
+            });
+        }
+      });
+    });
+  }
+
+  function showOrderDetail(orderId) {
+    var modal = document.getElementById('orderDetailModal');
+    var contentEl = document.getElementById('orderDetailContent');
+    if (!modal || !contentEl) return;
+    
+    contentEl.innerHTML = '<p style="text-align:center; color:var(--text-3); padding: 20px 0;">Đang tải chi tiết đơn hàng...</p>';
+    modal.style.display = 'flex';
+    
+    WS.fetchJSON(WS.API_BASE + '/orders/' + orderId)
+      .then(function (res) {
+        if (!res || !res.success || !res.order) {
+          contentEl.innerHTML = '<p style="color:#f87171; text-align:center; padding: 20px 0;">Không tìm thấy đơn hàng hoặc có lỗi xảy ra.</p>';
+          return;
+        }
+        
+        var order = res.order;
+        var statusInfo = getStatusInfo(order.status);
+        var dateStr = '';
+        try { dateStr = WS.formatDateTime ? WS.formatDateTime(order.createdAt) : WS.formatDate(order.createdAt); } catch(e) { dateStr = ''; }
+        
+        var pMethodMap = { cod: '💵 COD (Thanh toán khi nhận hàng)', banking: '🏦 Chuyển khoản ngân hàng', momo: '🔮 Ví MoMo' };
+        var payMethodText = pMethodMap[order.paymentMethod] || order.paymentMethod;
+        
+        var itemsHtml = (order.items || []).map(function (item) {
+          var name = item.product && item.product.name ? item.product.name : (item.name || 'Sản phẩm');
+          var price = item.price || 0;
+          return '<div style="display:flex; justify-content:space-between; align-items:center; padding: 10px 0; border-bottom:1px solid rgba(255,255,255,0.03); font-size:13px;">' +
+            '<span style="color:var(--text-2); font-weight:500;">' + esc(item.quantity) + 'x ' + esc(name) + '</span>' +
+            '<span style="color:var(--text-1); font-weight:600;">' + WS.formatPrice(price * item.quantity) + '</span>' +
+            '</div>';
+        }).join('');
+        
+        var payBtnHtml = '';
+        if (order.status === 'pending' && order.paymentMethod !== 'cod') {
+          payBtnHtml = '<a href="' + WS.toAppPath('/pages/payment.html?id=' + order._id) + '" class="btn-primary" style="display:block; text-align:center; padding:12px; border-radius:10px; font-weight:600; text-decoration:none; margin-top:20px; font-size:14px; background:#38bdf8; color:#09090b;">💳 Tiến hành thanh toán ngay</a>';
+        }
+        
+        contentEl.innerHTML = 
+          '<div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:20px; font-size:13px; border-bottom:1px solid var(--obsidian-divider); padding-bottom:16px;">' +
+            '<div>' +
+              '<div style="color:var(--text-3); font-size:11px; font-weight:700; text-transform:uppercase; margin-bottom:4px;">Thông tin đơn hàng</div>' +
+              '<div style="font-weight:600; margin-bottom:2px; color: var(--text);">Mã ĐH: ' + esc(order.orderCode || order._id) + '</div>' +
+              '<div style="color:var(--text-3);">' + dateStr + '</div>' +
+            '</div>' +
+            '<div style="text-align:right;">' +
+              '<div style="color:var(--text-3); font-size:11px; font-weight:700; text-transform:uppercase; margin-bottom:4px;">Trạng thái</div>' +
+              '<span class="status-badge status-' + order.status + '" style="font-size:12px;">' + statusInfo.icon + ' ' + statusInfo.label + '</span>' +
+            '</div>' +
+          '</div>' +
+          
+          '<div style="margin-bottom:20px; font-size:13px; border-bottom:1px solid var(--obsidian-divider); padding-bottom:16px;">' +
+            '<div style="color:var(--text-3); font-size:11px; font-weight:700; text-transform:uppercase; margin-bottom:8px;">Địa chỉ giao hàng</div>' +
+            '<div style="font-weight:600; margin-bottom:2px; color: var(--text);">' + esc(order.shippingAddress.fullName) + '</div>' +
+            '<div style="margin-bottom:2px; color: var(--text-2);">SĐT: ' + esc(order.shippingAddress.phone) + '</div>' +
+            '<div style="color:var(--text-2);">' + esc(order.shippingAddress.street) + ', ' + esc(order.shippingAddress.city) + '</div>' +
+          '</div>' +
+          
+          '<div style="margin-bottom:20px; font-size:13px; border-bottom:1px solid var(--obsidian-divider); padding-bottom:16px;">' +
+            '<div style="color:var(--text-3); font-size:11px; font-weight:700; text-transform:uppercase; margin-bottom:8px;">Phương thức thanh toán</div>' +
+            '<div style="font-weight:600; color: var(--text);">' + payMethodText + '</div>' +
+          '</div>' +
+          
+          '<div style="margin-bottom:20px; border-bottom:1px solid var(--obsidian-divider); padding-bottom:16px;">' +
+            '<div style="color:var(--text-3); font-size:11px; font-weight:700; text-transform:uppercase; margin-bottom:8px;">Sản phẩm đã mua</div>' +
+            itemsHtml +
+          '</div>' +
+          
+          '<div style="font-size:13px; display:flex; flex-direction:column; gap:8px;">' +
+            '<div style="display:flex; justify-content:space-between;"><span style="color:var(--text-3);">Tạm tính:</span><span style="font-weight:500; color: var(--text);">' + WS.formatPrice(order.subtotal) + '</span></div>' +
+            (order.discount > 0 ? '<div style="display:flex; justify-content:space-between;"><span style="color:var(--text-3);">Giảm giá:</span><span style="color:#f87171; font-weight:500;">-' + WS.formatPrice(order.discount) + '</span></div>' : '') +
+            '<div style="display:flex; justify-content:space-between;"><span style="color:var(--text-3);">Phí vận chuyển:</span><span style="font-weight:500; color: var(--text);">' + WS.formatPrice(order.shippingFee) + '</span></div>' +
+            '<div style="display:flex; justify-content:space-between; font-weight:800; font-size:16px; border-top:1px solid var(--obsidian-divider); padding-top:12px; margin-top:4px;">' +
+              '<span style="color:var(--text);">Tổng thanh toán:</span>' +
+              '<span style="color:#38bdf8;">' + WS.formatPrice(order.totalPrice) + '</span>' +
+            '</div>' +
+          '</div>' +
+          payBtnHtml;
+      })
+      .catch(function (err) {
+        console.error('Error fetching order details:', err);
+        contentEl.innerHTML = '<p style="color:#f87171; text-align:center; padding: 20px 0;">Không thể tải chi tiết đơn hàng: ' + esc(err.message) + '</p>';
+      });
+  }
+
+  function getStatusInfo(status) {
+    var map = {
+      pending:   { label: 'Chờ xác nhận', icon: '⏳' },
+      confirmed: { label: 'Đã xác nhận', icon: '✔️' },
+      shipping:  { label: 'Đang giao hàng', icon: '🚚' },
+      shipped:   { label: 'Đang giao hàng', icon: '🚚' },
+      delivered: { label: 'Đã giao thành công', icon: '✅' },
+      cancelled: { label: 'Đã hủy', icon: '❌' }
+    };
+    return map[status] || { label: status, icon: '📦' };
+  }
+
+  function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else { init(); }
+}());
+</script>
+</body>
+</html>

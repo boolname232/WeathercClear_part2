@@ -1,0 +1,136 @@
+<!--
+  components/navbar.html
+  Copy đoạn này vào <body> đầu mỗi trang.
+  Đã cập nhật đường dẫn tuyệt đối (/...) để chạy ổn định ở mọi trang.
+-->
+<nav class="navbar" id="navbar">
+
+  <!-- Logo -->
+  <a href="/index.html" class="nav-logo">
+    <span class="logo-icon">🌤️</span> WeatherClear
+  </a>
+
+  <!-- Desktop nav links -->
+  <div class="nav-links">
+
+    <a href="/index.html" class="nav-link" data-page="home">Trang chủ</a>
+
+    <!-- Dropdown: Thời tiết -->
+    <div class="nav-dropdown">
+      <span class="nav-link" data-page="forecast">
+        Thời tiết <span class="caret">▾</span>
+      </span>
+      <div class="dropdown-menu">
+        <a href="/pages/forecast.html" class="dropdown-item">
+          <span class="d-icon">🌡️</span>
+          <span class="d-label">Dự báo hôm nay</span>
+        </a>
+        <a href="/pages/forecast.html#hourly" class="dropdown-item">
+          <span class="d-icon">⏱️</span>
+          <span class="d-label">Theo giờ</span>
+        </a>
+        <a href="/pages/forecast.html#weekly" class="dropdown-item">
+          <span class="d-icon">📅</span>
+          <span class="d-label">7 ngày</span>
+        </a>
+        <div class="dropdown-divider"></div>
+        <a href="/pages/forecast.html#aqi" class="dropdown-item">
+          <span class="d-icon">🌿</span>
+          <span class="d-label">Chất lượng không khí</span>
+          <span class="d-badge">AQI</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Dropdown: Cửa hàng -->
+    <div class="nav-dropdown">
+      <span class="nav-link" data-page="shop">
+        Cửa hàng <span class="caret">▾</span>
+      </span>
+      <div class="dropdown-menu">
+        <a href="/pages/shop.html" class="dropdown-item">
+          <span class="d-icon">🛍️</span>
+          <span class="d-label">Tất cả sản phẩm</span>
+        </a>
+        <div class="dropdown-divider"></div>
+        <a href="/pages/shop.html?tag=rain" class="dropdown-item">
+          <span class="d-icon">☂️</span>
+          <span class="d-label">Đồ mưa</span>
+        </a>
+        <a href="/pages/shop.html?tag=sunny" class="dropdown-item">
+          <span class="d-icon">☀️</span>
+          <span class="d-label">Nắng nóng</span>
+        </a>
+        <a href="/pages/shop.html?tag=cold" class="dropdown-item">
+          <span class="d-icon">🧊</span>
+          <span class="d-label">Mùa lạnh</span>
+        </a>
+        <a href="/pages/shop.html?tag=all" class="dropdown-item">
+          <span class="d-icon">🌀</span>
+          <span class="d-label">Thường ngày</span>
+        </a>
+      </div>
+    </div>
+
+    <a href="/pages/promotions.html" class="nav-link" data-page="deals">
+      🔥 Khuyến mãi
+    </a>
+
+  </div>
+
+  <!-- Search + Actions -->
+  <div class="nav-actions">
+
+    <!-- City search -->
+    <div class="nav-search" id="navSearchWrapper">
+      <input
+        type="text"
+        id="navSearchInput"
+        class="nav-search-input"
+        placeholder="Tìm thành phố..."
+        autocomplete="off"
+        aria-label="Tìm kiếm thành phố"
+      />
+      <span class="nav-search-icon">🔍</span>
+      <div class="autocomplete" id="navAutocomplete"></div>
+    </div>
+
+    <!-- Cart -->
+    <a href="/pages/cart.html" class="nav-cart" aria-label="Giỏ hàng">
+      🛒
+      <span class="nav-cart-badge" id="cartBadge" style="display:none">0</span>
+    </a>
+
+    <!-- Auth section — filled by navbar.js -->
+    <div id="navAuthSection" class="flex gap-2">
+      <a href="/pages/login.html"    class="nav-login">Đăng nhập</a>
+      <a href="/pages/register.html" class="nav-register">Đăng ký</a>
+    </div>
+
+    <!-- Mobile toggle -->
+    <button
+      class="nav-mobile-toggle"
+      id="mobileToggle"
+      aria-label="Mở menu"
+      aria-expanded="false"
+    >☰</button>
+
+  </div>
+
+</nav>
+
+<!-- Mobile drawer -->
+<div class="nav-mobile-menu" id="mobileMenu">
+  <a href="/index.html"             class="mobile-link" data-page="home">🏠 Trang chủ</a>
+  <a href="/pages/forecast.html"    class="mobile-link" data-page="forecast">🌤️ Dự báo thời tiết</a>
+  <div class="mobile-divider"></div>
+  <a href="/pages/shop.html"        class="mobile-link" data-page="shop">🛍️ Tất cả sản phẩm</a>
+  <a href="/pages/shop.html?tag=rain"   class="mobile-link">☂️ Đồ mưa</a>
+  <a href="/pages/shop.html?tag=sunny"  class="mobile-link">☀️ Nắng nóng</a>
+  <a href="/pages/shop.html?tag=cold"   class="mobile-link">🧊 Mùa lạnh</a>
+  <div class="mobile-divider"></div>
+  <a href="/pages/cart.html"        class="mobile-link" data-page="cart">🛒 Giỏ hàng</a>
+  <a href="/pages/orders.html"      class="mobile-link">📋 Đơn hàng của tôi</a>
+  <div class="mobile-divider"></div>
+  <a href="/pages/login.html"       class="mobile-link" id="mobileAuthLink">👤 Đăng nhập</a>
+</div>

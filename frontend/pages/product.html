@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chi tiết sản phẩm — WeatherClear</title>
+  <link rel="stylesheet" href="../assets/css/main.css">
+  <link rel="stylesheet" href="../assets/css/navbar.css">
+  <link rel="stylesheet" href="../assets/css/shop-obsidian.css">
+  <link rel="stylesheet" href="../assets/css/shop-theme.css">
+  <style>
+    /* ── Product Detail Layout ──────────────────────── */
+    .product-page {
+      position: relative;
+      z-index: 1;
+      padding-top: 80px;
+      padding-bottom: 60px;
+      background: #f8fafc;
+      min-height: 100vh;
+      color: #111827;
+    }
+
+    .product-detail-container {
+      max-width: var(--container);
+      margin: 0 auto;
+      padding: 36px 20px;
+      display: flex;
+      gap: 48px;
+      background: #ffffff;
+      border-radius: 16px;
+      border: 1px solid #e5e7eb;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.02);
+    }
+
+    /* ── Gallery Section ────────────────────────────── */
+    .product-gallery {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-width: 0;
+    }
+    .hero-image-wrapper {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid #e5e7eb;
+      background: #f9fafb;
+    }
+    .hero-image-zoom {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: zoom-in;
+    }
+    .hero-image-zoom img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.1s ease-out;
+    }
+    .hero-image-zoom .img-placeholder {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 100%;
+      background: #f3f4f6;
+      font-size: 80px;
+    }
+    .nav-arrow {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid #e5e7eb;
+      color: #111827;
+      font-size: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.2s;
+      z-index: 5;
+    }
+    .nav-arrow:hover {
+      background: #ffffff;
+      border-color: #cbd5e1;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+    .prev-arrow { left: 16px; }
+    .next-arrow { right: 16px; }
+    
+    .zoom-btn {
+      position: absolute;
+      bottom: 16px;
+      right: 16px;
+      padding: 6px 14px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid #e5e7eb;
+      color: #111827;
+      font-size: 11px;
+      cursor: pointer;
+      z-index: 5;
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+    .zoom-btn:hover {
+      background: #1d4ed8;
+      color: #ffffff;
+      border-color: #1d4ed8;
+    }
+
+    .zoom-toggle-wrapper {
+      margin-top: 4px;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: #4b5563;
+    }
+    .zoom-toggle-wrapper input[type="checkbox"] {
+      cursor: pointer;
+      accent-color: #1d4ed8;
+      width: 16px;
+      height: 16px;
+    }
+    .zoom-toggle-wrapper label {
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .thumbnail-strip {
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      scrollbar-width: thin;
+      scrollbar-color: #cbd5e1 transparent;
+    }
+    .thumbnail-strip::-webkit-scrollbar { height: 4px; }
+    .thumbnail-strip::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 2px; }
+    
+    .thumb-item {
+      width: 76px;
+      height: 76px;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 2px solid transparent;
+      cursor: pointer;
+      background: #f9fafb;
+      transition: all 0.2s;
+      flex-shrink: 0;
+    }
+    .thumb-item.active {
+      border-color: #1d4ed8;
+    }
+    .thumb-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    /* ── Info Section ────────────────────────────────── */
+    .product-info-panel {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      color: #111827;
+    }
+    .product-category {
+      font-size: 12px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #6b7280;
+    }
+    .product-title {
+      font-size: 26px;
+      font-weight: 600;
+      color: #111827;
+      line-height: 1.3;
+      margin: 0;
+    }
+    .product-rating-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13.5px;
+      color: #4b5563;
+    }
+    .product-price-row {
+      display: flex;
+      align-items: baseline;
+      gap: 16px;
+    }
+    .product-price {
+      font-size: 30px;
+      font-weight: 700;
+      color: #1d4ed8;
+    }
+    .product-price-orig {
+      font-size: 18px;
+      color: #9ca3af;
+      text-decoration: line-through;
+    }
+    .product-discount-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: #ef4444;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    
+    .product-meta-item {
+      font-size: 13.5px;
+      color: #4b5563;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .weather-tag-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1d4ed8;
+      font-weight: 600;
+      font-size: 12px;
+    }
+
+    .selector-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #4b5563;
+      margin-bottom: 6px;
+    }
+
+    /* Quantity Selector */
+    .qty-selector {
+      display: flex;
+      align-items: center;
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      overflow: hidden;
+      width: fit-content;
+    }
+    .qty-btn {
+      width: 38px;
+      height: 38px;
+      background: transparent;
+      border: none;
+      color: #4b5563;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .qty-btn:hover {
+      background: #f3f4f6;
+      color: #1d4ed8;
+    }
+    .qty-value {
+      width: 44px;
+      text-align: center;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #111827;
+      border: none;
+      background: transparent;
+      border-left: 1px solid #e5e7eb;
+      border-right: 1px solid #e5e7eb;
+      height: 38px;
+    }
+
+    /* Action Buttons */
+    .product-actions {
+      display: flex;
+      gap: 16px;
+      margin-top: 12px;
+    }
+    .btn-add-cart {
+      flex: 35;
+      padding: 14px;
+      border-radius: 8px;
+      background: #ffffff;
+      color: #1d4ed8;
+      border: 2px solid #1d4ed8;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .btn-add-cart:hover {
+      background: #eff6ff;
+      border-color: #1d4ed8;
+      transform: translateY(-1px);
+    }
+    .btn-buy-now {
+      flex: 65;
+      padding: 14px;
+      border-radius: 8px;
+      background: #1d4ed8;
+      border: 1px solid #1d4ed8;
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .btn-buy-now:hover {
+      background: #1e40af;
+      border-color: #1e40af;
+      box-shadow: 0 4px 12px rgba(29, 78, 216, 0.25);
+      transform: translateY(-1px);
+    }
+    .btn-add-cart:disabled,
+    .btn-buy-now:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      transform: none !important;
+      box-shadow: none !important;
+      background: #e5e7eb !important;
+      border-color: #cbd5e1 !important;
+      color: #9ca3af !important;
+    }
+
+    /* ── Description Card below ─────────────────────── */
+    .product-desc-section {
+      max-width: var(--container);
+      margin: 32px auto 24px;
+      padding: 0 20px;
+    }
+    .product-desc-layout {
+      display: grid;
+      grid-template-columns: 1.6fr 1fr;
+      gap: 32px;
+    }
+    .desc-card {
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 16px;
+      padding: 32px;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.01);
+    }
+    .desc-card h3 {
+      font-size: 16px;
+      font-weight: 700;
+      color: #111827;
+      margin-top: 0;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #e5e7eb;
+      letter-spacing: 0.5px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .desc-card h3 span.icon {
+      text-transform: none !important;
+      font-style: normal;
+    }
+    .desc-card h3 span.text {
+      text-transform: uppercase;
+    }
+    .desc-content {
+      font-size: 14.5px;
+      color: #374151;
+      line-height: 1.6;
+    }
+    .specs-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+      color: #4b5563;
+    }
+    .specs-table tr {
+      border-bottom: 1px solid #e5e7eb;
+    }
+    .specs-table tr:last-child {
+      border-bottom: none;
+    }
+    .specs-table td {
+      padding: 12px 14px;
+    }
+    .specs-table td:first-child {
+      font-weight: 600;
+      width: 140px;
+      color: #6b7280;
+    }
+
+    /* Bento style for Advice Card */
+    .advice-card {
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.02);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      height: fit-content;
+    }
+    .advice-card h3 {
+      font-size: 15px;
+      font-weight: 700;
+      color: #111827;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 1px solid #e5e7eb;
+      padding-bottom: 12px;
+    }
+    .advice-card h3 span.text {
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .advice-card-body {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .advice-city-info {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      background: #f8fafc;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid #e5e7eb;
+    }
+    .aci-icon {
+      font-size: 24px;
+      flex-shrink: 0;
+    }
+    .aci-city {
+      font-size: 14px;
+      font-weight: 700;
+      color: #111827;
+    }
+    .aci-details {
+      font-size: 11.5px;
+      color: #4b5563;
+      margin-top: 2px;
+    }
+    .advice-text {
+      font-size: 13.5px;
+      color: #374151;
+      line-height: 1.5;
+      padding: 12px;
+      background: #f0fdf4;
+      border-left: 3px solid #166534;
+      border-radius: 4px;
+    }
+
+    /* ── Weather Compact Widget ────────────────────── */
+    .weather-compact-widget {
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+    }
+    .weather-widget-top {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+    .weather-widget-score-box {
+      background: #eff6ff;
+      border: 1.5px solid #1d4ed8;
+      border-radius: 8px;
+      padding: 6px 12px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-width: 64px;
+    }
+    .weather-widget-score-num {
+      font-size: 20px;
+      font-weight: 800;
+      color: #1d4ed8;
+      line-height: 1;
+    }
+    .weather-widget-score-max {
+      font-size: 10px;
+      color: #4b5563;
+      margin-top: 2px;
+    }
+    .weather-widget-badge-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .weather-widget-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: #6b7280;
+      letter-spacing: 0.5px;
+    }
+    .weather-widget-badge {
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #ffffff;
+      text-align: center;
+      width: fit-content;
+      text-transform: uppercase;
+    }
+    .weather-widget-verdict {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #1f2937;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .weather-details-disclosure {
+      margin-top: 12px;
+      border-top: 1px solid #e5e7eb;
+      padding-top: 12px;
+    }
+    .weather-details-summary {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #1d4ed8;
+      cursor: pointer;
+      outline: none;
+      user-select: none;
+    }
+    .weather-details-summary:hover {
+      text-decoration: underline;
+    }
+    .weather-details-content {
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .comp-bar-item {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .comp-bar-label {
+      font-size: 12px;
+      color: #4b5563;
+      display: flex;
+      justify-content: space-between;
+    }
+    .comp-bar-track {
+      height: 6px;
+      background: #f3f4f6;
+      border-radius: 3px;
+      overflow: hidden;
+    }
+    .comp-bar-fill {
+      height: 100%;
+      border-radius: 3px;
+    }
+    .comp-bar-fill.sunny { background: #f59e0b; }
+    .comp-bar-fill.rain { background: #0ea5e9; }
+    .comp-bar-fill.cold { background: #8b5cf6; }
+
+    .weather-score-reasons {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .weather-score-reason-item {
+      font-size: 12.5px;
+      line-height: 1.4;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .weather-score-why-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .why-grid-item {
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      padding: 6px;
+      border-radius: 6px;
+      text-align: center;
+    }
+    .why-grid-val {
+      font-weight: 700;
+      font-size: 12.5px;
+      color: #111827;
+    }
+    .why-grid-lbl {
+      font-size: 9.5px;
+      color: #6b7280;
+      text-transform: uppercase;
+      margin-top: 1px;
+    }
+    .weather-score-percentile {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      color: #059669;
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-weight: 700;
+      margin-top: 8px;
+      width: fit-content;
+    }
+
+    /* ── Bottom suggestions section ────────────────── */
+    .product-suggestions-section {
+      max-width: var(--container);
+      margin: 48px auto 60px;
+      padding: 0 20px;
+    }
+    .suggestions-section-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: #111827;
+      margin-top: 0;
+      margin-bottom: 20px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #e5e7eb;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+    .suggestions-products-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+    .suggestion-product-card {
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      text-decoration: none;
+      transition: all 0.2s ease;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+    }
+    .suggestion-product-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+      border-color: #cbd5e1;
+    }
+    .suggestion-img-wrapper {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1.33;
+      overflow: hidden;
+      background: #f9fafb;
+      border-bottom: 1px solid #e5e7eb;
+    }
+    .suggestion-product-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.3s;
+    }
+    .suggestion-product-card:hover .suggestion-product-img {
+      transform: scale(1.05);
+    }
+    .suggestion-product-img-placeholder {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      background: #f9fafb;
+    }
+    .suggestion-badge {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      z-index: 2;
+    }
+    .suggestion-product-info {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .suggestion-product-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: #111827;
+      margin: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      line-height: 1.4;
+      height: 2.8em;
+    }
+    .suggestion-product-price {
+      font-size: 15px;
+      font-weight: 700;
+      color: #1d4ed8;
+      margin: 0;
+    }
+
+    /* ── Fullscreen Modal Gallery ───────────────────── */
+    .gallery-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(255, 255, 255, 0.98);
+      z-index: 10000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      backdrop-filter: blur(8px);
+    }
+    .gallery-modal.open {
+      display: flex;
+      opacity: 1;
+    }
+    .modal-close {
+      position: absolute;
+      top: 24px;
+      right: 24px;
+      font-size: 28px;
+      color: #111827;
+      cursor: pointer;
+      transition: color 0.2s;
+      z-index: 10005;
+    }
+    .modal-close:hover {
+      color: #1d4ed8;
+    }
+    .modal-content {
+      max-width: 90%;
+      max-height: 85vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-content img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      border-radius: 8px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+    }
+    .modal-arrow {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 48px;
+      color: rgba(17, 24, 39, 0.3);
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      transition: color 0.2s, transform 0.2s;
+      z-index: 10005;
+    }
+    .modal-arrow:hover {
+      color: #111827;
+      transform: translateY(-50%) scale(1.1);
+    }
+    .modal-arrow.prev { left: 32px; }
+    .modal-arrow.next { right: 32px; }
+
+    /* ── Loading Wrapper ────────────────────────────── */
+    .product-loading {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 400px;
+      color: #6b7280;
+      font-size: 15px;
+      flex-direction: column;
+      gap: 16px;
+      width: 100%;
+    }
+
+    /* ── Responsive ─────────────────────────────────── */
+    @media (max-width: 768px) {
+      .product-detail-container {
+        flex-direction: column;
+        padding: 20px 16px;
+        gap: 24px;
+      }
+      .product-desc-layout {
+        grid-template-columns: 1fr;
+        gap: 24px;
+      }
+      .suggestions-products-grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+      }
+      .product-title {
+        font-size: 24px;
+      }
+      .product-price {
+        font-size: 26px;
+      }
+      .product-actions {
+        flex-direction: row;
+      }
+    }
+  </style>
+  <script src="../assets/js/utils/storage.js"></script>
+  <script src="../assets/js/utils/helpers.js"></script>
+  <script src="../assets/js/utils/weatherScore.js"></script>
+  <script src="../assets/js/api/weather.js"></script>
+  <script src="../assets/js/api/product.js"></script>
+  <script src="../assets/js/api/flashSale.js"></script>
+  <script src="../assets/js/components/navbar.js"></script>
+</head>
+<body class="obsidian-shop accent-default">
+
+<!-- NAVBAR -->
+<nav class="navbar" id="navbar">
+  <a href="/index.html" class="nav-logo"><span class="logo-icon">🌤️</span> WeatherClear</a>
+  <div class="nav-links">
+    <a href="/index.html" class="nav-link" data-page="home">Trang chủ</a>
+    <div class="nav-dropdown">
+      <span class="nav-link" data-page="forecast">Thời tiết <span class="caret">▾</span></span>
+      <div class="dropdown-menu">
+        <a href="/pages/forecast.html" class="dropdown-item"><span class="d-icon">🌡️</span><span class="d-label">Dự báo hôm nay</span></a>
+        <a href="/pages/forecast.html#weekly" class="dropdown-item"><span class="d-icon">📅</span><span class="d-label">7 ngày</span></a>
+      </div>
+    </div>
+    <div class="nav-dropdown">
+      <span class="nav-link active" data-page="shop">Cửa hàng <span class="caret">▾</span></span>
+      <div class="dropdown-menu">
+        <a href="/pages/shop.html"          class="dropdown-item"><span class="d-icon">🛍️</span><span class="d-label">Tất cả sản phẩm</span></a>
+        <div class="dropdown-divider"></div>
+        <a href="/pages/shop.html?tag=rain"  class="dropdown-item"><span class="d-icon">☂️</span><span class="d-label">Đồ mưa</span></a>
+        <a href="/pages/shop.html?tag=sunny" class="dropdown-item"><span class="d-icon">☀️</span><span class="d-label">Nắng nóng</span></a>
+        <a href="/pages/shop.html?tag=cold"  class="dropdown-item"><span class="d-icon">🧊</span><span class="d-label">Mùa lạnh</span></a>
+      </div>
+    </div>
+    <a href="/pages/promotions.html" class="nav-link" data-page="deals">🔥 Khuyến mãi</a>
+  </div>
+  <div class="nav-actions">
+    <div class="nav-search" id="navSearchWrapper">
+      <input type="text" id="navSearchInput" class="nav-search-input" placeholder="Tìm thành phố..." autocomplete="off">
+      <span class="nav-search-icon" id="navSearchIcon">🔍</span>
+      <div class="autocomplete" id="navAutocomplete"></div>
+    </div>
+    <a href="/pages/cart.html" class="nav-cart">🛒<span class="nav-cart-badge" id="cartBadge" style="display:none">0</span></a>
+    <div id="navAuthSection" class="flex gap-2">
+      <a href="/pages/login.html" class="nav-login">Đăng nhập</a>
+      <a href="/pages/register.html" class="nav-register">Đăng ký</a>
+    </div>
+    <button class="nav-mobile-toggle" id="mobileToggle" aria-expanded="false">☰</button>
+  </div>
+</nav>
+<div class="nav-mobile-menu" id="mobileMenu">
+  <a href="/index.html"           class="mobile-link">🏠 Trang chủ</a>
+  <a href="/pages/forecast.html"  class="mobile-link">🌤️ Dự báo</a>
+  <a href="/pages/shop.html"      class="mobile-link active">🛍️ Cửa hàng</a>
+  <a href="/pages/promotions.html"class="mobile-link">🔥 Khuyến mãi</a>
+  <div class="mobile-divider"></div>
+  <a href="/pages/cart.html"      class="mobile-link">🛒 Giỏ hàng</a>
+  <a href="/pages/login.html"     class="mobile-link" id="mobileAuthLink">👤 Đăng nhập</a>
+</div>
+
+<!-- PAGE CONTENT -->
+<div class="product-page">
+  <div class="product-detail-container" id="productContainer">
+    <div class="product-loading">
+      <div class="spinner"></div>
+      Đang tải thông tin sản phẩm...
+    </div>
+  </div>
+
+  <!-- Description Section -->
+  <div class="product-desc-section" id="productDescSection"></div>
+
+  <!-- Suggestions Section -->
+  <div class="product-suggestions-section" id="productSuggestionsSection"></div>
+</div>
+
+<!-- Fullscreen Gallery Modal -->
+<div class="gallery-modal" id="galleryModal">
+  <span class="modal-close" id="closeModal">✕</span>
+  <button class="modal-arrow prev" id="modalPrev">‹</button>
+  <div class="modal-content">
+    <img id="modalImg" src="" alt="Zoom Gallery">
+  </div>
+  <button class="modal-arrow next" id="modalNext">›</button>
+</div>
+
+<script src="../assets/js/pages/product.js"></script>
+</body>
+</html>

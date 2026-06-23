@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Thông tin thanh toán — WeatherClear</title>
+  <link rel="stylesheet" href="../assets/css/main.css">
+  <link rel="stylesheet" href="../assets/css/navbar.css">
+  <link rel="stylesheet" href="../assets/css/shop-theme.css">
+  <style>
+    .payment-page { position:relative; z-index:1; padding-bottom:60px; min-height:calc(100vh - 60px); }
+    .payment-hero {
+      background: #111113;
+      border-bottom: 1px solid #27272a;
+      padding: 32px 0 28px;
+    }
+    .payment-hero h1 { font-size:26px; font-weight:800; color:#fff; margin-bottom:6px; }
+    .payment-hero p   { font-size:13px; color:var(--text-3); }
+
+    .payment-container {
+      max-width: 780px; margin: 40px auto; padding: 0 20px;
+    }
+    .payment-card {
+      background: #111113; border: 1px solid #27272a;
+      border-radius: 12px; padding: 32px; transition: all 0.2s ease;
+      text-align: center;
+    }
+    .payment-card:hover {
+      border-color: #3f3f46;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+    }
+    
+    .status-icon { font-size: 54px; margin-bottom: 16px; }
+    .status-title { font-size: 22px; font-weight: 800; color: #fff; margin-bottom: 10px; }
+    .status-desc { font-size: 13.5px; color: var(--text-3); margin-bottom: 24px; line-height: 1.6; }
+
+    .detail-row {
+      display: flex; justify-content: space-between; align-items: center; padding: 14px 0;
+      border-bottom: 1px solid rgba(255,255,255,.05); font-size: 13.5px;
+    }
+    .detail-row:last-of-type { border-bottom: none; }
+    .detail-label {
+      color: var(--text-3);
+      font-weight: 600;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .detail-value { color: var(--text); font-weight: 700; }
+
+    .payment-instructions {
+      background: rgba(255, 255, 255, 0.02); border: 1px dashed rgba(255,255,255,.08);
+      border-radius: 12px; padding: 24px; margin: 24px 0; text-align: left;
+    }
+    .instructions-title {
+      font-size: 15px; font-weight: 700; color: var(--primary);
+      margin-bottom: 8px; display: flex; align-items: center; gap: 6px;
+    }
+    .instructions-desc {
+      font-size: 13px; color: var(--text-3); line-height: 1.6; margin: 0;
+    }
+
+    .payment-instructions-grid {
+      display: grid;
+      grid-template-columns: 1.3fr 180px 1.5fr;
+      gap: 28px;
+      align-items: center;
+      margin-top: 16px;
+      text-align: left;
+    }
+    .payment-instructions-grid.no-qr {
+      grid-template-columns: 1fr 1.2fr;
+    }
+    .instructions-text-col {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .instructions-qr-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+    .instructions-info-col {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      width: 100%;
+    }
+    
+    @media (max-width: 768px) {
+      .payment-instructions-grid,
+      .payment-instructions-grid.no-qr {
+        grid-template-columns: 1fr;
+        gap: 24px;
+        text-align: center;
+      }
+      .instructions-text-col {
+        text-align: center;
+      }
+      .instructions-title {
+        justify-content: center;
+      }
+      .instructions-qr-col {
+        margin: 0 auto;
+      }
+    }
+
+    .qr-image-display {
+      width: 160px; height: 160px; display: block; border-radius: 10px;
+      background: #fff; padding: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+      margin: 0;
+    }
+    .qr-label {
+      font-size: 11px;
+      color: var(--text-3);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    
+    .unavailable-warning {
+      background: rgba(248, 113, 113, 0.1); border: 1px solid rgba(248, 113, 113, 0.2);
+      border-radius: 10px; padding: 14px; color: #f87171; font-size: 13.5px;
+      font-weight: 600; text-align: center; margin: 16px 0;
+    }
+
+    .btn-actions { display: flex; flex-direction: column; gap: 10px; margin-top: 28px; }
+    .btn-primary {
+      display: block; width: 100%; padding: 12px; border-radius: 10px; border: none;
+      background: #38bdf8;
+      font-size: 14px; font-weight: 600; color: #09090b; cursor: pointer;
+      font-family: 'Be Vietnam Pro', sans-serif; text-decoration: none;
+      transition: all 0.2s ease;
+      text-align: center;
+    }
+    .btn-primary:hover { background: #7dd3fc; box-shadow: 0 0 20px rgba(56, 189, 248, 0.25); }
+    .btn-secondary {
+      display: block; width: 100%; padding: 11px; border-radius: 10px;
+      border: 1px solid #27272a; background: transparent;
+      font-size: 13.5px; font-weight: 600; color: var(--text-2); cursor: pointer;
+      font-family: 'Be Vietnam Pro', sans-serif; text-decoration: none;
+      transition: all 0.2s ease;
+      text-align: center;
+    }
+    .btn-secondary:hover { background: #1c1c1e; border-color: #52525b; color: #fff; }
+
+    .highlight-box {
+      background: rgba(56, 189, 248, 0.08) !important;
+      border: 1px solid rgba(56, 189, 248, 0.2) !important;
+      border-radius: 8px !important;
+      padding: 6px 12px !important;
+      color: #38bdf8 !important;
+      cursor: pointer;
+      font-family: 'Be Vietnam Pro', sans-serif;
+      font-size: 12.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease-in-out;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+      user-select: none;
+    }
+    .highlight-box:hover {
+      background: rgba(56, 189, 248, 0.18) !important;
+      border-color: #38bdf8 !important;
+      color: #fff !important;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(56, 189, 248, 0.3);
+    }
+    .highlight-box:active {
+      transform: translateY(0);
+    }
+    .highlight-box .copy-icon {
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      opacity: 0.8;
+      border-left: 1px solid rgba(56, 189, 248, 0.3);
+      padding-left: 6px;
+      margin-left: 2px;
+    }
+    .highlight-box:hover .copy-icon {
+      border-color: rgba(255, 255, 255, 0.3);
+    }
+
+    @keyframes pulseWarning {
+      0% { opacity: 0.95; box-shadow: 0 0 4px rgba(251, 146, 60, 0.15); }
+      50% { opacity: 1; box-shadow: 0 0 14px rgba(251, 146, 60, 0.4); }
+      100% { opacity: 0.95; box-shadow: 0 0 4px rgba(251, 146, 60, 0.15); }
+    }
+  </style>
+  <script src="../assets/js/utils/storage.js"></script>
+  <script src="../assets/js/utils/helpers.js"></script>
+  <script src="../assets/js/components/navbar.js"></script>
+</head>
+<body class="obsidian-shop accent-default">
+<div class="sky-bg"><div class="cloud-layer"></div></div>
+
+<!-- NAVBAR -->
+<nav class="navbar" id="navbar">
+  <a href="/index.html" class="nav-logo"><span class="logo-icon">🌤️</span> WeatherClear</a>
+  <div class="nav-links">
+    <a href="/index.html"          class="nav-link" data-page="home">Trang chủ</a>
+    <a href="/pages/forecast.html" class="nav-link" data-page="forecast">Thời tiết</a>
+    <a href="/pages/shop.html"     class="nav-link" data-page="shop">Cửa hàng</a>
+  </div>
+  <div class="nav-actions">
+    <div class="nav-search" id="navSearchWrapper">
+      <input type="text" id="navSearchInput" class="nav-search-input" placeholder="Tìm thành phố..." autocomplete="off">
+      <span class="nav-search-icon" id="navSearchIcon">🔍</span>
+      <div class="autocomplete" id="navAutocomplete"></div>
+    </div>
+    <a href="/pages/cart.html" class="nav-cart">🛒<span class="nav-cart-badge" id="cartBadge" style="display:none">0</span></a>
+    <div id="navAuthSection" class="flex gap-2">
+      <a href="/pages/login.html"    class="nav-login">Đăng nhập</a>
+      <a href="/pages/register.html" class="nav-register">Đăng ký</a>
+    </div>
+    <button class="nav-mobile-toggle" id="mobileToggle" aria-expanded="false">☰</button>
+  </div>
+</nav>
+
+<div class="payment-page">
+  <div class="payment-hero">
+    <div class="container">
+      <h1>💳 Hướng dẫn thanh toán</h1>
+      <p>Hoàn tất các bước chuyển khoản để xác nhận đơn hàng</p>
+    </div>
+  </div>
+
+  <div class="payment-container">
+    <div class="payment-card" id="paymentContent">
+      <p style="color:var(--text-3);">Đang tải dữ liệu đơn hàng và thanh toán...</p>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+  WS.copyText = function (text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text)
+        .then(function () {
+          WS.toast('Sao chép thành công! 📋');
+        })
+        .catch(function () {
+          fallbackCopy(text);
+        });
+    } else {
+      fallbackCopy(text);
+    }
+  };
+
+  function fallbackCopy(text) {
+    var textArea = document.createElement('textarea');
+    textArea.value = text;
+    textArea.style.position = 'fixed';
+    document.body.appendChild(textArea);
+    textArea.focus();
+    textArea.select();
+    try {
+      document.execCommand('copy');
+      WS.toast('Sao chép thành công! 📋');
+    } catch (err) {
+      console.error('Fallback copy failed', err);
+      WS.toast('Không thể sao chép, vui lòng sao chép thủ công.', 'error');
+    }
+    document.body.removeChild(textArea);
+  }
+
+  function initPayment() {
+    var content = document.getElementById('paymentContent');
+    if (!content) return;
+
+    var urlParams = new URLSearchParams(window.location.search);
+    var orderId = urlParams.get('id');
+
+    if (!orderId) {
+      content.innerHTML = '<div class="unavailable-warning">Thiếu mã đơn hàng trong URL.</div>' +
+        '<a href="/pages/orders.html" class="btn-secondary" style="margin-top:14px;">Quay lại Lịch sử đơn hàng</a>';
+      return;
+    }
+
+    Promise.all([
+      WS.fetchJSON(WS.API_BASE + '/orders/' + orderId),
+      WS.fetchJSON(WS.API_BASE + '/orders/payment-settings')
+    ])
+      .then(function (results) {
+        var orderRes = results[0];
+        var settingsRes = results[1];
+
+        if (!orderRes || !orderRes.success || !orderRes.order) {
+          content.innerHTML = '<div class="unavailable-warning">Không tìm thấy đơn hàng yêu cầu.</div>';
+          return;
+        }
+
+        var order = orderRes.order;
+        var s = settingsRes ? settingsRes.settings : null;
+
+        renderPaymentDetails(content, order, s);
+      })
+      .catch(function (err) {
+        console.error('Error loading payment info:', err);
+        content.innerHTML = '<div class="unavailable-warning">Không thể tải thông tin thanh toán: ' + esc(err.message) + '</div>';
+      });
+  }
+
+  function getVietQRBankId(bankName) {
+    var name = (bankName || '').toLowerCase();
+    if (name.indexOf('vietcombank') > -1 || name.indexOf('vcb') > -1) return 'VCB';
+    if (name.indexOf('mbbank') > -1 || name.indexOf('mb bank') > -1 || name.indexOf('mb') > -1) return 'MB';
+    if (name.indexOf('techcombank') > -1 || name.indexOf('tcb') > -1) return 'TCB';
+    if (name.indexOf('vietinbank') > -1 || name.indexOf('icb') > -1 || name.indexOf('ctg') > -1) return 'ICB';
+    if (name.indexOf('bidv') > -1) return 'BIDV';
+    if (name.indexOf('acb') > -1) return 'ACB';
+    if (name.indexOf('sacombank') > -1 || name.indexOf('stb') > -1) return 'STB';
+    if (name.indexOf('agribank') > -1 || name.indexOf('vba') > -1) return 'VBA';
+    if (name.indexOf('tpbank') > -1 || name.indexOf('tpb') > -1) return 'TPB';
+    if (name.indexOf('vpbank') > -1 || name.indexOf('vpb') > -1) return 'VPB';
+    if (name.indexOf('hdbank') > -1 || name.indexOf('hdb') > -1) return 'HDB';
+    if (name.indexOf('shb') > -1) return 'SHB';
+    if (name.indexOf('vib') > -1) return 'VIB';
+    if (name.indexOf('seabank') > -1 || name.indexOf('seab') > -1) return 'SEAB';
+    return bankName.toUpperCase().replace(/\s+/g, '');
+  }
+
+  function renderPaymentDetails(container, order, s) {
+    var method = order.paymentMethod;
+    var statusTitle = 'Đặt hàng thành công! 🎉';
+    var statusIcon = '🎉';
+    var statusDesc = 'Cảm ơn bạn đã lựa chọn WeatherClear. Đơn hàng của bạn đã được ghi nhận thành công.';
+    var instructionsHtml = '';
+
+    if (method === 'cod') {
+      statusIcon = '🎉';
+      statusTitle = 'Đặt hàng thành công! 🎉';
+      statusDesc = 'Đơn hàng của bạn đã được ghi nhận thành công và sẽ được giao sớm nhất có thể. Bạn sẽ thanh toán bằng tiền mặt khi nhận hàng (COD).';
+      instructionsHtml = '<div class="payment-instructions" style="text-align:center;">' +
+        '<div class="instructions-title" style="justify-content:center;">🚚 Thanh toán COD</div>' +
+        '<p style="margin:0; font-size:13px; color:var(--text-3);">Vui lòng chuẩn bị sẵn số tiền thanh toán tương ứng khi shipper liên hệ giao hàng.</p>' +
+        '</div>';
+    } else if (method === 'momo') {
+      statusIcon = '⏳';
+      statusTitle = 'Chỉ còn một bước nữa để hoàn tất! ⏳';
+      statusDesc = 'Cảm ơn bạn đã lựa chọn WeatherClear. Đơn hàng của bạn đã được ghi nhận thành công. Vui lòng thanh toán chuyển tiền theo hướng dẫn dưới đây để hoàn tất.';
+      if (!s || !s.momo || !s.momo.enabled) {
+        instructionsHtml = '<div class="unavailable-warning">Phương thức thanh toán MoMo hiện chưa khả dụng. Vui lòng liên hệ quản trị viên hoặc chọn phương thức khác.</div>';
+      } else {
+        // Use admin configured QR code image as requested, fallback to dynamic QR code if not set
+        var qrImgSrc = '';
+        if (s.momo.qrImageUrl) {
+          qrImgSrc = WS.resolveImgSrc(s.momo.qrImageUrl);
+        } else {
+          var momoData = 'https://nhantien.momo.vn/' + s.momo.phoneNumber + '/' + order.totalPrice + '?comment=' + encodeURIComponent(order.orderCode);
+          qrImgSrc = 'https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=' + encodeURIComponent(momoData);
+        }
+        var qrHtml = '<img class="qr-image-display" src="' + esc(qrImgSrc) + '" alt="MoMo QR Code"><span class="qr-label">Quét QR chuyển tiền</span>';
+
+        instructionsHtml = '<div class="payment-instructions">' +
+          '<div class="payment-instructions-grid">' +
+            '<div class="instructions-text-col">' +
+              '<div class="instructions-title">🔮 Chuyển tiền qua MoMo</div>' +
+              '<p class="instructions-desc">Quét nhanh mã QR ở giữa bằng ứng dụng MoMo để tự động điền thông tin, hoặc chuyển tiền thủ công tới ví bên phải.</p>' +
+            '</div>' +
+            '<div class="instructions-qr-col">' + qrHtml + '</div>' +
+            '<div class="instructions-info-col">' +
+              '<div class="detail-row"><span class="detail-label">Số điện thoại MoMo</span><span class="detail-value highlight-box" onclick="WS.copyText(\''+esc(s.momo.phoneNumber)+'\')">' + esc(s.momo.phoneNumber) + '<span class="copy-icon">Sao chép 📋</span></span></div>' +
+              '<div class="detail-row"><span class="detail-label">Chủ tài khoản</span><span class="detail-value">' + esc(s.momo.accountName) + '</span></div>' +
+              '<div class="detail-row"><span class="detail-label">Nội dung chuyển tiền</span><span class="detail-value highlight-box" onclick="WS.copyText(\''+esc(order.orderCode)+'\')">' + esc(order.orderCode) + '<span class="copy-icon">Sao chép 📋</span></span></div>' +
+            '</div>' +
+          '</div>' +
+        '</div>';
+      }
+    } else if (method === 'banking') {
+      statusIcon = '⏳';
+      statusTitle = 'Chỉ còn một bước nữa để hoàn tất! ⏳';
+      statusDesc = 'Cảm ơn bạn đã lựa chọn WeatherClear. Đơn hàng của bạn đã được ghi nhận thành công. Vui lòng thanh toán chuyển khoản theo hướng dẫn dưới đây để hoàn tất.';
+      if (!s || !s.banking || !s.banking.enabled) {
+        instructionsHtml = '<div class="unavailable-warning">Phương thức thanh toán chuyển khoản hiện chưa khả dụng. Vui lòng liên hệ quản trị viên hoặc chọn phương thức khác.</div>';
+      } else {
+        var prefix = s.banking.transferContentPrefix || 'WS';
+        var transContent = prefix + order.orderCode.replace(/-/g, '');
+        
+        // Render only bank account information without any QR code image
+        instructionsHtml = '<div class="payment-instructions">' +
+          '<div class="payment-instructions-grid no-qr">' +
+            '<div class="instructions-text-col">' +
+              '<div class="instructions-title">🏦 Chuyển khoản Ngân hàng</div>' +
+              '<p class="instructions-desc">Vui lòng thực hiện chuyển khoản thủ công qua ngân hàng hoặc ví điện tử theo thông tin tài khoản chi tiết bên phải.</p>' +
+            '</div>' +
+            '<div class="instructions-info-col">' +
+              '<div class="detail-row"><span class="detail-label">Ngân hàng</span><span class="detail-value">' + esc(s.banking.bankName) + '</span></div>' +
+              '<div class="detail-row"><span class="detail-label">Số tài khoản</span><span class="detail-value highlight-box" onclick="WS.copyText(\''+esc(s.banking.accountNumber)+'\')">' + esc(s.banking.accountNumber) + '<span class="copy-icon">Sao chép 📋</span></span></div>' +
+              '<div class="detail-row"><span class="detail-label">Chủ tài khoản</span><span class="detail-value">' + esc(s.banking.accountHolder) + '</span></div>' +
+              '<div class="detail-row"><span class="detail-label">Nội dung chuyển khoản</span><span class="detail-value highlight-box" onclick="WS.copyText(\''+esc(transContent)+'\')">' + esc(transContent) + '<span class="copy-icon">Sao chép 📋</span></span></div>' +
+            '</div>' +
+          '</div>' +
+        '</div>';
+      }
+    }
+
+    var paymentStatusHtml = order.isPaid 
+      ? '<span style="background: rgba(74, 222, 128, 0.15); color: #4ade80; border: 1px solid rgba(74, 222, 128, 0.3); padding: 6px 14px; border-radius: 8px; font-weight: 800; display: inline-flex; align-items: center; gap: 4px;">✅ Đã thanh toán</span>'
+      : '<span style="background: rgba(251, 146, 60, 0.15); color: #fb923c; border: 1px solid rgba(251, 146, 60, 0.3); padding: 6px 14px; border-radius: 8px; font-weight: 800; display: inline-flex; align-items: center; gap: 4px; box-shadow: 0 0 12px rgba(251, 146, 60, 0.15); animation: pulseWarning 2s infinite;">⏳ Chờ thanh toán</span>';
+
+    container.innerHTML =
+      '<div class="status-icon">' + statusIcon + '</div>' +
+      '<div class="status-title">' + statusTitle + '</div>' +
+      '<div class="status-desc">' + statusDesc + '</div>' +
+      '<div class="detail-row"><span class="detail-label">Mã đơn hàng</span><span class="detail-value">' + esc(order.orderCode) + '</span></div>' +
+      '<div class="detail-row"><span class="detail-label">Tổng thanh toán</span><span class="detail-value" style="color:var(--primary); font-size:16px;">' + WS.formatPrice(order.totalPrice) + '</span></div>' +
+      '<div class="detail-row"><span class="detail-label">Trạng thái thanh toán</span><span class="detail-value">' + paymentStatusHtml + '</span></div>' +
+      instructionsHtml +
+      '<div class="btn-actions">' +
+        '<a href="' + WS.toAppPath('/pages/orders.html') + '" class="btn-primary">📋 Xem Đơn hàng của tôi</a>' +
+        '<a href="' + WS.toAppPath('/index.html') + '" class="btn-secondary">🏠 Về Trang chủ</a>' +
+      '</div>';
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initPayment);
+  } else { initPayment(); }
+}());
+</script>
+</body>
+</html>

@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quản lý hỗ trợ — WeatherClear Admin</title>
+  <link rel="stylesheet" href="../assets/css/main.css">
+  <link rel="stylesheet" href="../assets/css/admin-theme.css">
+  
+  <style>
+    /* ── Layout & Sidebar base styles ── */
+    body { font-family: 'Be Vietnam Pro', sans-serif; margin: 0; }
+    .admin-layout { display: flex; min-height: 100vh; position: relative; z-index: 1; }
+    .admin-sidebar {
+      width: 260px;
+      padding: 30px 20px;
+      display: flex; flex-direction: column; gap: 24px; flex-shrink: 0;
+    }
+    .admin-logo {
+      font-size: 20px; font-weight: 800;
+      display: flex; align-items: center; gap: 8px;
+      padding-bottom: 20px;
+    }
+    .admin-menu { display: flex; flex-direction: column; gap: 8px; list-style: none; padding: 0; margin: 0; }
+    .admin-menu-item a {
+      display: flex; align-items: center; gap: 12px; padding: 12px 16px;
+      border-radius: 10px; font-weight: 600;
+      font-size: 14px; text-decoration: none; transition: all 0.2s;
+    }
+    .admin-main { flex: 1; padding: 40px; overflow-y: auto; }
+    .admin-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 32px; }
+    .admin-title h1 { font-size: 26px; font-weight: 800; margin: 0 0 4px; }
+    .admin-title p { font-size: 13px; margin: 0; }
+    .admin-card {
+      border-radius: 12px; padding: 24px; transition: all 0.2s ease;
+    }
+
+    /* Tabs filtering */
+    .status-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--glass-border);
+      padding-bottom: 12px;
+    }
+
+    .status-tab {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--glass-border);
+      color: var(--text-3);
+      padding: 6px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .status-tab:hover {
+      color: var(--text);
+      border-color: rgba(14, 165, 233, 0.3);
+    }
+
+    .status-tab.active {
+      background: #38bdf8;
+      color: #09090b;
+      border-color: #38bdf8;
+    }
+
+    /* Table styles */
+    .admin-table-wrapper {
+      overflow-x: auto;
+    }
+
+    .admin-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    .admin-table th, .admin-table td {
+      padding: 14px 16px;
+      font-size: 13px;
+      border-bottom: 1px solid var(--glass-border);
+    }
+
+    .admin-table th {
+      font-weight: 700;
+      text-transform: uppercase;
+      font-size: 11px;
+      letter-spacing: 0.5px;
+      color: var(--text-3);
+    }
+
+    .admin-table td {
+      vertical-align: middle;
+      color: var(--text-2);
+    }
+
+    /* Badges */
+    .status-badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .status-badge.pending {
+      background: rgba(251, 191, 36, 0.15);
+      color: #fbbf24;
+      border: 1px solid rgba(251, 191, 36, 0.25);
+    }
+
+    .status-badge.resolved {
+      background: rgba(74, 222, 128, 0.15);
+      color: #4ade80;
+      border: 1px solid rgba(74, 222, 128, 0.25);
+    }
+
+    .urgency-badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .urgency-badge.low {
+      background: rgba(107, 114, 128, 0.15);
+      color: #9ca3af;
+      border: 1px solid rgba(107, 114, 128, 0.2);
+    }
+
+    .urgency-badge.medium {
+      background: rgba(249, 115, 22, 0.15);
+      color: #f97316;
+      border: 1px solid rgba(249, 115, 22, 0.2);
+    }
+
+    .urgency-badge.high {
+      background: rgba(239, 68, 68, 0.15);
+      color: #ef4444;
+      border: 1px solid rgba(239, 68, 68, 0.25);
+      animation: flash-border 1.5s infinite;
+    }
+
+    @keyframes flash-border {
+      0%, 100% { border-color: rgba(239, 68, 68, 0.25); }
+      50% { border-color: rgba(239, 68, 68, 0.8); box-shadow: 0 0 4px rgba(239, 68, 68, 0.3); }
+    }
+
+    /* Actions */
+    .btn-action {
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 12px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.2s;
+      border: 1px solid transparent;
+      font-weight: 600;
+    }
+
+    .btn-resolve {
+      background: rgba(74, 222, 128, 0.1);
+      color: #4ade80;
+      border-color: rgba(74, 222, 128, 0.2);
+    }
+
+    .btn-resolve:hover {
+      background: #4ade80;
+      color: #09090b;
+    }
+
+    .btn-reopen {
+      background: rgba(251, 191, 36, 0.1);
+      color: #fbbf24;
+      border-color: rgba(251, 191, 36, 0.2);
+    }
+
+    .btn-reopen:hover {
+      background: #fbbf24;
+      color: #09090b;
+    }
+
+    .btn-delete {
+      background: rgba(248, 113, 113, 0.1);
+      color: #f87171;
+      border-color: rgba(248, 113, 113, 0.2);
+    }
+
+    .btn-delete:hover {
+      background: #f87171;
+      color: #09090b;
+    }
+
+    /* ── Live Chat Layout CSS ────────────────────────── */
+    .admin-chat-container {
+      display: flex;
+      height: 600px;
+      gap: 20px;
+      margin-top: 10px;
+    }
+    .threads-sidebar {
+      width: 320px;
+      background: var(--bg-2);
+      border: 1px solid var(--glass-border);
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.02);
+    }
+    .threads-header {
+      padding: 16px;
+      border-bottom: 1px solid var(--glass-border);
+      background: var(--bg-3);
+    }
+    .threads-list {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+    }
+    .thread-item {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--glass-border);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .thread-item:hover {
+      background: var(--bg-3);
+    }
+    .thread-item.active {
+      background: rgba(14, 165, 233, 0.08);
+      border-left: 4px solid var(--primary);
+    }
+    .thread-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .thread-user-name {
+      font-weight: 700;
+      font-size: 13.5px;
+      color: var(--text);
+    }
+    .thread-time {
+      font-size: 11px;
+      color: var(--text-3);
+    }
+    .thread-topic {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: var(--bg-4);
+      color: var(--text-2);
+    }
+    .thread-last-msg {
+      font-size: 12px;
+      color: var(--text-3);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 4px;
+    }
+    .chat-pane {
+      flex: 1;
+      background: var(--bg-2);
+      border: 1px solid var(--glass-border);
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.02);
+    }
+    .chat-pane-empty {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-3);
+      gap: 12px;
+      text-align: center;
+      padding: 40px;
+    }
+    .chat-pane-empty-icon {
+      font-size: 48px;
+    }
+    .chat-pane-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--glass-border);
+      background: var(--bg-3);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .chat-pane-user-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .chat-pane-actions {
+      display: flex;
+      gap: 8px;
+    }
+    .chat-pane-messages {
+      flex: 1;
+      padding: 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      background: rgba(0, 0, 0, 0.005);
+    }
+    .chat-pane-input-area {
+      border-top: 1px solid var(--glass-border);
+      padding: 12px 16px;
+      background: var(--bg-2);
+    }
+    .chat-pane-input-form {
+      display: flex;
+      gap: 12px;
+    }
+    .chat-pane-input {
+      flex: 1;
+      background: var(--bg-3);
+      border: 1px solid var(--glass-border);
+      border-radius: 8px;
+      padding: 10px 14px;
+      color: var(--text);
+      font-size: 13.5px;
+      outline: none;
+    }
+    .chat-pane-input:focus {
+      border-color: var(--primary);
+    }
+    .chat-pane-send-btn {
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 0 20px;
+      font-weight: 600;
+      font-size: 13.5px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .chat-pane-send-btn:hover {
+      background: var(--primary-dark);
+    }
+    /* Admin Bubbles alignment */
+    .admin-bubble {
+      max-width: 75%;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 13px;
+      line-height: 1.4;
+      word-wrap: break-word;
+      position: relative;
+    }
+    .admin-bubble.admin {
+      align-self: flex-end;
+      background: var(--primary);
+      color: #ffffff;
+      border-bottom-right-radius: 2px;
+      box-shadow: 0 2px 6px rgba(14, 165, 233, 0.25);
+    }
+    .admin-bubble.user {
+      align-self: flex-start;
+      background: #f1f5f9;
+      color: #1e293b;
+      border-bottom-left-radius: 2px;
+      border: 1px solid #e2e8f0;
+    }
+    .admin-bubble.bot {
+      align-self: flex-start;
+      background: #e0f2fe;
+      color: #0369a1;
+      border-bottom-left-radius: 2px;
+      border: 1px solid #bae6fd;
+    }
+    .admin-chat-sender-name {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      margin-bottom: 3px;
+      opacity: 0.8;
+      display: block;
+    }
+    .admin-chat-timestamp {
+      font-size: 9px;
+      opacity: 0.6;
+      margin-top: 4px;
+      text-align: right;
+      display: block;
+    }
+  </style>
+
+  <script src="../assets/js/utils/storage.js"></script>
+  <script src="../assets/js/utils/helpers.js"></script>
+  <script src="../assets/js/api/support.js"></script>
+</head>
+<body>
+<div class="sky-bg"><div class="cloud-layer"></div></div>
+
+<div class="admin-layout">
+  <!-- Sidebar -->
+  <aside class="admin-sidebar">
+    <a href="dashboard.html" class="admin-logo" style="text-decoration: none; color: inherit;">
+      <span>🌤️</span> WeatherClear Admin
+    </a>
+    <ul class="admin-menu">
+      <li class="admin-menu-item">
+        <a href="dashboard.html">📊 Dashboard Tổng</a>
+      </li>
+      <li class="admin-menu-item">
+        <a href="product.html">📦 Sản phẩm</a>
+      </li>
+      <li class="admin-menu-item">
+        <a href="orders.html">📋 Đơn hàng</a>
+      </li>
+      <li class="admin-menu-item">
+        <a href="users.html">👥 Người dùng</a>
+      </li>
+      <li class="admin-menu-item">
+        <a href="payment-settings.html">⚙️ Cấu hình thanh toán</a>
+      </li>
+      <li class="admin-menu-item">
+        <a href="posts.html">💬 Quản lý bài đăng</a>
+      </li>
+      <li class="admin-menu-item active">
+        <a href="support.html">📨 Hỗ trợ khách hàng</a>
+      </li>
+      <li class="admin-menu-item" style="margin-top: 40px; border-top: 1px solid var(--glass-border); padding-top: 20px;">
+        <a href="../index.html">🏠 Về Cửa hàng</a>
+      </li>
+      <li class="admin-menu-item" id="themeToggleLi" style="margin-top: 10px;">
+        <a href="#" id="sidebarThemeToggle" style="display: flex; align-items: center; gap: 12px;">
+          <span id="themeToggleIcon">🌙</span> <span id="themeToggleText">Chế độ tối</span>
+        </a>
+      </li>
+    </ul>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="admin-main">
+    <div class="admin-header">
+      <div class="admin-title">
+        <h1>📨 Hỗ trợ khách hàng</h1>
+        <p>Quản lý và giải quyết các yêu cầu trợ giúp từ phía người dùng</p>
+      </div>
+    </div>
+
+    <!-- Support Tickets 2-Column Live Chat Pane -->
+    <div class="admin-chat-container">
+      <!-- Left: Conversations Threads List -->
+      <div class="threads-sidebar">
+        <div class="threads-header">
+          <div class="status-tabs" style="margin-bottom: 0; border-bottom: none; padding-bottom: 0; display: flex; width: 100%; gap: 6px;">
+            <button class="status-tab active" data-status="pending" style="flex: 1; text-align: center;">⏳ Chờ xử lý</button>
+            <button class="status-tab" data-status="resolved" style="flex: 1; text-align: center;">✅ Đã xử lý</button>
+          </div>
+        </div>
+        <div class="threads-list" id="threadsList">
+          <div style="text-align: center; color: var(--text-4); padding: 30px 10px; font-style: italic; font-size: 13px;">
+            Đang tải danh sách cuộc trò chuyện...
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Detailed Chat Pane -->
+      <div class="chat-pane" id="chatPane">
+        <div class="chat-pane-empty">
+          <span class="chat-pane-empty-icon">📨</span>
+          <div>Chọn một cuộc trò chuyện từ danh sách bên trái để bắt đầu hỗ trợ trực tiếp.</div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+  (function() {
+    'use strict';
+
+    // Bảo vệ trang: Chỉ cho phép Admin truy cập
+    if (!WS.isAdmin()) {
+      alert('Bạn không có quyền truy cập trang quản trị!');
+      window.location.href = '/index.html';
+      return;
+    }
+
+    var currentStatusFilter = 'pending'; // Mặc định hiển thị chờ xử lý
+    var selectedTicketId = null;
+    var lastMsgCount = 0;
+    var listPollInterval = null;
+    var chatPollInterval = null;
+
+    function init() {
+      loadTicketsList(true); // true means initial load (show loading state)
+      initFilterTabs();
+      startListPolling();
+      
+      // Handle page theme toggler
+      var themeToggle = document.getElementById('sidebarThemeToggle');
+      if (themeToggle) {
+        themeToggle.addEventListener('click', function(e) {
+          e.preventDefault();
+          if (typeof WS.toggleTheme === 'function') {
+            WS.toggleTheme();
+          }
+        });
+      }
+    }
+
+    // ── Polling loops ──────────────────────────────────────────
+    function startListPolling() {
+      if (listPollInterval) clearInterval(listPollInterval);
+      listPollInterval = setInterval(function() {
+        loadTicketsList(false); // background refresh, don't show loading spinner
+      }, 3000);
+    }
+
+    function stopListPolling() {
+      if (listPollInterval) {
+        clearInterval(listPollInterval);
+        listPollInterval = null;
+      }
+    }
+
+    function startChatPolling() {
+      if (chatPollInterval) clearInterval(chatPollInterval);
+      if (!selectedTicketId) return;
+      chatPollInterval = setInterval(function() {
+        if (!selectedTicketId) return;
+        pollActiveThread();
+      }, 3000);
+    }
+
+    function stopChatPolling() {
+      if (chatPollInterval) {
+        clearInterval(chatPollInterval);
+        chatPollInterval = null;
+      }
+    }
+
+    // ── Load Tickets list ────────────────────────────────────────
+    function loadTicketsList(showLoading) {
+      var listContainer = document.getElementById('threadsList');
+      if (!listContainer) return;
+
+      if (showLoading) {
+        listContainer.innerHTML = '<div style="text-align: center; color: var(--text-4); padding: 30px 10px; font-style: italic; font-size: 13px;">Đang tải danh sách...</div>';
+      }
+
+      var params = {};
+      if (currentStatusFilter) params.status = currentStatusFilter;
+
+      WS.getSupportTickets(params)
+        .then(function(res) {
+          if (res && res.success) {
+            renderThreadsList(res.tickets || []);
+          } else {
+            if (showLoading) {
+              listContainer.innerHTML = '<div style="text-align:center; color:#f87171; padding: 20px; font-size: 13px;">Lỗi tải dữ liệu.</div>';
+            }
+          }
+        })
+        .catch(function(err) {
+          console.error(err);
+          if (showLoading) {
+            listContainer.innerHTML = '<div style="text-align:center; color:#f87171; padding: 20px; font-size: 13px;">Lỗi kết nối.</div>';
+          }
+        });
+    }
+
+    // ── Render Threads Sidebar ───────────────────────────────────
+    function renderThreadsList(tickets) {
+      var listContainer = document.getElementById('threadsList');
+      if (!listContainer) return;
+
+      if (!tickets || tickets.length === 0) {
+        listContainer.innerHTML = '<div style="text-align: center; color: var(--text-4); padding: 40px 10px; font-style: italic; font-size: 13px;">Không có cuộc trò chuyện nào.</div>';
+        return;
+      }
+
+      var topicMap = {
+        order: '📦 Đơn hàng',
+        account: '👤 Tài khoản',
+        product: '🛍️ Sản phẩm',
+        other: '❓ Khác'
+      };
+
+      var activeId = selectedTicketId;
+
+      listContainer.innerHTML = tickets.map(function(t) {
+        var userName = t.user ? t.user.name : 'Khách';
+        var lastMsgObj = t.messages && t.messages.length ? t.messages[t.messages.length - 1] : null;
+        var lastMsgText = lastMsgObj ? lastMsgObj.text : 'Chưa có tin nhắn';
+        var lastMsgSender = lastMsgObj ? (lastMsgObj.sender === 'admin' ? 'Bạn: ' : lastMsgObj.sender === 'bot' ? 'WeatherBot: ' : '') : '';
+        
+        var dateObj = new Date(t.updatedAt || t.createdAt);
+        var timeStr = dateObj.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+        
+        var activeClass = t._id === activeId ? 'active' : '';
+        var topicLabel = topicMap[t.topic] || t.topic;
+
+        return '<div class="thread-item ' + activeClass + '" data-id="' + t._id + '">' +
+                 '<div class="thread-meta">' +
+                   '<span class="thread-user-name">' + esc(userName) + '</span>' +
+                   '<span class="thread-time">' + esc(timeStr) + '</span>' +
+                 '</div>' +
+                 '<div class="thread-meta" style="margin-top: 2px;">' +
+                   '<span class="thread-topic">' + esc(topicLabel) + '</span>' +
+                   (t.status === 'pending' ? '<span style="color:#fbbf24; font-size:10px;">● Chờ</span>' : '<span style="color:#4ade80; font-size:10px;">✓ Xong</span>') +
+                 '</div>' +
+                 '<div class="thread-last-msg">' + esc(lastMsgSender + lastMsgText) + '</div>' +
+               '</div>';
+      }).join('');
+
+      // Attach click events
+      listContainer.querySelectorAll('.thread-item').forEach(function(item) {
+        item.addEventListener('click', function() {
+          var id = item.getAttribute('data-id');
+          if (selectedTicketId === id) return;
+          selectThread(id);
+        });
+      });
+    }
+
+    // ── Select a Conversation Thread ─────────────────────────────
+    function selectThread(ticketId) {
+      selectedTicketId = ticketId;
+      stopChatPolling();
+
+      // Highlight in the list
+      var listContainer = document.getElementById('threadsList');
+      if (listContainer) {
+        listContainer.querySelectorAll('.thread-item').forEach(function(item) {
+          if (item.getAttribute('data-id') === ticketId) {
+            item.classList.add('active');
+          } else {
+            item.classList.remove('active');
+          }
+        });
+      }
+
+      // Render loading state inside chat pane
+      var chatPane = document.getElementById('chatPane');
+      chatPane.innerHTML = '<div style="flex:1; display:flex; align-items:center; justify-content:center; color:var(--text-3); font-size:13.5px; font-style:italic;">' +
+                             '⏳ Đang tải nội dung cuộc hội thoại...' +
+                           '</div>';
+
+      WS.getSupportTicketById(ticketId)
+        .then(function(res) {
+          if (res && res.success && res.ticket) {
+            setupChatPaneUI(res.ticket);
+            startChatPolling();
+          } else {
+            chatPane.innerHTML = '<div style="flex:1; display:flex; align-items:center; justify-content:center; color:#f87171; font-size:13.5px;">' +
+                                   '❌ Lỗi tải nội dung cuộc trò chuyện.' +
+                                 '</div>';
+          }
+        })
+        .catch(function(err) {
+          console.error(err);
+          chatPane.innerHTML = '<div style="flex:1; display:flex; align-items:center; justify-content:center; color:#f87171; font-size:13.5px;">' +
+                                 '❌ Lỗi kết nối máy chủ.' +
+                               '</div>';
+        });
+    }
+
+    // ── Setup Chat Pane UI & Event Listeners ─────────────────────
+    function setupChatPaneUI(ticket) {
+      var chatPane = document.getElementById('chatPane');
+      if (!chatPane) return;
+
+      var userName = ticket.user ? ticket.user.name : 'Khách';
+      var userEmail = ticket.user ? ticket.user.email : 'N/A';
+      var userPhone = ticket.user ? ticket.user.phone || 'N/A' : 'N/A';
+
+      lastMsgCount = ticket.messages.length;
+
+      var actionBtnText = ticket.status === 'pending' ? '✅ Giải quyết' : '⏳ Khôi phục';
+      var actionBtnClass = ticket.status === 'pending' ? 'btn-resolve' : 'btn-reopen';
+
+      chatPane.innerHTML = 
+        '<!-- Active Chat Pane Header -->' +
+        '<div class="chat-pane-header">' +
+          '<div class="chat-pane-user-info">' +
+            '<div style="font-weight: 700; font-size: 14.5px; color: var(--text);" id="chatUserName"></div>' +
+            '<div style="font-size: 11px; color: var(--text-3);" id="chatUserContact"></div>' +
+          '</div>' +
+          '<div class="chat-pane-actions">' +
+            '<button class="btn-action ' + actionBtnClass + '" id="btnPaneResolve"></button>' +
+            '<button class="btn-action btn-delete" id="btnPaneDelete">🗑️ Xóa</button>' +
+          '</div>' +
+        '</div>' +
+        
+        '<!-- Active Chat Pane Messages -->' +
+        '<div class="chat-pane-messages" id="chatPaneMessages"></div>' +
+
+        '<!-- Active Chat Pane Input Area -->' +
+        '<div class="chat-pane-input-area">' +
+          '<form class="chat-pane-input-form" id="chatPaneInputForm">' +
+            '<input type="text" class="chat-pane-input" id="chatPaneInput" placeholder="Nhập tin nhắn trả lời..." autocomplete="off" required>' +
+            '<button type="submit" class="chat-pane-send-btn">Gửi ✉️</button>' +
+          '</form>' +
+        '</div>';
+
+      // Set text content using textContent to prevent XSS in header details
+      document.getElementById('chatUserName').textContent = userName;
+      document.getElementById('chatUserContact').textContent = 'Email: ' + userEmail + ' | SĐT: ' + userPhone;
+      
+      var resolveBtn = document.getElementById('btnPaneResolve');
+      resolveBtn.textContent = actionBtnText;
+
+      // Render initial messages
+      renderChatMessages(ticket.messages);
+
+      // Event listener: Resolve / Reopen
+      resolveBtn.addEventListener('click', function() {
+        var nextStatus = ticket.status === 'pending' ? 'resolved' : 'pending';
+        resolveBtn.disabled = true;
+
+        WS.updateSupportTicketStatus(ticket._id, nextStatus)
+          .then(function(res) {
+            resolveBtn.disabled = false;
+            if (res && res.success) {
+              WS.toast('Đã cập nhật trạng thái cuộc trò chuyện!', 'success');
+              // Clear chat pane and refresh list
+              clearChatPane();
+              loadTicketsList(false);
+            } else {
+              WS.toast(res.message || 'Lỗi cập nhật trạng thái', 'error');
+            }
+          })
+          .catch(function(err) {
+            resolveBtn.disabled = false;
+            WS.toast(err.message || 'Lỗi kết nối', 'error');
+          });
+      });
+
+      // Event listener: Delete
+      document.getElementById('btnPaneDelete').addEventListener('click', function() {
+        if (!confirm('Bạn có chắc chắn muốn xóa vĩnh viễn cuộc trò chuyện này không?')) return;
+        var deleteBtn = document.getElementById('btnPaneDelete');
+        deleteBtn.disabled = true;
+
+        WS.deleteSupportTicket(ticket._id)
+          .then(function(res) {
+            deleteBtn.disabled = false;
+            if (res && res.success) {
+              WS.toast('Đã xóa cuộc trò chuyện thành công!', 'success');
+              clearChatPane();
+              loadTicketsList(false);
+            } else {
+              WS.toast(res.message || 'Lỗi xóa cuộc trò chuyện', 'error');
+            }
+          })
+          .catch(function(err) {
+            deleteBtn.disabled = false;
+            WS.toast(err.message || 'Lỗi kết nối', 'error');
+          });
+      });
+
+      // Event listener: Send reply form
+      document.getElementById('chatPaneInputForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        var input = document.getElementById('chatPaneInput');
+        var messageText = input.value;
+        if (!messageText || !messageText.trim()) return;
+
+        var cleanText = messageText.trim();
+        input.value = '';
+
+        WS.sendAdminReply(ticket._id, cleanText)
+          .then(function(res) {
+            if (res && res.success && res.ticket) {
+              lastMsgCount = res.ticket.messages.length;
+              renderChatMessages(res.ticket.messages);
+              loadTicketsList(false); // refresh sidebar snippet
+            } else {
+              WS.toast(res.message || 'Lỗi gửi tin nhắn', 'error');
+            }
+          })
+          .catch(function(err) {
+            WS.toast(err.message || 'Lỗi kết nối', 'error');
+          });
+      });
+    }
+
+    // ── Render Chat Messages inside Active Pane ──────────────────
+    function renderChatMessages(messages) {
+      var messagesContainer = document.getElementById('chatPaneMessages');
+      if (!messagesContainer) return;
+
+      messagesContainer.innerHTML = messages.map(function(msg) {
+        var senderClass = msg.sender; // 'user', 'admin', 'bot'
+        var displayName = msg.senderName;
+        if (!displayName) {
+          if (senderClass === 'bot') displayName = 'WeatherBot 🤖';
+          else if (senderClass === 'admin') displayName = 'Bạn';
+          else displayName = 'Khách';
+        }
+        var dateStr = new Date(msg.createdAt || Date.now()).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+
+        return '<div class="admin-bubble ' + senderClass + '">' +
+                 '<span class="admin-chat-sender-name">' + esc(displayName) + '</span>' +
+                 '<div>' + esc(msg.text) + '</div>' +
+                 '<span class="admin-chat-timestamp">' + esc(dateStr) + '</span>' +
+               '</div>';
+      }).join('');
+
+      setTimeout(function() {
+        messagesContainer.scrollTop = messagesContainer.scrollHeight;
+      }, 50);
+    }
+
+    // ── Poll Active Thread details ──────────────────────────────
+    function pollActiveThread() {
+      if (!selectedTicketId) return;
+
+      WS.getSupportTicketById(selectedTicketId)
+        .then(function(res) {
+          if (res && res.success && res.ticket) {
+            // Check if status changed in background
+            if (res.ticket.status !== currentStatusFilter) {
+              WS.toast('Trạng thái cuộc trò chuyện đã thay đổi.', 'info');
+              clearChatPane();
+              loadTicketsList(false);
+            } else if (res.ticket.messages.length !== lastMsgCount) {
+              lastMsgCount = res.ticket.messages.length;
+              renderChatMessages(res.ticket.messages);
+            }
+          }
+        })
+        .catch(function(err) {
+          console.error('Lỗi đồng bộ tin nhắn active thread:', err);
+        });
+    }
+
+    // ── Clear Chat Pane UI ───────────────────────────────────────
+    function clearChatPane() {
+      stopChatPolling();
+      selectedTicketId = null;
+      lastMsgCount = 0;
+      var chatPane = document.getElementById('chatPane');
+      if (chatPane) {
+        chatPane.innerHTML = 
+          '<div class="chat-pane-empty">' +
+            '<span class="chat-pane-empty-icon">📨</span>' +
+            '<div>Chọn một cuộc trò chuyện từ danh sách bên trái để bắt đầu hỗ trợ trực tiếp.</div>' +
+          '</div>';
+      }
+    }
+
+    // ── Filter tabs click handlers ───────────────────────────────
+    function initFilterTabs() {
+      var tabs = document.querySelectorAll('.status-tab');
+      tabs.forEach(function(tab) {
+        tab.addEventListener('click', function() {
+          tabs.forEach(function(t) { t.classList.remove('active'); });
+          tab.classList.add('active');
+
+          currentStatusFilter = tab.getAttribute('data-status');
+          clearChatPane();
+          loadTicketsList(true);
+        });
+      });
+    }
+
+    // ── HTML Escaping Utility ───────────────────────────────────
+    function esc(s) {
+      return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    // Khởi chạy khi DOM load xong
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', init);
+    } else {
+      init();
+    }
+  }());
+</script>
+</body>
+</html>

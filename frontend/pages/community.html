@@ -1,0 +1,1159 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Diễn đàn cộng đồng — WeatherClear</title>
+  <link rel="stylesheet" href="../assets/css/main.css">
+  <link rel="stylesheet" href="../assets/css/navbar.css">
+  <link rel="stylesheet" href="../assets/css/shop-obsidian.css">
+  <link rel="stylesheet" href="../assets/css/shop-theme.css">
+  
+  <style>
+    .community-page-wrapper {
+      display: grid;
+      grid-template-columns: 180px 1fr 180px;
+      gap: 28px;
+      max-width: 1600px;
+      margin: 40px auto;
+      padding: 0 16px;
+      align-items: start;
+      position: relative;
+      z-index: 2;
+    }
+    .community-container {
+      margin: 0 !important;
+      max-width: 100% !important;
+      padding: 0 !important;
+      position: relative;
+      z-index: 2;
+    }
+    @media (max-width: 1400px) {
+      .community-page-wrapper {
+        grid-template-columns: 1fr;
+        max-width: 1200px;
+      }
+      .side-ad-banner {
+        display: none !important;
+      }
+      .community-container {
+        padding: 0 16px !important;
+      }
+    }
+
+    .community-hero {
+      text-align: center;
+      margin-bottom: 32px;
+      padding: 40px 20px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.1) 0%, rgba(99, 102, 241, 0.05) 100%);
+      border: 1px solid rgba(56, 189, 248, 0.2);
+      backdrop-filter: blur(10px);
+    }
+
+    .community-hero h1 {
+      font-size: 32px;
+      font-weight: 800;
+      color: #0f172a;
+      margin-bottom: 12px;
+      letter-spacing: -0.5px;
+    }
+
+    .community-hero p {
+      font-size: 15px;
+      color: #4b5563;
+      max-width: 500px;
+      margin: 0 auto;
+    }
+
+    /* ── Write Post Box ──────────────────────────────────── */
+    .write-post-card {
+      background: #ffffff;
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 30px;
+      box-shadow: 0 8px 30px rgba(15, 23, 42, 0.04);
+      backdrop-filter: blur(12px);
+    }
+
+    .write-post-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .user-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #38bdf8 0%, #6366f1 100%);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 16px;
+      box-shadow: 0 4px 10px rgba(56, 189, 248, 0.3);
+    }
+
+    .user-avatar-sm {
+      width: 32px;
+      height: 32px;
+      font-size: 13px;
+    }
+
+    .write-post-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: #1e293b;
+    }
+
+    .write-post-body textarea {
+      width: 100%;
+      min-height: 100px;
+      background: #f8fafc;
+      border: 1px solid rgba(15, 23, 42, 0.1);
+      border-radius: 12px;
+      padding: 14px;
+      color: #0f172a;
+      font-family: inherit;
+      font-size: 14px;
+      resize: vertical;
+      outline: none;
+      transition: all 0.2s ease;
+    }
+
+    .write-post-body textarea:focus {
+      border-color: #38bdf8;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.15);
+      background: #ffffff;
+    }
+
+    .write-post-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 12px;
+    }
+
+    .post-char-count {
+      font-size: 12px;
+      color: var(--text-4);
+    }
+
+    .btn-submit-post {
+      background: linear-gradient(135deg, #38bdf8 0%, #0284c7 100%);
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 20px;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      box-shadow: 0 4px 12px rgba(56, 189, 248, 0.2);
+    }
+
+    .btn-submit-post:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(56, 189, 248, 0.35);
+    }
+
+    .btn-submit-post:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none !important;
+      box-shadow: none !important;
+    }
+
+    .login-prompt-card {
+      background: rgba(255, 255, 255, 0.8);
+      border: 1px dashed rgba(15, 23, 42, 0.15);
+      border-radius: 16px;
+      padding: 24px;
+      text-align: center;
+      margin-bottom: 30px;
+      backdrop-filter: blur(10px);
+    }
+
+    .login-prompt-card p {
+      font-size: 14px;
+      color: #4b5563;
+      margin-bottom: 12px;
+    }
+
+    .btn-prompt-login {
+      display: inline-block;
+      background: rgba(15, 23, 42, 0.04);
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      color: #0f172a;
+      padding: 8px 18px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 13px;
+      text-decoration: none;
+      transition: all 0.2s;
+    }
+
+    .btn-prompt-login:hover {
+      background: rgba(15, 23, 42, 0.08);
+      border-color: #38bdf8;
+    }
+
+    /* ── Timeline Posts ──────────────────────────────────── */
+    .timeline-posts {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .post-card, .card-container {
+      background: #ffffff;
+      border: 1px solid rgba(15, 23, 42, 0.06);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04);
+      backdrop-filter: blur(10px);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .post-card:hover {
+      border-color: rgba(15, 23, 42, 0.12);
+      box-shadow: 0 8px 30px rgba(15, 23, 42, 0.08);
+    }
+
+    .post-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .post-author-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .post-meta {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .post-author-name {
+      font-size: 15px;
+      font-weight: 600;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .badge-admin {
+      background: rgba(239, 68, 68, 0.15);
+      color: #f87171;
+      border: 1px solid rgba(239, 68, 68, 0.25);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .post-time {
+      font-size: 12px;
+      color: #6b7280;
+    }
+
+    .post-card-body {
+      font-size: 14px;
+      color: #374151;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin-bottom: 16px;
+    }
+    .post-card-body p {
+      font-size: 20px !important;
+      font-weight: 600 !important;
+      margin-bottom: 16px !important;
+      margin-top: 0;
+    }
+
+    .post-card-actions {
+      display: flex;
+      gap: 16px;
+      border-top: 1px solid rgba(15, 23, 42, 0.06);
+      border-bottom: 1px solid rgba(15, 23, 42, 0.06);
+      padding: 10px 0;
+      margin-bottom: 16px;
+    }
+
+    .action-btn {
+      background: none;
+      border: none;
+      color: #4b5563;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .action-btn:hover {
+      background: rgba(15, 23, 42, 0.04);
+      color: #0f172a;
+    }
+
+    .action-btn.liked {
+      color: #f43f5e;
+    }
+
+    .action-btn.liked:hover {
+      background: rgba(244, 63, 94, 0.05);
+    }
+
+    /* ── Comments Section ────────────────────────────────── */
+    .comments-wrapper {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      background: #f8fafc;
+      border-radius: 12px;
+      padding: 16px;
+      border: 1px solid rgba(15, 23, 42, 0.04);
+    }
+
+    .comment-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: 300px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .comment-item {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .comment-content-box {
+      flex: 1;
+      background: #ffffff;
+      border: 1px solid rgba(15, 23, 42, 0.06);
+      border-radius: 10px;
+      padding: 8px 12px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.01);
+    }
+
+    .comment-author-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 4px;
+    }
+
+    .comment-author-name {
+      font-size: 12px;
+      font-weight: 600;
+      color: #1e293b;
+    }
+
+    .comment-time {
+      font-size: 10px;
+      color: #9ca3af;
+    }
+
+    .comment-text {
+      font-size: 13px;
+      color: #374151;
+      line-height: 1.4;
+      word-break: break-word;
+    }
+
+    .comment-form {
+      display: flex;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .comment-input {
+      flex: 1;
+      background: #ffffff;
+      border: 1px solid rgba(15, 23, 42, 0.15);
+      border-radius: 8px;
+      padding: 8px 12px;
+      color: #0f172a;
+      font-size: 13px;
+      outline: none;
+      font-family: inherit;
+    }
+
+    .comment-input:focus {
+      border-color: #38bdf8;
+    }
+
+    .btn-comment-submit {
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.2);
+      color: #0284c7;
+      border-radius: 8px;
+      padding: 0 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-comment-submit:hover {
+      background: #0ea5e9;
+      color: #ffffff;
+    }
+
+    .no-comments {
+      text-align: center;
+      padding: 12px;
+      font-size: 12px;
+      color: var(--text-4);
+      font-style: italic;
+    }
+
+    /* ── Empty & Loading ─────────────────────────────────── */
+    .timeline-loading, .timeline-empty {
+      text-align: center;
+      padding: 48px;
+      background: #ffffff;
+      border: 1px solid rgba(15, 23, 42, 0.06);
+      border-radius: 16px;
+      color: #4b5563;
+    }
+    .timeline-empty {
+      color: #0284c7 !important;
+      font-weight: 600;
+      font-size: 15px;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── Multi-column Layout ────────────────────────────── */
+    .community-layout {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 28px;
+      align-items: start;
+    }
+
+    .community-main {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .community-sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    @media (max-width: 992px) {
+      .community-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* ── Sidebar Widgets ───────────────────────────────── */
+    .sidebar-widget {
+      background: #ffffff;
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04);
+      backdrop-filter: blur(12px);
+      transition: all 0.25s ease;
+    }
+    .sidebar-widget:hover {
+      border-color: rgba(56, 189, 248, 0.3);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(14, 165, 233, 0.05);
+    }
+    .widget-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: #0f172a;
+      margin: 0 0 16px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Stats Widget */
+    .widget-stats-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .widget-stat-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13.5px;
+      color: #374151;
+    }
+    .widget-stat-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .widget-stat-val {
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    /* Glowing online dot */
+    .online-dot {
+      width: 8px;
+      height: 8px;
+      background-color: #10B981;
+      border-radius: 50%;
+      display: inline-block;
+      box-shadow: 0 0 8px #10B981;
+      position: relative;
+    }
+    .online-dot::after {
+      content: '';
+      position: absolute;
+      inset: -4px;
+      border: 1px solid #10B981;
+      border-radius: 50%;
+      animation: pulse 1.5s infinite;
+    }
+    @keyframes pulse {
+      0% { transform: scale(1); opacity: 1; }
+      100% { transform: scale(2.5); opacity: 0; }
+    }
+
+    /* Trending topics */
+    .topic-tag {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 12px;
+      background: #f8fafc;
+      border: 1px solid rgba(15, 23, 42, 0.06);
+      border-radius: 8px;
+      margin-bottom: 8px;
+      font-size: 13px;
+      text-decoration: none;
+      color: #374151;
+      transition: all 0.2s ease;
+    }
+    .topic-tag:hover {
+      background: rgba(56, 189, 248, 0.08);
+      border-color: rgba(56, 189, 248, 0.3);
+      color: #0284c7;
+      transform: translateX(4px);
+    }
+    .topic-count {
+      font-size: 11px;
+      color: #6b7280;
+      background: rgba(15, 23, 42, 0.05);
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    /* Active Members */
+    .member-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .member-item:last-child {
+      margin-bottom: 0;
+    }
+    .member-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #38bdf8 0%, #6366f1 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 13px;
+      color: #ffffff;
+    }
+    .member-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .member-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: #1e293b;
+    }
+    .member-role {
+      font-size: 11px;
+      color: #6b7280;
+    }
+
+    /* Guidelines */
+    .rules-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-left: 0;
+      margin: 0;
+      list-style: none;
+    }
+    .rules-item {
+      font-size: 12.5px;
+      color: #4b5563;
+      line-height: 1.5;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .rules-number {
+      color: #0ea5e9;
+      font-weight: 700;
+    }
+
+    /* ── Side Advertisement Banners ─────────────────────── */
+    .side-ad-banner {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      position: sticky;
+      top: 100px;
+      z-index: 10;
+    }
+    .ad-card {
+      background: #ffffff;
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      border-radius: 12px;
+      padding: 16px;
+      text-align: center;
+      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.03);
+      transition: all 0.25s ease;
+      overflow: hidden;
+      position: relative;
+    }
+    .ad-card:hover {
+      border-color: rgba(56, 189, 248, 0.3);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(14, 165, 233, 0.06);
+    }
+    .ad-badge {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      background: rgba(15, 23, 42, 0.06);
+      color: #6b7280;
+      font-size: 8px;
+      padding: 2px 5px;
+      border-radius: 3px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      font-weight: 700;
+    }
+    .ad-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 6px;
+      margin-top: 8px;
+      letter-spacing: -0.2px;
+    }
+    .ad-desc {
+      font-size: 11px;
+      color: #4b5563;
+      line-height: 1.4;
+      margin-bottom: 12px;
+    }
+    .ad-btn {
+      display: inline-block;
+      background: #38bdf8;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 8px 12px;
+      border-radius: 6px;
+      text-decoration: none;
+      transition: all 0.2s ease;
+      width: 100%;
+      box-sizing: border-box;
+    }
+    .ad-btn:hover {
+      background: #0ea5e9;
+      transform: scale(1.02);
+    }
+
+    /* ── Color Selector for Writing Posts ───────────────── */
+    .post-color-selector {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .color-label {
+      font-size: 12px;
+      color: #4b5563;
+    }
+    .color-options {
+      display: flex;
+      gap: 6px;
+    }
+    .color-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: all 0.2s ease;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    .color-dot:hover {
+      transform: scale(1.15);
+    }
+    .color-dot.active {
+      border-color: #0f172a;
+      transform: scale(1.15);
+      box-shadow: 0 0 8px rgba(15, 23, 42, 0.2);
+    }
+
+    /* Card Gradient Overrides */
+    .post-card.color-default, .write-post-card.color-default {
+      background: #ffffff !important;
+      border-color: rgba(15, 23, 42, 0.08) !important;
+    }
+    .post-card.color-indigo, .write-post-card.color-indigo {
+      background: linear-gradient(135deg, rgba(224, 231, 255, 0.7) 0%, rgba(255, 255, 255, 0.95) 100%) !important;
+      border-color: rgba(99, 102, 241, 0.25) !important;
+    }
+    .post-card.color-emerald, .write-post-card.color-emerald {
+      background: linear-gradient(135deg, rgba(209, 250, 229, 0.7) 0%, rgba(255, 255, 255, 0.95) 100%) !important;
+      border-color: rgba(16, 185, 129, 0.25) !important;
+    }
+    .post-card.color-sunset, .write-post-card.color-sunset {
+      background: linear-gradient(135deg, rgba(254, 215, 170, 0.7) 0%, rgba(255, 255, 255, 0.95) 100%) !important;
+      border-color: rgba(249, 115, 22, 0.25) !important;
+    }
+    .post-card.color-cyan, .write-post-card.color-cyan {
+      background: linear-gradient(135deg, rgba(207, 250, 254, 0.7) 0%, rgba(255, 255, 255, 0.95) 100%) !important;
+      border-color: rgba(6, 182, 212, 0.25) !important;
+    }
+    .post-card.color-pink, .write-post-card.color-pink {
+      background: linear-gradient(135deg, rgba(252, 231, 243, 0.7) 0%, rgba(255, 255, 255, 0.95) 100%) !important;
+      border-color: rgba(236, 72, 153, 0.25) !important;
+    }
+
+    /* ── Post Image Upload Styles ────────────────────────── */
+    .btn-select-image {
+      background: #f1f5f9;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      color: #475569;
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+    .btn-select-image:hover {
+      background: #e2e8f0;
+      color: #0f172a;
+      border-color: #cbd5e1;
+    }
+    .post-image-wrapper {
+      margin-top: 16px;
+      border-radius: 12px;
+      overflow: hidden;
+      max-width: 100%;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.03);
+    }
+    .post-card-image {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+    .post-card-image:hover {
+      transform: scale(1.01);
+    }
+
+    /* ── Timeline Filter Card ────────────────────────────── */
+    .timeline-filter-card {
+      background: #ffffff;
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      padding: 16px 20px;
+      border-radius: 16px;
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.02);
+    }
+    .timeline-filter-label {
+      font-weight: 700;
+      color: #334155;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .timeline-filter-input {
+      padding: 10px 16px;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 10px;
+      font-size: 14px;
+      outline: none;
+      color: #0f172a;
+      font-family: inherit;
+      cursor: pointer;
+      background: #f8fafc;
+      transition: all 0.2s ease;
+    }
+    .timeline-filter-input:focus {
+      border-color: #1d4ed8;
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.1);
+    }
+    .timeline-filter-shortcuts {
+      display: flex;
+      gap: 8px;
+    }
+    .btn-filter-shortcut {
+      padding: 8px 16px;
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      color: #475569;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 13px;
+      transition: all 0.2s ease;
+    }
+    .btn-filter-shortcut:hover {
+      background: #e2e8f0;
+      color: #0f172a;
+      border-color: #94a3b8;
+    }
+    .btn-filter-clear {
+      background: #eff6ff;
+      border-color: #bfdbfe;
+      color: #1d4ed8;
+    }
+    .btn-filter-clear:hover {
+      background: #dbeafe;
+      color: #1e40af;
+      border-color: #3b82f6;
+    }
+
+    /* ── Load More Container ────────────────────────────── */
+    .load-more-container {
+      display: flex;
+      justify-content: center;
+      margin: 32px 0;
+    }
+    .btn-load-more {
+      padding: 14px 40px;
+      background: #1d4ed8;
+      border: none;
+      border-radius: 12px;
+      color: #ffffff;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 15px;
+      box-shadow: 0 4px 14px rgba(29, 78, 216, 0.3);
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      outline: none;
+      font-family: inherit;
+    }
+    .btn-load-more:hover {
+      background: #1e40af;
+      box-shadow: 0 6px 20px rgba(29, 78, 216, 0.45);
+      transform: translateY(-2px);
+    }
+    .btn-load-more:active {
+      transform: translateY(0);
+      box-shadow: 0 3px 8px rgba(29, 78, 216, 0.3);
+    }
+    .btn-load-more:disabled {
+      background: #94a3b8;
+      box-shadow: none;
+      cursor: not-allowed;
+      transform: none !important;
+    }
+  </style>
+
+  <!-- Correct script loading order -->
+  <script src="../assets/js/utils/storage.js"></script>
+  <script src="../assets/js/utils/helpers.js"></script>
+  <script src="../assets/js/api/post.js"></script>
+  <script src="../assets/js/components/navbar.js"></script>
+  <script src="../assets/js/pages/community.js" defer></script>
+</head>
+<body class="obsidian-shop accent-default">
+<div class="sky-bg"><div class="cloud-layer"></div></div>
+
+<!-- NAVBAR -->
+<nav class="navbar" id="navbar">
+  <a href="/index.html" class="nav-logo"><span class="logo-icon">🌤️</span> WeatherClear</a>
+  <div class="nav-links">
+    <a href="/index.html"          class="nav-link" data-page="home">Trang chủ</a>
+    <div class="nav-dropdown">
+      <span class="nav-link" data-page="forecast">Thời tiết <span class="caret">▾</span></span>
+      <div class="dropdown-menu">
+        <a href="/pages/forecast.html" class="dropdown-item"><span class="d-icon">🌡️</span><span class="d-label">Dự báo hôm nay</span></a>
+        <a href="/pages/forecast.html#weekly" class="dropdown-item"><span class="d-icon">📅</span><span class="d-label">7 ngày</span></a>
+      </div>
+    </div>
+    <div class="nav-dropdown">
+      <span class="nav-link" data-page="shop">Cửa hàng <span class="caret">▾</span></span>
+      <div class="dropdown-menu">
+        <a href="/pages/shop.html"          class="dropdown-item"><span class="d-icon">🛍️</span><span class="d-label">Tất cả sản phẩm</span></a>
+        <div class="dropdown-divider"></div>
+        <a href="/pages/shop.html?tag=rain"  class="dropdown-item"><span class="d-icon">☂️</span><span class="d-label">Đồ mưa</span></a>
+        <a href="/pages/shop.html?tag=sunny" class="dropdown-item"><span class="d-icon">☀️</span><span class="d-label">Nắng nóng</span></a>
+        <a href="/pages/shop.html?tag=cold"  class="dropdown-item"><span class="d-icon">🧊</span><span class="d-label">Mùa lạnh</span></a>
+        <a href="/pages/shop.html?tag=all"   class="dropdown-item"><span class="d-icon">🌀</span><span class="d-label">Thường ngày</span></a>
+      </div>
+    </div>
+    <a href="/pages/promotions.html" class="nav-link" data-page="deals">🔥 Khuyến mãi</a>
+  </div>
+  <div class="nav-actions">
+    <div class="nav-search" id="navSearchWrapper">
+      <input type="text" id="navSearchInput" class="nav-search-input" placeholder="Tìm thành phố..." autocomplete="off">
+      <span class="nav-search-icon" id="navSearchIcon">🔍</span>
+      <div class="autocomplete" id="navAutocomplete"></div>
+    </div>
+    <a href="/pages/cart.html" class="nav-cart">🛒<span class="nav-cart-badge" id="cartBadge" style="display:none">0</span></a>
+    <div id="navAuthSection" class="flex gap-2">
+      <a href="/pages/login.html" class="nav-login">Đăng nhập</a>
+      <a href="/pages/register.html" class="nav-register">Đăng ký</a>
+    </div>
+    <button class="nav-mobile-toggle" id="mobileToggle" aria-expanded="false">☰</button>
+  </div>
+</nav>
+
+<div class="nav-mobile-menu" id="mobileMenu">
+  <a href="/index.html"           class="mobile-link">🏠 Trang chủ</a>
+  <a href="/pages/forecast.html"  class="mobile-link">🌤️ Dự báo thời tiết</a>
+  <a href="/pages/shop.html"      class="mobile-link">🛍️ Cửa hàng</a>
+  <a href="/pages/promotions.html"class="mobile-link">🔥 Khuyến mãi</a>
+  <div class="mobile-divider"></div>
+  <a href="/pages/cart.html"      class="mobile-link">🛒 Giỏ hàng</a>
+  <a href="/pages/login.html"     class="mobile-link" id="mobileAuthLink">👤 Đăng nhập</a>
+</div>
+
+<!-- PAGE CONTENT -->
+<div class="community-page-wrapper">
+  <!-- Left Ad Banner -->
+  <aside class="side-ad-banner left-ad">
+    <!-- Ad Card 1 -->
+    <div class="ad-card" style="background: linear-gradient(135deg, rgba(99, 102, 241, 0.12) 0%, rgba(255, 255, 255, 0.95) 100%);">
+      <span class="ad-badge">Quảng cáo</span>
+      <div style="font-size: 24px; margin-bottom: 8px;">☔</div>
+      <div class="ad-title">SĂN DEAL MÙA MƯA</div>
+      <div class="ad-desc">Giảm giá tới 50% các sản phẩm ô che, áo mưa cao cấp WeatherClear.</div>
+      <a href="/pages/shop.html?tag=rain" class="ad-btn">Xem ngay</a>
+    </div>
+
+    <!-- Ad Card 2 -->
+    <div class="ad-card" style="background: linear-gradient(135deg, rgba(236, 72, 153, 0.12) 0%, rgba(255, 255, 255, 0.95) 100%);">
+      <span class="ad-badge">WeatherApp</span>
+      <div style="font-size: 24px; margin-bottom: 8px;">📱</div>
+      <div class="ad-title">Tải App Tiện Ích</div>
+      <div class="ad-desc">Nhận thông báo đẩy dự báo thời tiết real-time trên điện thoại.</div>
+      <a href="#" class="ad-btn" style="background: #ec4899; color: #fff;" onclick="return false;">Tải ngay</a>
+    </div>
+  </aside>
+
+  <div class="community-container">
+    
+    <header class="community-hero">
+      <h1>💬 Diễn đàn cộng đồng</h1>
+      <p>Nơi thảo luận thời tiết, chia sẻ trải nghiệm mua sắm và kết nối với những người đam mê thời tiết.</p>
+    </header>
+
+  <div class="community-layout">
+    <!-- Left Side: Main Column -->
+    <div class="community-main">
+      <!-- Đăng bài viết (Ẩn hoặc chuyển sang Login box nếu chưa đăng nhập) -->
+      <div id="createPostContainer">
+        <!-- Sẽ render động qua JS (write-post-card hoặc login-prompt-card) -->
+      </div>
+
+      <!-- Lọc bài đăng theo ngày -->
+      <div id="timelineFilterContainer" class="timeline-filter-card">
+        <span class="timeline-filter-label">📅 Lọc bài theo ngày:</span>
+        <input type="date" id="timelineDateFilter" class="timeline-filter-input">
+        <div class="timeline-filter-shortcuts">
+          <button type="button" id="btnFilterToday" class="btn-filter-shortcut">Hôm nay</button>
+          <button type="button" id="btnFilterAll" class="btn-filter-shortcut btn-filter-clear" style="display: none;">Tất cả</button>
+        </div>
+      </div>
+
+      <!-- Dòng thời gian bài viết -->
+      <section class="timeline-posts" id="postsContainer">
+        <div class="timeline-loading">
+          <p> đang tải dòng thời gian...</p>
+        </div>
+      </section>
+
+      <!-- Container cho nút Tải thêm -->
+      <div id="loadMoreContainer" class="load-more-container">
+        <button class="btn-load-more" id="btnLoadMore" style="display: none;">
+          <span>➕ Tải thêm bài đăng</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Right Side: Sidebar Widgets -->
+    <aside class="community-sidebar">
+      <!-- Widget 1: Community Stats -->
+      <div class="sidebar-widget">
+        <h3 class="widget-title">🟢 Trạng thái Hoạt động</h3>
+        <div class="widget-stats-list">
+          <div class="widget-stat-item">
+            <span class="widget-stat-label">
+              <span class="online-dot"></span> Đang trực tuyến
+            </span>
+            <span class="widget-stat-val" style="color: #10B981; font-weight: 800; font-size: 15px;">142 thành viên</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Widget 2: Hot Topics -->
+      <div class="sidebar-widget">
+        <h3 class="widget-title">🔥 Chủ đề thảo luận hot</h3>
+        <a href="#" class="topic-tag" onclick="return false;">
+          <span>#NangNongKyLuc</span>
+          <span class="topic-count">152 bài</span>
+        </a>
+        <a href="#" class="topic-tag" onclick="return false;">
+          <span>#DoMuaWeatherClear</span>
+          <span class="topic-count">98 bài</span>
+        </a>
+        <a href="#" class="topic-tag" onclick="return false;">
+          <span>#DuBaoHaNoi</span>
+          <span class="topic-count">74 bài</span>
+        </a>
+        <a href="#" class="topic-tag" onclick="return false;">
+          <span>#PicnicCuoiTuan</span>
+          <span class="topic-count">62 bài</span>
+        </a>
+        <a href="#" class="topic-tag" onclick="return false;">
+          <span>#SieuBaoMuaHe</span>
+          <span class="topic-count">41 bài</span>
+        </a>
+      </div>
+
+      <!-- Widget 3: Active Members -->
+      <div class="sidebar-widget">
+        <h3 class="widget-title">🏆 Thành viên tích cực</h3>
+        <div class="member-item">
+          <div class="member-avatar" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%);">R</div>
+          <div class="member-info">
+            <span class="member-name">RainMaster 🌧️</span>
+            <span class="member-role">Cấp 42 — Chuyên gia đồ mưa</span>
+          </div>
+        </div>
+        <div class="member-item">
+          <div class="member-avatar" style="background: linear-gradient(135deg, #fb7185 0%, #e11d48 100%);">S</div>
+          <div class="member-info">
+            <span class="member-name">SunnyGirl ☀️</span>
+            <span class="member-role">Cấp 35 — Tín đồ chống nắng</span>
+          </div>
+        </div>
+        <div class="member-item">
+          <div class="member-avatar" style="background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);">S</div>
+          <div class="member-info">
+            <span class="member-name">StormChaser 🌩️</span>
+            <span class="member-role">Cấp 28 — Thợ săn giông bão</span>
+          </div>
+        </div>
+        <div class="member-item">
+          <div class="member-avatar" style="background: linear-gradient(135deg, #a855f7 0%, #7c3aed 100%);">R</div>
+          <div class="member-info">
+            <span class="member-name">Rainbow 🌈</span>
+            <span class="member-role">Cấp 21 — Thành viên năng nổ</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Widget 4: Guidelines -->
+      <div class="sidebar-widget">
+        <h3 class="widget-title">🛡️ Quy định diễn đàn</h3>
+        <ul class="rules-list">
+          <li class="rules-item">
+            <span class="rules-number">1.</span>
+            <span>Ứng xử văn minh, lịch sự, tôn trọng các thành viên khác.</span>
+          </li>
+          <li class="rules-item">
+            <span class="rules-number">2.</span>
+            <span>Đăng bài đúng chủ đề thời tiết, mua sắm hoặc thảo luận chung.</span>
+          </li>
+          <li class="rules-item">
+            <span class="rules-number">3.</span>
+            <span>Không đăng các thông tin quảng cáo, spam hoặc tin tức giả mạo.</span>
+          </li>
+          <li class="rules-item">
+            <span class="rules-number">4.</span>
+            <span>Báo cáo bài viết hoặc bình luận vi phạm cho Ban quản trị.</span>
+          </li>
+        </ul>
+      </div>
+    </aside>
+  </div> <!-- closes .community-layout -->
+</div> <!-- closes .community-container -->
+
+<!-- Right Ad Banner -->
+<aside class="side-ad-banner right-ad">
+  <!-- Ad Card 3 -->
+  <div class="ad-card" style="background: linear-gradient(135deg, rgba(16, 185, 129, 0.12) 0%, rgba(255, 255, 255, 0.95) 100%);">
+    <span class="ad-badge">VIP</span>
+    <div style="font-size: 24px; margin-bottom: 8px;">👑</div>
+    <div class="ad-title">Thành Viên VIP</div>
+    <div class="ad-desc">Hưởng ưu đãi miễn phí giao hàng & cập nhật xu hướng thời tiết độc quyền.</div>
+    <a href="#" class="ad-btn" style="background: #10b981; color: #fff;" onclick="return false;">Đăng ký</a>
+  </div>
+
+  <!-- Ad Card 4 -->
+  <div class="ad-card" style="background: linear-gradient(135deg, rgba(249, 115, 22, 0.12) 0%, rgba(255, 255, 255, 0.95) 100%);">
+    <span class="ad-badge">Xu hướng</span>
+    <div style="font-size: 24px; margin-bottom: 8px;">📰</div>
+    <div class="ad-title">Thời Tiết & Bạn</div>
+    <div class="ad-desc">Đọc những bài phân tích thời tiết chuyên sâu và mẹo chăm sóc sức khỏe.</div>
+    <a href="/index.html#home-news-section" class="ad-btn" style="background: #f97316; color: #fff;">Đọc tin</a>
+  </div>
+</aside>
+</div> <!-- closes .community-page-wrapper -->
+
+</body>
+</html>

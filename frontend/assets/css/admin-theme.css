@@ -1,0 +1,598 @@
+/* ══════════════════════════════════════════════════════════════
+   admin-theme.css — Professional Workspace Style
+   WeatherClear Admin — Data-First Clean Light-Grey Aesthetics
+   ══════════════════════════════════════════════════════════════ */
+
+/* ── 1. GLOBAL LIGHT-THEME VARIABLES FOR ADMIN ──────────────── */
+body {
+  background:       #F3F4F6 !important;
+  color:            #1F2937 !important;
+  font-family:      'Be Vietnam Pro', sans-serif;
+  --bg:             #F3F4F6;
+  --bg-2:           #FFFFFF;
+  --bg-3:           #F9FAFB;
+  --bg-4:           #E5E7EB;
+  --text:           #1F2937;
+  --text-2:         #4B5563;
+  --text-3:         #6B7280;
+  --text-4:         #9CA3AF;
+  --glass:          #FFFFFF;
+  --glass-2:        #F9FAFB;
+  --glass-3:        #F3F4F6;
+  --glass-border:   #E5E7EB;
+  --glass-border-2: #D1D5DB;
+  --accent:         #38BDF8;
+  --primary:        #38BDF8;
+  --primary-dark:   #0EA5E9;
+  
+  --shadow-sm:      0 1px 3px rgba(0, 0, 0, 0.05);
+  --shadow-md:      0 4px 12px rgba(0, 0, 0, 0.05);
+  --shadow-lg:      0 12px 32px rgba(0, 0, 0, 0.08);
+}
+
+/* Disable any dynamic weather backgrounds in admin panels */
+.weather-bg, .weather-bg-overlay, .weather-particles, .sky-bg, .cloud-layer {
+  display: none !important;
+}
+
+/* ── 2. SIDEBAR NAVIGATION OVERRIDES ────────────────────────── */
+.admin-sidebar {
+  background: #FFFFFF !important;
+  border-right: 1px solid #E5E7EB !important;
+}
+.admin-logo {
+  color: #1F2937 !important;
+  border-bottom: 1px solid #E5E7EB !important;
+}
+.admin-menu-item a {
+  color: #4B5563 !important;
+}
+.admin-menu-item a:hover {
+  background: #F9FAFB !important;
+  color: #1F2937 !important;
+}
+.admin-menu-item.active a {
+  background: rgba(56, 189, 248, 0.08) !important;
+  border-left: 2px solid #38BDF8 !important;
+  color: #38BDF8 !important;
+  border-radius: 0 10px 10px 0 !important;
+}
+
+/* ── 3. STATISTICS & METRIC CARDS ──────────────────────────── */
+.stat-card,
+.admin-stats .card,
+.settings-card,
+.settings-group,
+.admin-card {
+  background: #FFFFFF !important;
+  border: 1px solid #E5E7EB !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04) !important;
+  color: #1F2937 !important;
+}
+.stat-card:hover,
+.admin-card:hover {
+  border-color: #D1D5DB !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.05) !important;
+}
+.stat-label {
+  color: #6B7280 !important;
+}
+.stat-value {
+  color: #1F2937 !important;
+}
+
+/* ── 4. DATA TABLES ────────────────────────────────────────── */
+.table-container {
+  background: #FFFFFF !important;
+  border: 1px solid #E5E7EB !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04) !important;
+}
+.table th {
+  background: #F9FAFB !important;
+  color: #4B5563 !important;
+  border-bottom: 1px solid #E5E7EB !important;
+}
+.table td {
+  color: #1F2937 !important;
+  border-bottom: 1px solid #F3F4F6 !important;
+}
+.table tr:hover td {
+  background: #F9FAFB !important;
+}
+
+/* ── 5. FORM CONTROLS & FIELDS ─────────────────────────────── */
+.form-input,
+.form-select,
+.form-textarea {
+  background: #FFFFFF !important;
+  border: 1px solid #E5E7EB !important;
+  color: #1F2937 !important;
+}
+.form-input:focus,
+.form-select:focus,
+.form-textarea:focus {
+  border-color: #38BDF8 !important;
+  background: #FFFFFF !important;
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.1) !important;
+}
+.form-label {
+  color: #6B7280 !important;
+}
+
+/* ── 6. DIALOGS & MODAL WINDOWS ────────────────────────────── */
+.modal-overlay {
+  background: transparent !important;
+  backdrop-filter: none !important;
+}
+.modal {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 999 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background: transparent !important;
+  backdrop-filter: none !important;
+  border: none !important;
+  box-shadow: none !important;
+  display: none;
+}
+.modal.open {
+  display: flex !important;
+}
+.modal-content {
+  background: #FFFFFF !important;
+  border: 1px solid #D1D5DB !important;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.25), 0 8px 16px rgba(0, 0, 0, 0.05) !important;
+  color: #1F2937 !important;
+}
+.modal-header {
+  color: #1F2937 !important;
+  border-bottom: 1px solid #E5E7EB !important;
+}
+.modal-close {
+  color: #6B7280 !important;
+}
+.modal-close:hover {
+  color: #1F2937 !important;
+}
+.modal-footer {
+  border-top: 1px solid #E5E7EB !important;
+}
+
+/* ── 7. ACTIONS & BUTTONS ──────────────────────────────────── */
+.btn-primary {
+  background: #38BDF8 !important;
+  color: #FFFFFF !important;
+}
+.btn-primary:hover {
+  background: #0EA5E9 !important;
+  box-shadow: 0 4px 12px rgba(56, 189, 248, 0.15) !important;
+}
+.btn-ghost,
+.btn-outline {
+  background: #FFFFFF !important;
+  border: 1px solid #E5E7EB !important;
+  color: #4B5563 !important;
+}
+.btn-ghost:hover,
+.btn-outline:hover {
+  background: #F9FAFB !important;
+  border-color: #D1D5DB !important;
+  color: #1F2937 !important;
+}
+
+/* Header details */
+.admin-title h1 {
+  color: #1F2937 !important;
+}
+.admin-title p {
+  color: #6B7280 !important;
+}
+
+/* ── 8. SCROLLBARS FOR ADMIN WORKSPACE ──────────────────────── */
+::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.1) !important;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #38BDF8 !important;
+}
+
+/* ── 9. DESIGN SYSTEM CONSOLIDATION COMPATIBILITY MAPPINGS ───── */
+
+/* A. Admin Tables Consistency */
+.admin-table th {
+  background: #F9FAFB !important;
+  color: #4B5563 !important;
+  border-bottom: 1px solid #E5E7EB !important;
+}
+.admin-table td {
+  color: #1F2937 !important;
+  border-bottom: 1px solid #F3F4F6 !important;
+}
+.admin-table tr:hover td {
+  background: #F9FAFB !important;
+  color: #1F2937 !important;
+}
+
+/* B. Forms, Inputs & Search Fields */
+.form-control,
+.search-input,
+.sidebar-search {
+  background: #FFFFFF !important;
+  border: 1px solid #E5E7EB !important;
+  color: #1F2937 !important;
+}
+.form-control:focus,
+.search-input:focus,
+.sidebar-search:focus {
+  border-color: #38BDF8 !important;
+  background: #FFFFFF !important;
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.1) !important;
+}
+.form-control option {
+  background: #FFFFFF !important;
+  color: #1F2937 !important;
+}
+
+/* C. Badges, Chips & Tags Unification */
+.badge, .chip, .tag {
+  border-radius: 999px !important;
+  font-weight: 500 !important;
+  font-size: 11px !important;
+  text-transform: uppercase !important;
+}
+.badge-pending, .badge-warning, .chip-pending {
+  background: rgba(251, 146, 60, 0.1) !important;
+  border: 1px solid rgba(251, 146, 60, 0.2) !important;
+  color: #FB923C !important;
+}
+.badge-completed, .badge-delivered, .badge-success, .badge-active {
+  background: rgba(74, 222, 128, 0.1) !important;
+  border: 1px solid rgba(74, 222, 128, 0.2) !important;
+  color: #4ADE80 !important;
+}
+.badge-processing, .badge-shipped, .badge-primary {
+  background: rgba(56, 189, 248, 0.1) !important;
+  border: 1px solid rgba(56, 189, 248, 0.2) !important;
+  color: #0EA5E9 !important;
+}
+.badge-cancelled, .badge-danger, .badge-blocked {
+  background: rgba(248, 113, 113, 0.1) !important;
+  border: 1px solid rgba(248, 113, 113, 0.2) !important;
+  color: #F87171 !important;
+}
+.badge-user {
+  background: rgba(156, 163, 175, 0.1) !important;
+  border: 1px solid rgba(156, 163, 175, 0.2) !important;
+  color: #6B7280 !important;
+}
+.badge-admin {
+  background: rgba(139, 92, 246, 0.1) !important;
+  border: 1px solid rgba(139, 92, 246, 0.2) !important;
+  color: #8B5CF6 !important;
+}
+
+/* D. Custom Filter Chips */
+.chip {
+  background: #FFFFFF !important;
+  border: 1px solid #E5E7EB !important;
+  color: #4B5563 !important;
+}
+.chip:hover {
+  background: #F9FAFB !important;
+  border-color: #D1D5DB !important;
+  color: #1F2937 !important;
+}
+.chip.active {
+  background: rgba(56, 189, 248, 0.08) !important;
+  color: #38BDF8 !important;
+  border-color: #38BDF8 !important;
+}
+
+/* E. Row and Form Button Standardization */
+.btn-action {
+  background: #FFFFFF !important;
+  border: 1px solid #E5E7EB !important;
+  color: #4B5563 !important;
+}
+.btn-action:hover {
+  background: #F9FAFB !important;
+  border-color: #D1D5DB !important;
+  color: #1F2937 !important;
+}
+.btn-danger-action:hover, .btn-delete:hover {
+  border-color: rgba(248, 113, 113, 0.4) !important;
+  color: #F87171 !important;
+  background: rgba(248, 113, 113, 0.08) !important;
+}
+
+/* F. Layout Overrides for specific admin cards & detail grids */
+.detail-summary {
+  border-top: 1px solid #E5E7EB !important;
+}
+.status-editor {
+  background: #F9FAFB !important;
+  border: 1px solid #E5E7EB !important;
+}
+.qr-preview-box {
+  background: #F9FAFB !important;
+  border: 1px dashed #E5E7EB !important;
+}
+.fs-active-card {
+  border: 1px solid #E5E7EB !important;
+  background: #FFFFFF !important;
+}
+.fs-active-card:hover {
+  background: #F9FAFB !important;
+}
+
+/* G. Switch Toggle Slider Compatibility */
+.slider {
+  background-color: #F3F4F6 !important;
+  border: 1px solid #E5E7EB !important;
+}
+input:checked + .slider {
+  background-color: var(--primary) !important;
+  border-color: var(--primary) !important;
+}
+
+/* ── 10. RESPONSIVE MOBILE LAYOUT OVERRIDES (<=768px) ────────── */
+@media (max-width: 768px) {
+  body .admin-layout {
+    flex-direction: column !important;
+  }
+  body .admin-sidebar {
+    width: 100% !important;
+    border-right: none !important;
+    border-bottom: 1px solid #E5E7EB !important;
+    padding: 15px 20px !important;
+    gap: 12px !important;
+    flex-direction: column !important;
+    align-items: center !important;
+  }
+  body .admin-logo {
+    padding-bottom: 0 !important;
+    border-bottom: none !important;
+    margin-bottom: 0 !important;
+  }
+  body .admin-menu {
+    flex-direction: row !important;
+    flex-wrap: wrap !important;
+    justify-content: center !important;
+    gap: 8px !important;
+  }
+  body .admin-menu-item a {
+    padding: 8px 12px !important;
+    font-size: 13px !important;
+    border-radius: 8px !important;
+  }
+  body .admin-menu-item.active a {
+    border-left: none !important;
+    border-bottom: 2px solid #38BDF8 !important;
+    border-radius: 0 !important;
+  }
+  body .admin-main {
+    padding: 20px !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+  }
+  body .admin-stats {
+    grid-template-columns: 1fr !important;
+    gap: 12px !important;
+  }
+  body .admin-table-wrapper {
+    width: 100% !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+    border: 1px solid #E5E7EB !important;
+    border-radius: 8px !important;
+    margin-bottom: 16px !important;
+  }
+  body .admin-table {
+    min-width: 600px !important;
+  }
+  body .admin-grid {
+    grid-template-columns: 1fr !important;
+    gap: 20px !important;
+  }
+  body .modal-content {
+    width: 90% !important;
+    padding: 20px !important;
+    margin: 10px !important;
+  }
+}
+
+/* ── 11. DARK-THEME OVERRIDES FOR ADMIN ─────────────────────── */
+body.dark-theme {
+  background: #111827 !important;
+  color: #F9FAFB !important;
+  --bg: #111827;
+  --bg-2: #1F2937;
+  --bg-3: #111827;
+  --bg-4: #374151;
+  --text: #F9FAFB;
+  --text-2: #D1D5DB;
+  --text-3: #9CA3AF;
+  --text-4: #6B7280;
+  --glass: #1F2937;
+  --glass-2: #111827;
+  --glass-3: #1F2937;
+  --glass-border: #374151;
+  --glass-border-2: #4B5563;
+  --accent: #38BDF8;
+  --primary: #38BDF8;
+  --primary-dark: #0EA5E9;
+  
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.5);
+}
+
+body.dark-theme .admin-sidebar {
+  background: #1F2937 !important;
+  border-right: 1px solid #374151 !important;
+}
+
+body.dark-theme .admin-logo {
+  color: #F9FAFB !important;
+  border-bottom: 1px solid #374151 !important;
+}
+
+body.dark-theme .admin-menu-item a {
+  color: #D1D5DB !important;
+}
+
+body.dark-theme .admin-menu-item a:hover {
+  background: #111827 !important;
+  color: #F9FAFB !important;
+}
+
+body.dark-theme .stat-card,
+body.dark-theme .admin-stats .card,
+body.dark-theme .settings-card,
+body.dark-theme .settings-group,
+body.dark-theme .admin-card {
+  background: #1F2937 !important;
+  border: 1px solid #374151 !important;
+  color: #F9FAFB !important;
+}
+
+body.dark-theme .stat-card:hover,
+body.dark-theme .admin-card:hover {
+  border-color: #4B5563 !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3) !important;
+}
+
+body.dark-theme .stat-label {
+  color: #9CA3AF !important;
+}
+
+body.dark-theme .stat-value {
+  color: #F9FAFB !important;
+}
+
+body.dark-theme .table-container {
+  background: #1F2937 !important;
+  border: 1px solid #374151 !important;
+}
+
+body.dark-theme .table th,
+body.dark-theme .admin-table th {
+  background: #111827 !important;
+  color: #D1D5DB !important;
+  border-bottom: 1px solid #374151 !important;
+}
+
+body.dark-theme .table td,
+body.dark-theme .admin-table td {
+  color: #F9FAFB !important;
+  border-bottom: 1px solid #374151 !important;
+}
+
+body.dark-theme .table tr:hover td,
+body.dark-theme .admin-table tr:hover td {
+  background: #111827 !important;
+  color: #F9FAFB !important;
+}
+
+body.dark-theme .form-input,
+body.dark-theme .form-select,
+body.dark-theme .form-textarea,
+body.dark-theme .form-control,
+body.dark-theme .search-input {
+  background: #111827 !important;
+  border: 1px solid #374151 !important;
+  color: #F9FAFB !important;
+}
+
+body.dark-theme .form-input:focus,
+body.dark-theme .form-select:focus,
+body.dark-theme .form-textarea:focus,
+body.dark-theme .form-control:focus,
+body.dark-theme .search-input:focus {
+  border-color: #38BDF8 !important;
+  background: #111827 !important;
+}
+
+body.dark-theme .form-label {
+  color: #9CA3AF !important;
+}
+
+body.dark-theme .modal-content {
+  background: #1F2937 !important;
+  border: 1px solid #4B5563 !important;
+  color: #F9FAFB !important;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.75), 0 8px 16px rgba(0, 0, 0, 0.3) !important;
+}
+
+body.dark-theme .modal-header {
+  color: #F9FAFB !important;
+  border-bottom: 1px solid #374151 !important;
+}
+
+body.dark-theme .modal-close {
+  color: #9CA3AF !important;
+}
+
+body.dark-theme .modal-close:hover {
+  color: #F9FAFB !important;
+}
+
+body.dark-theme .modal-footer {
+  border-top: 1px solid #374151 !important;
+}
+
+body.dark-theme .btn-ghost,
+body.dark-theme .btn-outline,
+body.dark-theme .btn-action {
+  background: #1F2937 !important;
+  border: 1px solid #374151 !important;
+  color: #D1D5DB !important;
+}
+
+body.dark-theme .btn-ghost:hover,
+body.dark-theme .btn-outline:hover,
+body.dark-theme .btn-action:hover {
+  background: #111827 !important;
+  border-color: #4B5563 !important;
+  color: #F9FAFB !important;
+}
+
+body.dark-theme .admin-title h1 {
+  color: #F9FAFB !important;
+}
+
+body.dark-theme .admin-title p {
+  color: #9CA3AF !important;
+}
+
+body.dark-theme .detail-summary {
+  border-top: 1px solid #374151 !important;
+}
+
+body.dark-theme .status-editor,
+body.dark-theme .qr-preview-box {
+  background: #111827 !important;
+  border-color: #374151 !important;
+}
+
+body.dark-theme .fs-active-card {
+  border: 1px solid #374151 !important;
+  background: #1F2937 !important;
+}
+
+body.dark-theme .fs-active-card:hover {
+  background: #111827 !important;
+}
+
+body.dark-theme .slider {
+  background-color: #374151 !important;
+  border: 1px solid #4B5563 !important;
+}
+
+

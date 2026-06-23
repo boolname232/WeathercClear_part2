@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quản lý sản phẩm — WeatherClear Admin</title>
+  <link rel="stylesheet" href="../assets/css/main.css">
+  <link rel="stylesheet" href="../assets/css/admin-theme.css">
+  <style>
+    /* ── Layout ────────────────────────────────────────── */
+    body { font-family: 'Be Vietnam Pro', sans-serif; margin: 0; }
+    .admin-layout { display: flex; min-height: 100vh; position: relative; z-index: 1; }
+
+    /* ── Sidebar ────────────────────────────────────────── */
+    .admin-sidebar {
+      width: 260px;
+      padding: 30px 20px;
+      display: flex; flex-direction: column; gap: 24px; flex-shrink: 0;
+    }
+    .admin-logo {
+      font-size: 20px; font-weight: 800;
+      display: flex; align-items: center; gap: 8px;
+      padding-bottom: 20px;
+    }
+    .admin-menu { display: flex; flex-direction: column; gap: 8px; list-style: none; padding: 0; margin: 0; }
+    .admin-menu-item a {
+      display: flex; align-items: center; gap: 12px; padding: 12px 16px;
+      border-radius: 10px; font-weight: 600;
+      font-size: 14px; text-decoration: none; transition: all 0.2s;
+    }
+
+    /* ── Main Content ───────────────────────────────────── */
+    .admin-main { flex: 1; padding: 40px; overflow-y: auto; }
+    .admin-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 32px; gap: 16px; flex-wrap: wrap; }
+    .admin-title h1 { font-size: 26px; font-weight: 800; margin: 0 0 4px; }
+    .admin-title p { font-size: 13px; margin: 0; }
+
+    /* Actions */
+    .btn-add {
+      border: none; padding: 12px 24px; font-size: 14px;
+      font-weight: 600; border-radius: 10px; cursor: pointer;
+      display: flex; align-items: center; gap: 8px;
+      font-family: 'Be Vietnam Pro', sans-serif; transition: all 0.2s ease;
+    }
+
+    .admin-card {
+      border-radius: 12px; padding: 24px; transition: all 0.2s ease;
+    }
+
+    /* Filters */
+    .filter-row { display: flex; gap: 16px; margin-bottom: 24px; flex-wrap: wrap; }
+    .search-input {
+      flex: 1; min-width: 260px;
+      border-radius: 10px;
+      padding: 10px 16px; font-size: 14px; outline: none;
+      font-family: 'Be Vietnam Pro', sans-serif; transition: border-color 0.2s;
+    }
+
+    /* Tables */
+    .admin-table-wrapper { overflow-x: auto; }
+    .admin-table { width: 100%; border-collapse: collapse; text-align: left; }
+    .admin-table th, .admin-table td { padding: 14px 16px; font-size: 13px; }
+    .admin-table th { font-weight: 700; text-transform: uppercase; font-size: 11px; letter-spacing: 0.5px; }
+    .admin-table td { vertical-align: middle; }
+
+    .prod-img { width: 44px; height: 44px; border-radius: 8px; object-fit: cover; }
+
+    /* Actions dropdown/buttons */
+    .action-btns { display: flex; gap: 8px; }
+    .btn-action {
+      border-radius: 8px;
+      padding: 6px 12px; font-size: 12px; cursor: pointer;
+      font-family: 'Be Vietnam Pro', sans-serif; transition: all 0.2s;
+    }
+
+    /* ── Modal ──────────────────────────────────────────── */
+    .modal {
+      position: fixed; inset: 0; z-index: 999;
+      display: none; align-items: center; justify-content: center;
+      opacity: 0; pointer-events: none; transition: opacity 0.25s ease;
+    }
+    .modal.open { display: flex; opacity: 1; pointer-events: all; }
+    .modal-content {
+      border-radius: 16px; width: 100%; max-width: 520px; padding: 32px;
+      transform: translateY(-20px);
+      transition: transform 0.25s ease; max-height: 90vh; overflow-y: auto;
+    }
+    .modal.open .modal-content { transform: translateY(0); }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+    .modal-header h3 { font-size: 18px; font-weight: 700; margin: 0; }
+    .modal-close { background: none; border: none; font-size: 20px; cursor: pointer; }
+
+    /* Form within modal */
+    .form-group { margin-bottom: 16px; }
+    .form-group label { display: block; margin-bottom: 6px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+    .form-control {
+      width: 100%;
+      border-radius: 10px; padding: 10px 14px; font-size: 14px;
+      outline: none; font-family: 'Be Vietnam Pro', sans-serif; transition: border-color 0.2s;
+    }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+    .checkbox-group { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 6px; }
+    .checkbox-label { display: flex; align-items: center; gap: 6px; font-size: 13px; cursor: pointer; }
+    .checkbox-label input { width: 16px; height: 16px; accent-color: var(--primary); }
+
+    .modal-footer { display: flex; justify-content: flex-end; gap: 12px; margin-top: 28px; }
+    .btn-secondary {
+      border-radius: 10px;
+      padding: 10px 20px; font-size: 14px; cursor: pointer;
+      font-family: 'Be Vietnam Pro', sans-serif; transition: all 0.2s;
+    }
+
+    .modal-error {
+      border-radius: 8px; padding: 10px 14px; font-size: 13px; margin-bottom: 16px; display: none;
+    }
+  </style>
+  <script src="../assets/js/utils/storage.js"></script>
+  <script src="../assets/js/utils/helpers.js"></script>
+  <script src="../assets/js/api/product.js"></script>
+</head>
+<body>
+<div class="sky-bg"><div class="cloud-layer"></div></div>
+
+<div class="admin-layout">
+  <!-- Sidebar -->
+  <aside class="admin-sidebar">
+    <a href="dashboard.html" class="admin-logo" style="text-decoration: none; color: inherit;">
+      <span>🌤️</span> WeatherClear Admin
+    </a>
+    <ul class="admin-menu">
+      <li class="admin-menu-item">
+        <a href="dashboard.html">📊 Dashboard Tổng</a>
+      </li>
+      <li class="admin-menu-item active">
+        <a href="product.html">📦 Sản phẩm</a>
+      </li>
+      <li class="admin-menu-item">
+        <a href="orders.html">📋 Đơn hàng</a>
+      </li>
+      <li class="admin-menu-item">
+        <a href="users.html">👥 Người dùng</a>
+      </li>
+      <li class="admin-menu-item">
+        <a href="payment-settings.html">⚙️ Cấu hình thanh toán</a>
+      </li>
+      <li class="admin-menu-item">
+        <a href="posts.html">💬 Quản lý bài đăng</a>
+      </li>
+      <li class="admin-menu-item">
+        <a href="support.html">📨 Hỗ trợ khách hàng</a>
+      </li>
+      <li class="admin-menu-item" style="margin-top: 40px; border-top: 1px solid var(--glass-border); padding-top: 20px;">
+        <a href="../index.html">🏠 Về Cửa hàng</a>
+      </li>
+      <li class="admin-menu-item" id="themeToggleLi" style="margin-top: 10px;">
+        <a href="#" id="sidebarThemeToggle" style="display: flex; align-items: center; gap: 12px;">
+          <span id="themeToggleIcon">🌙</span> <span id="themeToggleText">Chế độ tối</span>
+        </a>
+      </li>
+    </ul>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="admin-main">
+    <div class="admin-header">
+      <div class="admin-title">
+        <h1>📦 Quản lý sản phẩm</h1>
+        <p>Danh sách sản phẩm và tùy chọn thêm, sửa, xóa</p>
+      </div>
+      <button class="btn-add" id="btnAddProduct">➕ Thêm sản phẩm mới</button>
+    </div>
+
+    <!-- Product list card -->
+    <div class="admin-card">
+      <div class="filter-row">
+        <input type="text" class="search-input" id="searchBox" placeholder="Tìm tên sản phẩm...">
+      </div>
+
+      <div class="admin-table-wrapper">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Ảnh</th>
+              <th>Tên sản phẩm</th>
+              <th>Hãng SX</th>
+              <th>Danh mục</th>
+              <th>Giá bán</th>
+              <th>Giá KM</th>
+              <th>Kho</th>
+              <th>Thời tiết gợi ý</th>
+              <th>Thao tác</th>
+            </tr>
+          </thead>
+          <tbody id="productListContainer">
+            <tr>
+              <td colspan="8" style="text-align:center; color:var(--text-4); padding: 40px 0;">Đang tải danh sách sản phẩm...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- Add/Edit Modal -->
+<div class="modal" id="productModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3 id="modalTitle">Thêm sản phẩm mới</h3>
+      <button class="modal-close" id="btnCancelX">✕</button>
+    </div>
+    <div class="modal-error" id="modalError"></div>
+    <form id="productForm">
+      <input type="hidden" id="productId">
+      <div class="form-group">
+        <label for="pName">Tên sản phẩm</label>
+        <input class="form-control" type="text" id="pName" placeholder="Nhập tên sản phẩm" required>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="pCategory">Danh mục</label>
+          <select class="form-control" id="pCategory" required>
+            <option value="">-- Chọn danh mục --</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="pStock">Số lượng kho</label>
+          <input class="form-control" type="number" id="pStock" value="10" min="0" required>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="pPrice">Giá gốc (đ)</label>
+          <input class="form-control" type="number" id="pPrice" placeholder="VD: 350000" min="0" required>
+        </div>
+        <div class="form-group">
+          <label for="pSalePrice">Giá khuyến mãi (đ)</label>
+          <input class="form-control" type="number" id="pSalePrice" placeholder="Trống nếu không KM" min="0">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="pBrand">Hãng sản xuất / Nhãn hiệu</label>
+          <input class="form-control" type="text" id="pBrand" placeholder="VD: Xiaomi, Uniqlo">
+        </div>
+        <div class="form-group">
+          <label for="pOriginAddress">Địa chỉ / Xuất xứ</label>
+          <input class="form-control" type="text" id="pOriginAddress" placeholder="VD: Hà Nội, Nhập khẩu Nhật Bản">
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="pSpecifications">Thông số kỹ thuật</label>
+        <textarea class="form-control" id="pSpecifications" rows="2" placeholder="VD: Dung tích 500ml, 8 nan thép..."></textarea>
+      </div>
+      <div class="form-group">
+        <label>Gợi ý theo thời tiết</label>
+        <div class="checkbox-group">
+          <label class="checkbox-label"><input type="checkbox" name="weather" value="sunny"> Nắng nóng</label>
+          <label class="checkbox-label"><input type="checkbox" name="weather" value="rain"> Đồ mưa</label>
+          <label class="checkbox-label"><input type="checkbox" name="weather" value="cold"> Mùa lạnh</label>
+          <label class="checkbox-label"><input type="checkbox" name="weather" value="all" checked> Thường ngày</label>
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="pImages">Hình ảnh sản phẩm (Mode A: Chọn file từ máy)</label>
+        <input class="form-control" type="file" id="pImages" accept="image/*" style="padding-top: 8px;">
+        <small style="color:var(--text-4); margin-top:4px; display:block;">Chọn file ảnh mới để tải lên</small>
+      </div>
+      <div class="form-group">
+        <label for="pImageUrl">Hoặc Mode B: Nhập URL ảnh sản phẩm</label>
+        <input class="form-control" type="text" id="pImageUrl" placeholder="VD: https://example.com/image.jpg">
+      </div>
+      <div class="form-group">
+        <label>Xem trước hình ảnh</label>
+        <div id="imagePreviewContainer" style="margin-top: 8px; display: flex; gap: 8px; flex-wrap: wrap; padding: 10px; background: rgba(255,255,255,0.02); border: 1px dashed var(--glass-border); border-radius: 10px; min-height: 80px; align-items: center; justify-content: center;">
+          <span id="previewPlaceholder" style="font-size: 12px; color: var(--text-4);">Chưa có ảnh preview</span>
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="pDesc">Mô tả sản phẩm</label>
+        <textarea class="form-control" id="pDesc" rows="3" placeholder="Nhập mô tả sản phẩm"></textarea>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-secondary" id="btnCancel">Hủy</button>
+        <button type="submit" class="btn-add" id="btnSave">Lưu lại</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  // Check admin role
+  if (!WS.isLoggedIn() || !WS.isAdmin()) {
+    WS.toast('Bạn không có quyền truy cập trang quản trị!', 'error');
+    setTimeout(function () { window.location.href = WS.toAppPath ? WS.toAppPath('/index.html') : '/index.html'; }, 1000);
+    return;
+  }
+
+  var categories = [];
+  var products = [];
+  var isEdit = false;
+
+  var modal = document.getElementById('productModal');
+  var form = document.getElementById('productForm');
+  var errBox = document.getElementById('modalError');
+
+  function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+  function showErr(msg) { errBox.textContent = msg; errBox.style.display = 'block'; }
+  function hideErr() { errBox.style.display = 'none'; }
+
+  var fileInput = document.getElementById('pImages');
+  var urlInput = document.getElementById('pImageUrl');
+  var previewContainer = document.getElementById('imagePreviewContainer');
+
+  function renderPreview(src) {
+    previewContainer.innerHTML = '';
+    if (src) {
+      var img = document.createElement('img');
+      img.src = src;
+      img.style.cssText = 'max-width:100px; max-height:80px; border-radius:8px; object-fit:cover; border:1px solid var(--glass-border);';
+      previewContainer.appendChild(img);
+    } else {
+      previewContainer.innerHTML = '<span id="previewPlaceholder" style="font-size: 12px; color: var(--text-4);">Chưa có ảnh preview</span>';
+    }
+  }
+
+  function init() {
+    loadCategories();
+    loadProductsList();
+
+    // Bind events
+    document.getElementById('btnAddProduct').addEventListener('click', function() {
+      isEdit = false;
+      document.getElementById('modalTitle').textContent = 'Thêm sản phẩm mới';
+      form.reset();
+      document.getElementById('productId').value = '';
+      renderPreview(null);
+      hideErr();
+      modal.classList.add('open');
+    });
+
+    fileInput.addEventListener('change', function () {
+      var file = fileInput.files[0];
+      if (file) {
+        var reader = new FileReader();
+        reader.onload = function (e) {
+          renderPreview(e.target.result);
+        };
+        reader.readAsDataURL(file);
+      } else {
+        if (urlInput.value.trim()) {
+          renderPreview(urlInput.value.trim());
+        } else {
+          renderPreview(null);
+        }
+      }
+    });
+
+    urlInput.addEventListener('input', function () {
+      if (!fileInput.files[0]) {
+        var val = urlInput.value.trim();
+        renderPreview(val);
+      }
+    });
+
+    var closeBtns = [document.getElementById('btnCancel'), document.getElementById('btnCancelX')];
+    closeBtns.forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        modal.classList.remove('open');
+      });
+    });
+
+    document.getElementById('searchBox').addEventListener('input', WS.debounce(function(e) {
+      renderProducts(e.target.value.trim());
+    }, 200));
+
+    form.addEventListener('submit', handleFormSubmit);
+  }
+
+  function loadCategories() {
+    WS.fetchJSON(WS.API_BASE + '/categories')
+      .then(function(res) {
+        if (!res || !res.success) return;
+        categories = res.categories;
+        var select = document.getElementById('pCategory');
+        select.innerHTML = '<option value="">-- Chọn danh mục --</option>' +
+          categories.map(function(c) {
+            return '<option value="' + c._id + '">' + esc(c.name) + '</option>';
+          }).join('');
+      });
+  }
+
+  function loadProductsList() {
+    WS.getProducts({ limit: 100 })
+      .then(function(res) {
+        if (!res || !res.success) return;
+        products = res.products || [];
+        renderProducts();
+      });
+  }
+
+  function renderProducts(filterQuery) {
+    var container = document.getElementById('productListContainer');
+    var items = products;
+
+    if (filterQuery) {
+      var q = filterQuery.toLowerCase();
+      items = products.filter(function(p) {
+        return p.name.toLowerCase().indexOf(q) !== -1;
+      });
+    }
+
+    if (!items.length) {
+      container.innerHTML = '<tr><td colspan="8" style="text-align:center; color:var(--text-4); padding: 30px 0;">Không tìm thấy sản phẩm nào</td></tr>';
+      return;
+    }
+
+    container.innerHTML = items.map(function(p) {
+      var img = p.images && p.images[0] ? WS.resolveImgSrc(p.images[0]) : '';
+      var catName = p.category && p.category.name ? p.category.name : 'Chưa phân loại';
+      
+      var tagsHtml = (p.weatherTags || []).map(function(t) {
+        var labels = { sunny: 'Nắng', rain: 'Mưa', cold: 'Lạnh', all: 'Hằng ngày' };
+        return '<span class="tag tag-' + t + '">' + (labels[t] || t) + '</span>';
+      }).join('');
+
+      return '<tr data-id="' + p._id + '">' +
+        '<td>' + (img ? '<img class="prod-img" src="' + esc(img) + '" alt="">' : '🛍️') + '</td>' +
+        '<td><strong style="color:var(--text);">' + esc(p.name) + '</strong></td>' +
+        '<td>' + esc(p.brand || '—') + '</td>' +
+        '<td>' + esc(catName) + '</td>' +
+        '<td>' + WS.formatPrice(p.price) + '</td>' +
+        '<td>' + (p.salePrice ? WS.formatPrice(p.salePrice) : '—') + '</td>' +
+        '<td style="' + (p.stock === 0 ? 'color:#e74c3c; font-weight:700;' : '') + '">' + p.stock + '</td>' +
+        '<td>' + tagsHtml + '</td>' +
+        '<td>' +
+          '<div class="action-btns">' +
+            '<button class="btn-action btn-edit" data-id="' + p._id + '">✏️ Sửa</button>' +
+            '<button class="btn-action btn-delete" data-id="' + p._id + '">🗑️ Xóa</button>' +
+          '</div>' +
+        '</td>' +
+      '</tr>';
+    }).join('');
+
+    // Bind item actions
+    container.querySelectorAll('.btn-edit').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        var id = btn.getAttribute('data-id');
+        openEditModal(id);
+      });
+    });
+
+    container.querySelectorAll('.btn-delete').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        var id = btn.getAttribute('data-id');
+        if (confirm('Bạn có chắc chắn muốn xóa sản phẩm này?')) {
+          WS.deleteProduct(id)
+            .then(function(res) {
+              if (res && res.success) {
+                WS.toast('Xóa sản phẩm thành công!', 'success');
+                loadProductsList();
+              } else {
+                WS.toast(res.message || 'Lỗi khi xóa sản phẩm', 'error');
+              }
+            });
+        }
+      });
+    });
+  }
+
+  function openEditModal(id) {
+    var p = products.find(function(item) { return item._id === id; });
+    if (!p) return;
+
+    isEdit = true;
+    document.getElementById('modalTitle').textContent = 'Chỉnh sửa sản phẩm';
+    document.getElementById('productId').value = p._id;
+    document.getElementById('pName').value = p.name;
+    document.getElementById('pCategory').value = p.category ? (p.category._id || p.category) : '';
+    document.getElementById('pStock').value = p.stock || 0;
+    document.getElementById('pPrice').value = p.price;
+    document.getElementById('pSalePrice').value = p.salePrice || '';
+    document.getElementById('pDesc').value = p.description || '';
+    document.getElementById('pBrand').value = p.brand || '';
+    document.getElementById('pSpecifications').value = p.specifications || '';
+    document.getElementById('pOriginAddress').value = p.originAddress || '';
+
+    // Image URL & preview setup
+    var img = p.images && p.images[0] ? p.images[0] : '';
+    if (img) {
+      if (img.startsWith('/uploads/')) {
+        renderPreview(WS.resolveImgSrc(img));
+        document.getElementById('pImageUrl').value = '';
+      } else {
+        renderPreview(img);
+        document.getElementById('pImageUrl').value = img;
+      }
+    } else {
+      renderPreview(null);
+      document.getElementById('pImageUrl').value = '';
+    }
+
+    // Weather tags
+    var checkboxes = document.getElementsByName('weather');
+    checkboxes.forEach(function(cb) {
+      cb.checked = (p.weatherTags || []).indexOf(cb.value) !== -1;
+    });
+
+    hideErr();
+    modal.classList.add('open');
+  }
+
+  function handleFormSubmit(e) {
+    e.preventDefault();
+    hideErr();
+
+    var name = document.getElementById('pName').value.trim();
+    var category = document.getElementById('pCategory').value;
+    var stock = document.getElementById('pStock').value;
+    var price = document.getElementById('pPrice').value;
+    var salePrice = document.getElementById('pSalePrice').value;
+    var desc = document.getElementById('pDesc').value.trim();
+    var brand = document.getElementById('pBrand').value.trim();
+    var specifications = document.getElementById('pSpecifications').value.trim();
+    var originAddress = document.getElementById('pOriginAddress').value.trim();
+
+    var weatherTags = [];
+    document.getElementsByName('weather').forEach(function(cb) {
+      if (cb.checked) weatherTags.push(cb.value);
+    });
+
+    if (weatherTags.length === 0) {
+      showErr('Vui lòng chọn ít nhất 1 loại gợi ý thời tiết.');
+      return;
+    }
+
+    var saveBtn = document.getElementById('btnSave');
+    saveBtn.disabled = true;
+    saveBtn.textContent = 'Đang lưu...';
+
+    // Build FormData
+    var fd = new FormData();
+    fd.append('name', name);
+    fd.append('category', category);
+    fd.append('stock', stock);
+    fd.append('price', price);
+    if (salePrice) fd.append('salePrice', salePrice);
+    fd.append('description', desc);
+    fd.append('brand', brand);
+    fd.append('specifications', specifications);
+    fd.append('originAddress', originAddress);
+    
+    weatherTags.forEach(function(t) {
+      fd.append('weatherTags', t);
+    });
+
+    // Images priority rule: Mode A (File) takes priority over Mode B (URL)
+    var fileInput = document.getElementById('pImages');
+    var urlInput = document.getElementById('pImageUrl');
+
+    if (fileInput.files.length > 0) {
+      for (var i = 0; i < fileInput.files.length; i++) {
+        fd.append('images', fileInput.files[i]);
+      }
+    } else {
+      var imgUrl = urlInput.value.trim();
+      if (imgUrl) {
+        fd.append('imageUrl', imgUrl);
+      }
+    }
+
+    var id = document.getElementById('productId').value;
+    var promise = isEdit ? WS.updateProduct(id, fd) : WS.createProduct(fd);
+
+    promise
+      .then(function(res) {
+        if (res && res.success) {
+          WS.toast(isEdit ? 'Cập nhật sản phẩm thành công!' : 'Thêm sản phẩm thành công!', 'success');
+          modal.classList.remove('open');
+          loadProductsList();
+        } else {
+          showErr(res.message || 'Lỗi khi lưu sản phẩm.');
+        }
+      })
+      .catch(function(err) {
+        showErr(err.message || 'Lỗi kết nối máy chủ.');
+      })
+      .finally(function() {
+        saveBtn.disabled = false;
+        saveBtn.textContent = 'Lưu lại';
+      });
+  }
+
+  // Initial load
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else { init(); }
+}());
+</script>
+</body>
+</html>
